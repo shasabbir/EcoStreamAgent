@@ -2,9 +2,9 @@
 
 **Working title:** EcoStream-Agent: Action-Sensitive Evidence Acquisition for Stateful Stream Control  
 **Created:** 2026-10-13  
-**Last updated:** 2026-11-14  
-**Stage:** IEEE Access pre-experiment manuscript now has exactly two top-level sections: an expanded introduction containing background, problem definition, research questions and planned contributions, followed by a thematic 41-paper literature review with one selective ten-work comparison table. References follow directly. Novelty remains provisional; implementation and measurements have not started.  
-**Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. Draft in IEEE Access format; acceptance is not guaranteed.
+**Last updated:** 2026-11-24
+**Stage:** IEEEtran journal-format pre-experiment manuscript with exactly two top-level sections: an expanded introduction containing background, problem definition, research questions and planned contributions, followed by a thematic 41-paper literature review with one selective ten-work comparison table. References follow directly. Novelty remains provisional; implementation and measurements have not started.
+**Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
 
@@ -270,7 +270,7 @@ A pilot gain is a lead, not a final result. If the central mechanism fails, inve
 
 ## 6. Manuscript and deliverables
 
-`paper/` now contains the official IEEE Access template and an initial pre-experiment manuscript. Its literature review is drafted; methodology, experimental results, and empirical conclusions are explicitly pending. The template is not a generic IEEE conference substitute.
+`paper/` now contains an IEEEtran journal-format pre-experiment manuscript. Its literature review is drafted; methodology, experimental results, and empirical conclusions are explicitly pending. The earlier IEEE Access template remains in the project as a historical artifact, not the current manuscript class.
 
 Current artifacts: `paper/main.tex`, `paper/sections/literature-review.tex`, `paper/references.bib`, and `paper/main.pdf`. The bibliography contains 41 published papers with distinct DOI records. The 2026-11-14 revision adds an eligible active-feature-acquisition survey, replaces the two inventory tables with one selective ten-work table, and narrows the title and objective language. The original standalone 15-paper review is preserved. Source-access/version qualifications and incomplete notice checks are recorded in `research/literature/reference-ledger.csv`, `integration-notes.md`, and dated expansion records; compilation does not establish novelty or submission readiness.
 
@@ -298,7 +298,7 @@ Treat 40-60 references as a justified coverage target, not a padding quota. Pref
 
 Final validation includes code-method agreement, DOI/support audit, numerical consistency, compilation, rendered-page inspection, and a clean extracted-package build. Disclose actual AI assistance under current venue policy. Do not invent authors, funding, ethics approvals, repository availability, or submission metadata.
 
-IEEE Access is the drafting format, not the strict JCR-Q1 target. Future Generation Computer Systems is the primary venue candidate, subject to current scope/ranking checks and the completed study. Format changes for a selected final venue happen after the evidence and argument are stable.
+IEEEtran journal format is the current drafting format, not a claim that a particular IEEE journal is the target or that the study meets a JCR-Q1 threshold. Future Generation Computer Systems remains the primary venue candidate, subject to current scope/ranking checks and the completed study. Reformat for the selected final venue after the evidence and argument are stable.
 
 Official pointers:
 
@@ -329,7 +329,7 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 |---|---|---|
 | M0 - Fresh plan | Save this plan, verify reset, preserve reference papers, record agreed constraints. | Complete: plan written; reset inspection found only Reference-papers before creation. |
 | M1 - Novelty audit | Dated search log, verified competitor matrix, precise distinction, claim-test mapping, go/no-go decision. | In progress: review expanded to 41 published papers, one selective ten-work comparison table, dated DOI metadata and access ledger. General cost-aware acquisition is now explicitly treated as prior art. Final-version/access and notice checks, competitor implementation inspection, and go/no-go decision remain pending. |
-| M2 - Scaffold and pre-experiment paper | Fresh code/research organization, official IEEE Access template, compilable draft with pending findings. | In progress: official template, two-section manuscript, 41-paper thematic literature review, and rebuilt PDF. Full methods/protocol drafting and code scaffold remain pending. |
+| M2 - Scaffold and pre-experiment paper | Fresh code/research organization, IEEEtran journal-format manuscript, compilable draft with pending findings. | In progress: IEEEtran two-section manuscript, 41-paper thematic literature review, and compiled PDF. Full methods/protocol drafting and code scaffold remain pending. |
 | M3 - Instrumented baseline | Real jobs, correctness oracle, telemetry, supported reconfiguration, allocation records, leakage tests. | Not started. |
 | M4 - Minimum viable EcoStream | Sink-throttling and worker-degradation pilot against numerical and conventional agentic control. | Not started. |
 | M5 - Protocol freeze | Fixed versions, model/prompts, action/tuning budgets, thresholds, measurement definitions, repetition decision, final manifests. | Not started. |
@@ -369,3 +369,4 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 | 2026-11-02 | Restructured the manuscript into exactly two top-level sections; expanded the introduction with systems background, the decision problem, four research questions and four planned contributions; added ten published DOI references and integrated them thematically. | The clean IEEE Access build is seven pages with 40 bibliography entries, 40 substantively cited keys, no missing or unused citations, and 40 distinct DOI targets. All pages were rendered and visually inspected. The contribution language remains explicitly pre-experiment; source notice checks and several final-method reconciliations are still pending. |
 | 2026-11-14 | Replaced the two 15-paper inventory tables with one selective ten-work positioning table; narrowed the unvalidated title claim; clarified constrained operational objectives; and added a published active-feature-acquisition survey to acknowledge the broader cost-aware acquisition literature. | The manuscript now contains 41 published references and avoids claiming generic evidence acquisition, stopping, or resource efficiency as an established contribution. Source/PDF validation is recorded in the delivery report; implementation and experiments remain pending. |
 | 2026-11-14 | Integrated the reviewed humanized abstract, introduction, and literature-review prose into the IEEE Access manuscript, preserving the research-question and contribution structure, citation keys, ten-work table, and bibliography. | Rebuilt paper/main.pdf; this is a prose revision only. The novelty gate, methods, implementation, and experiments remain pending. |
+| 2026-11-24 | Recorded the user's conversion of the manuscript from IEEE Access to IEEEtran journal format. | `paper/main.tex` now uses `\documentclass[journal]{IEEEtran}`; the venue and scientific milestones are unchanged. |
