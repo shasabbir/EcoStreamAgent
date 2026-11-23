@@ -1,0 +1,12 @@
+schema_version: 1
+status: blocked_until_protocol_freeze
+estimated_runs: 450
+warning: Do not execute until the pilot is reported and the user approves a frozen protocol.
+workloads: [nexmark-join, nexmark-aggregation, nexmark-stateful-window, ysb-external]
+scenarios: [nominal, traffic_burst, load_skew, sink_throttling, checkpoint_pressure, worker_degradation]
+policies: [fixed, flink-autoscaler, numerical, conventional-diagnostic, ecostream]
+ablations:
+  - deterministic_interpretation
+  - uncertainty_acquisition
+  - fixed_query_budget
+  - no_transition_cost

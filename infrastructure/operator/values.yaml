@@ -1,0 +1,15 @@
+watchNamespaces: [ecostream]
+defaultConfiguration:
+  flink-conf.yaml: |+
+    kubernetes.operator.reconcile.interval: 15 s
+    kubernetes.operator.observer.progress-check.interval: 5 s
+    kubernetes.operator.job.autoscaler.enabled: false
+    kubernetes.operator.job.autoscaler.metrics.window: 1 min
+    kubernetes.operator.job.autoscaler.stabilization.interval: 1 min
+    kubernetes.operator.job.autoscaler.target.utilization: "0.7"
+    kubernetes.operator.job.autoscaler.target.utilization.boundary: "0.1"
+    kubernetes.operator.job.autoscaler.restart.time: 2 min
+    kubernetes.operator.job.autoscaler.catch-up.duration: 5 min
+resources:
+  requests: {cpu: 250m, memory: 512Mi}
+  limits: {cpu: "1", memory: 1Gi}

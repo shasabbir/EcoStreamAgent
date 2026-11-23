@@ -1,0 +1,35 @@
+schema_version: 1
+status: planned
+purpose: decision-quality pilot; not the main study
+workloads:
+  - nexmark-join
+  - nexmark-stateful-window
+scenarios:
+  - sink_throttling
+  - worker_degradation
+policies:
+  - numerical
+  - conventional-diagnostic
+  - deterministic-ecostream
+seeds: [104729, 130363, 155921]
+repetitions_per_condition: 3
+blocking: [workload, scenario, seed]
+randomize_policy_order_within_block: true
+episode:
+  warmup_seconds: 120
+  incident_seconds: 300
+  recovery_and_clearance_timeout_seconds: 480
+  metrics_period_seconds: 5
+  summary_window_seconds: 60
+primary_outcome: allocated_cpu_core_seconds_per_correct_event
+constraints:
+  require_correctness: true
+  p99_eligible_latency_slo_ms: 1000
+  require_backlog_clearance: true
+query_budget:
+  max_queries: 2
+  max_delay_seconds: 30
+notes:
+  - Exactly 2 workloads x 2 scenarios x 3 policies x 3 paired seeds = 36 episodes.
+  - Mock or in-memory runs never satisfy this pilot.
+  - Launch requires a passed live smoke test and an agreed experiment-time window.
