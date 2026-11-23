@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-24T01:33:52+06:00",
+  "machine_id": "ecostream-rtx4090-i9-14900kf",
+  "recording_status": "checked-local-facts-with-pending-availability",
+  "hardware": {
+    "cpu": {
+      "model": "Intel(R) Core(TM) i9-14900KF",
+      "physical_cores": 24,
+      "logical_processors": 32,
+      "reported_max_clock_mhz": 3200
+    },
+    "gpu": {
+      "model": "NVIDIA GeForce RTX 4090",
+      "vram_mib": 24564,
+      "compute_capability": "8.9",
+      "driver_version": "610.88",
+      "cuda_umd_version": "13.3",
+      "driver_model": "WDDM"
+    },
+    "system_memory": {
+      "total_bytes": 68523188224,
+      "modules": [
+        {"manufacturer": "G Skill Intl", "part_number": "F5-6000J3238G32G", "capacity_bytes": 34359738368, "configured_clock_mhz": 4800},
+        {"manufacturer": "G Skill Intl", "part_number": "F5-6000J3238G32G", "capacity_bytes": 34359738368, "configured_clock_mhz": 4800}
+      ]
+    },
+    "storage": [
+      {"drive": "C:", "filesystem": "NTFS", "size_bytes": 498948108288, "free_bytes": 120568655872},
+      {"drive": "D:", "label": "New Volume", "filesystem": "NTFS", "size_bytes": 1893006831616, "free_bytes": 1155373928448}
+    ]
+  },
+  "operating_system": {
+    "name": "Microsoft Windows 11 Pro",
+    "version": "10.0.26300",
+    "build": "26300",
+    "architecture": "64-bit",
+    "wsl_version": "2.3.24.0",
+    "wsl_kernel": "5.15.153.1-2",
+    "wsl_distributions": []
+  },
+  "toolchain": {
+    "git": {"version": "2.56.0.windows.4", "status": "checked"},
+    "python": {"version": "3.13.14", "status": "checked"},
+    "java": {"version": "Temurin 17.0.21.1+2", "status": "project-local", "path": ".tools/jdk17/jdk-17.0.21.1+2"},
+    "latex": {"distribution": "MiKTeX", "pdftex": "4.23", "miktex": "25.12", "bibtex": "4.2", "status": "checked"},
+    "docker_desktop": {"version": null, "status": "not-installed"},
+    "k3d": {"version": null, "status": "not-installed"},
+    "kubectl": {"version": null, "status": "not-installed"}
+  },
+  "experiment_capacity": {
+    "dedicated_time_hours": null,
+    "status": "not-discoverable-locally; required before live 36-run pilot",
+    "docker_memory_limit_gib": null,
+    "memory_pilot_required": true,
+    "legacy_10_gib_limit_applies": false
+  },
+  "measurement_notes": [
+    "GPU memory and driver facts came from nvidia-smi.",
+    "Core counts, RAM, OS and storage came from Windows CIM records.",
+    "No WSL distribution or Docker engine was present at audit time.",
+    "The Java runtime is intentionally project-local because the machine-wide silent installer did not complete without elevation.",
+    "Physical energy and carbon are outside the measurement boundary."
+  ]
+}

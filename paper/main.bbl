@@ -372,4 +372,19 @@ P.~Colangelo, A.~K. Coskun, J.~Megrue, C.~Roberts, S.~Sengupta, V.~Sivaram,
   \url{https://doi.org/10.1038/s41560-025-01927-1}
 \BIBentrySTDinterwordspacing
 
+\bibitem{apachebeamNexmark}
+\BIBentryALTinterwordspacing
+{Apache Beam Project}, ``{Nexmark Benchmark Suite},'' Apache Beam
+  documentation, 2026, accessed 24 November 2026. [Online]. Available:
+  \url{https://beam.apache.org/documentation/sdks/java/testing/nexmark/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{yahooStreamingBenchmark}
+\BIBentryALTinterwordspacing
+{Yahoo}, ``{Yahoo Streaming Benchmarks},'' GitHub repository, revision
+  d1aaf6bb28e97acb64625e125b447f495cf0776e, 2026, apache-2.0 license; accessed
+  24 November 2026. [Online]. Available:
+  \url{https://github.com/yahoo/streaming-benchmarks}
+\BIBentrySTDinterwordspacing
+
 \end{thebibliography}

@@ -1,0 +1,53 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    node distance=4mm and 5mm,
+    component/.style={draw, rounded corners=1.5pt, align=center,
+        minimum height=8mm, text width=20mm, fill=blue!5},
+    model/.style={component, fill=orange!8},
+    guard/.style={component, fill=green!8},
+    store/.style={component, fill=gray!10},
+    runtime/.style={component, fill=purple!7},
+    boundary/.style={draw, dashed, rounded corners=2pt, inner sep=3mm},
+    flow/.style={-{Latex[length=2mm]}, thick},
+    feedback/.style={-{Latex[length=2mm]}, thick, dashed},
+]
+\node[component] (runner) {Episode runner\\seed, policy order, manifest};
+\node[component, right=of runner] (observe) {Bounded observation adapter\\5-s samples, 60-s window};
+\node[component, right=of observe] (interpret) {Evidence interpreter\\deterministic or provider-backed};
+\node[model, right=of interpret] (decision) {Decision engine\\query value, stopping, action};
+\node[guard, right=of decision] (executor) {Shared guarded executor\\catalogue and preconditions};
+\node[runtime, right=of executor] (runtime) {Stateful runtime\\Kafka, Flink, sink};
+
+\node[component, below=of observe] (tools) {Diagnostic tools\\skew, sink, worker, checkpoint};
+\node[model, below=of interpret] (posterior) {Calibrated query/posterior model\\$p(h\mid E)$, $p(z\mid E,q)$};
+\node[model, below=of decision] (effects) {Action-effect model\\service, resource, transition};
+\node[guard, below=of executor] (verify) {Verifier and rollback\\correctness, SLO, backlog};
+\node[store, below=of runtime] (evidence) {Immutable evidence store\\raw records and outcomes};
+\node[runtime, below=of evidence] (injector) {Private incident injector\\schedule and labels hidden};
+
+\draw[flow] (runner) -- (observe);
+\draw[flow] (observe) -- (interpret);
+\draw[flow] (interpret) -- (decision);
+\draw[flow] (decision) -- (executor);
+\draw[flow] (executor) -- (runtime);
+\draw[flow] (tools) -- (observe);
+\draw[flow] (interpret) -- (posterior);
+\draw[flow] (posterior) -- (decision);
+\draw[flow] (effects) -- (decision);
+\draw[flow] (executor) -- (verify);
+\draw[flow] (verify) -- (runtime);
+\draw[feedback] (runtime) to[bend right=12] (observe);
+\draw[feedback] (verify) -- (decision);
+\draw[flow] (runtime) -- (evidence);
+\draw[flow] (injector.east) -- ++(3mm,0) |- (runtime.east);
+
+\node[boundary, fit=(runner)(observe)(interpret)(decision)(executor)(tools)(posterior)(effects)(verify),
+    label={[font=\scriptsize,anchor=south west]north west:controller and experiment harness}] {};
+\node[boundary, fit=(runtime)(evidence)(injector),
+    label={[font=\scriptsize,anchor=south east]north east:data plane and controlled disturbance}] {};
+\end{tikzpicture}
+\caption{EcoStream-Agent experimental architecture. Solid arrows carry declared data or commands; dashed arrows are measured feedback. Incident schedules and labels enter only the data plane and are unavailable to the controller. All policies share the same observation boundary, action catalogue, executor, verifier, runtime, and evidence store.}
+\label{fig:architecture}
+\end{figure*}

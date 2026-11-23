@@ -3,7 +3,7 @@
 **Working title:** EcoStream-Agent: Action-Sensitive Evidence Acquisition for Stateful Stream Control  
 **Created:** 2026-10-13  
 **Last updated:** 2026-11-24
-**Stage:** IEEEtran journal-format pre-experiment manuscript with exactly two top-level sections: an expanded introduction containing background, problem definition, research questions and planned contributions, followed by a thematic 41-paper literature review with one selective ten-work comparison table. References follow directly. Novelty remains provisional; implementation and measurements have not started.
+**Stage:** Complete pre-experiment methodology manuscript and instrumented-baseline implementation. The 11-page IEEEtran draft contains the introduction, 41-paper thematic literature review, and fourteen-part proposed methodology with an editable architecture figure and 43 bibliography entries. M1 issued a conditional GO. Typed controller components, shared guards, correctness/accounting utilities, workload jobs, and local infrastructure pass their current checks. One real aggregation smoke job completed with event-count accounting and Prometheus scraping; this is not an independent correctness-oracle pass or a pilot result. No EcoStream benefit, resource saving, or physical-energy result has been measured.
 **Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
@@ -17,8 +17,8 @@ This is a fresh project. Use this chat's agreed decisions and the retained refer
 ### Agreed constraints
 
 - Preserve `Reference-papers/` and its contents.
-- Use the Ryzen 7 7700 PC, approximately 16 GB RAM, for development and smaller CPU experiments.
-- The user reports that the RTX 4090 PC has an Intel i9 CPU and 64 GB system RAM. It is the preferred candidate for controlled benchmarks if access permits; exact CPU generation/core configuration, OS, storage, and reserved runtime remain unknown. Final main-versus-transfer scheduling must be decided before protocol freeze.
+- The audited current host is the experiment-development PC: Intel Core i9-14900KF (24 physical cores, 32 logical processors), approximately 64 GiB RAM, RTX 4090 with 24,564 MiB reported VRAM, Windows 11 Pro build 26300, and two physical disks. The machine manifest is `research/environment/machine-manifest.json`.
+- Main-versus-transfer scheduling and any second-PC validation remain decisions for protocol freeze; do not repeat the superseded Ryzen 7/16 GB assumption.
 - Begin with a hosted LLM API. No LLM training or GPU purchase is required.
 - Use Kaggle only for optional offline work; do not report Kaggle replay as a live Kafka-Flink experiment.
 - Prioritize quality and evidence-based milestones rather than a fixed deadline.
@@ -102,13 +102,13 @@ Scarf (`10.14778/3801059.3801066`) strengthens the Flink tuning comparison; MMP-
 
 ### Testbed and software
 
-- Docker Desktop with WSL2, a single-node k3d Kubernetes testbed, and real Flink processes.
+- A project-local Ubuntu 24.04 WSL2 distribution with Docker Engine, a single-node k3d Kubernetes testbed, and real Flink processes. Docker Desktop is not installed on this host; this declared Linux-only Docker Engine deviation must remain visible in provenance.
 - Flink 1.20.5 LTS, Java 17, and Flink Kubernetes Operator 1.16.1 as the initial selected versions.
 - A single Kafka broker in KRaft mode.
 - Java streaming jobs; a Python controller and experiment runner.
 - Prometheus metrics, log excerpts, configuration history, pipeline topology, and container resource records.
 - Freeze container digests and dependency versions after compatibility smoke tests.
-- Initial Docker memory ceiling: approximately 10 GB, reserving memory for Windows. Up to three TaskManagers, subject to the memory pilot.
+- WSL is capped at 32 GB RAM and 24 processors, reserving host capacity for Windows. Runtime TaskManager count and profiles remain subject to the memory pilot.
 - Keep the source generator and sink from becoming accidental host-resource bottlenecks; document their allocation and include them in measurement boundaries.
 
 The first environment milestone must confirm that the testbed fits on this PC. Docker was installed but stopped at planning inspection. Single-host process distribution is not evidence of multi-host scalability; report the actual topology.
@@ -270,9 +270,9 @@ A pilot gain is a lead, not a final result. If the central mechanism fails, inve
 
 ## 6. Manuscript and deliverables
 
-`paper/` now contains an IEEEtran journal-format pre-experiment manuscript. Its literature review is drafted; methodology, experimental results, and empirical conclusions are explicitly pending. The earlier IEEE Access template remains in the project as a historical artifact, not the current manuscript class.
+`paper/` now contains an IEEEtran journal-format pre-experiment manuscript whose introduction, literature review, and proposed methodology are drafted. Empirical results, discussion, conclusions, and submission metadata remain pending. The earlier IEEE Access template remains in the project as a historical artifact, not the current manuscript class.
 
-Current artifacts: `paper/main.tex`, `paper/sections/literature-review.tex`, `paper/references.bib`, and `paper/main.pdf`. The bibliography contains 41 published papers with distinct DOI records. The 2026-11-14 revision adds an eligible active-feature-acquisition survey, replaces the two inventory tables with one selective ten-work table, and narrows the title and objective language. The original standalone 15-paper review is preserved. Source-access/version qualifications and incomplete notice checks are recorded in `research/literature/reference-ledger.csv`, `integration-notes.md`, and dated expansion records; compilation does not establish novelty or submission readiness.
+Current artifacts: `paper/main.tex`, `paper/sections/literature-review.tex`, `paper/sections/proposed-methodology.tex`, `paper/figures/architecture.tex`, `paper/references.bib`, and `paper/main.pdf`. The bibliography contains 41 published literature records plus two official workload/provenance references. The 2026-11-24 methodology fixes the controller boundary, query-value and action rules, safeguards, scenarios, policies, ablations, outcomes, calibration, paired analysis, and run provenance before the main experiment. Source-access/version qualifications and incomplete notice checks remain recorded in `research/literature/`; compilation and a complete proposed method do not establish empirical benefit.
 
 Planned manuscript artifacts:
 
@@ -288,9 +288,10 @@ Maintain separate research records for literature, methodology specification, pr
 1. Title, abstract, and keywords.
 2. Section I, Introduction: background, operational problem, study scope, research questions and one substantive list of planned contributions.
 3. Section II, Literature Review: comparative related work, critical gap and evidence-scope limitations.
-4. References.
+4. Section III, Proposed Methodology: fourteen subsections covering rationale through reproducibility and run provenance.
+5. References.
 
-This deliberately restricted two-section draft follows the user's current manuscript scope. Methodology, protocol, results, discussion and conclusion remain research deliverables in the plan and must not be inserted into the paper until requested and supported by implementation or measurements. Finalize empirical claims only after checked measurements exist.
+The proposed methodology is written as a preregistered study design and distinguishes implemented/tested scaffolding from pending live validation. Results, discussion, and conclusions must be inserted only after checked measurements exist. The current PDF passed citation/reference resolution, overfull/fatal-log checks, and rendered-page inspection; its MiKTeX installation still reports that package updates have not been checked.
 
 Use `D:\1.msc\Good_paper_instructions` for writing direction and its corrected instruction audit for interpreting the historical assignment examples. Transfer clarity, mathematical depth, comparative reasoning, and vector-figure practices; do not copy domain modules or force duplicated sections.
 
@@ -311,12 +312,12 @@ Official pointers:
 
 | Input | Required when | Current status |
 |---|---|---|
-| Dedicated current-PC experiment blocks and Docker Desktop running | Environment/pilot and main experiments. | PC available; dedicated schedule not recorded. |
+| Dedicated current-PC experiment blocks and project-local WSL/Docker Engine running | Environment/pilot and main experiments. | Environment installed and cluster services started; dedicated schedule not recorded. |
 | Approximately 40 GB initially reserved for dependencies/evidence | Setup; revise storage estimate after pilot. | About 151 GiB free on D: at planning inspection. |
 | Gemini API key configured through a local environment variable | First live-agent experiment. | Not supplied/configured or tested. |
 | Actual accessible model and account quotas | Before experiment budgeting/protocol freeze. | Not checked for this user's account. |
 | DeepSeek granted credit/API access | Optional provider comparison. | User reports possible free access; official API access/credit not checked. |
-| 4090-PC specifications and reserved sessions | Controlled benchmarks / hardware-transfer validation. | User reports Intel i9, 64 GB system RAM, and RTX 4090 with 24 GB VRAM. Exact CPU generation/core configuration, OS, storage, and access schedule remain unknown. |
+| Current-host and transfer-host specifications and reserved sessions | Controlled benchmarks / hardware-transfer validation. | Current host audited as i9-14900KF/64 GiB/RTX 4090/Windows 11; a distinct transfer host and access schedule are not yet recorded. |
 | Author names, affiliations, order, funding facts, availability decisions | Final manuscript/declarations. | Not yet supplied. |
 
 Never put API keys in chat-visible output, manuscript files, run manifests, or committed configuration. Use environment variables/local secret configuration. Do not assume free chatbot access implies free API access. Freeze the tested provider/model configuration and record response/version metadata where available.
@@ -328,9 +329,9 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 | Milestone | Deliverable / acceptance condition | Status |
 |---|---|---|
 | M0 - Fresh plan | Save this plan, verify reset, preserve reference papers, record agreed constraints. | Complete: plan written; reset inspection found only Reference-papers before creation. |
-| M1 - Novelty audit | Dated search log, verified competitor matrix, precise distinction, claim-test mapping, go/no-go decision. | In progress: review expanded to 41 published papers, one selective ten-work comparison table, dated DOI metadata and access ledger. General cost-aware acquisition is now explicitly treated as prior art. Final-version/access and notice checks, competitor implementation inspection, and go/no-go decision remain pending. |
-| M2 - Scaffold and pre-experiment paper | Fresh code/research organization, IEEEtran journal-format manuscript, compilable draft with pending findings. | In progress: IEEEtran two-section manuscript, 41-paper thematic literature review, and compiled PDF. Full methods/protocol drafting and code scaffold remain pending. |
-| M3 - Instrumented baseline | Real jobs, correctness oracle, telemetry, supported reconfiguration, allocation records, leakage tests. | Not started. |
+| M1 - Novelty audit | Dated search log, verified competitor matrix, precise distinction, claim-test mapping, go/no-go decision. | Conditional GO on 2026-11-24: search log, mechanism matrix, gate decision, and claim register exist. Novelty remains provisional pending incomplete final-version/full-text and notice reconciliation; no “first” claim is allowed. |
+| M2 - Scaffold and pre-experiment paper | Fresh code/research organization, IEEEtran journal-format manuscript, compilable draft with pending findings. | Complete for the pre-experiment scope: full fourteen-part methodology, editable architecture figure, typed Python scaffold, Java workload scaffold, infrastructure/configuration artifacts, and checked 11-page PDF. Empirical sections are intentionally absent. |
+| M3 - Instrumented baseline | Real jobs, correctness oracle, telemetry, supported reconfiguration, allocation records, leakage tests. | In progress: a real 10,000-event aggregation job reached `FINISHED`; audit counts conserved all events without duplicate window keys; a checkpoint completed; and Prometheus scraped JobManager/TaskManager metrics. Independent query oracles, Kafka data-path validation, join/stateful-window runs, controller telemetry persistence, reconfiguration, allocation accounting, and leakage tests remain pending. |
 | M4 - Minimum viable EcoStream | Sink-throttling and worker-degradation pilot against numerical and conventional agentic control. | Not started. |
 | M5 - Protocol freeze | Fixed versions, model/prompts, action/tuning budgets, thresholds, measurement definitions, repetition decision, final manifests. | Not started. |
 | M6 - Main experiments and ablations | Preserved runs, derived tables/plots, failures, paired uncertainty estimates. | Not started. |
@@ -348,11 +349,11 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 
 ## 9. Current blockers and next actions
 
-**Immediate non-blocked work:** perform M1, establish the literature and mechanism comparison, and prepare the fresh manuscript/scaffold without fabricated results.
+**Immediate non-blocked work:** finish M3 by implementing an independent aggregation oracle and persisted source/sink records, moving the smoke event path through Kafka, running the join and stateful-window jobs, and exercising one supported reconfiguration with verification/rollback evidence.
 
-**Inputs needed before dependent work:** active Docker environment for real execution; a tested API key/quota for live-agent runs; second-PC specifications/access for hardware validation.
+**Inputs needed before dependent work:** a tested API key/quota only for provider-backed agent runs; a dedicated experiment schedule; and a distinct transfer-host specification/access plan if hardware transfer remains in scope. Deterministic M3 work does not require an API key.
 
-**Next action:** resolve the closest competitors' unavailable full texts and manuscript-to-published-version differences, specify the measurable evidence-acquisition distinction, and finish the M1 gate. The review recommends a 36-run decision-quality pilot before committing to the large main matrix; this is not yet a frozen protocol. Match every injected incident to a supported shared action and include a strong deterministic controller. Do not begin expensive final experiments before M1 and M4 pass.
+**Next action:** convert the successful aggregation accounting smoke into a full oracle-backed Kafka-to-Flink smoke using the now-tested WSL keepalive/runtime scripts. Then expand to the other query classes and a supported guarded configuration change. Keep the 36-run decision-quality pilot as the next gate after M3; do not begin the large main matrix before M4 passes.
 
 ## 10. Session log
 
@@ -370,3 +371,7 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 | 2026-11-14 | Replaced the two 15-paper inventory tables with one selective ten-work positioning table; narrowed the unvalidated title claim; clarified constrained operational objectives; and added a published active-feature-acquisition survey to acknowledge the broader cost-aware acquisition literature. | The manuscript now contains 41 published references and avoids claiming generic evidence acquisition, stopping, or resource efficiency as an established contribution. Source/PDF validation is recorded in the delivery report; implementation and experiments remain pending. |
 | 2026-11-14 | Integrated the reviewed humanized abstract, introduction, and literature-review prose into the IEEE Access manuscript, preserving the research-question and contribution structure, citation keys, ten-work table, and bibliography. | Rebuilt paper/main.pdf; this is a prose revision only. The novelty gate, methods, implementation, and experiments remain pending. |
 | 2026-11-24 | Recorded the user's conversion of the manuscript from IEEE Access to IEEEtran journal format. | `paper/main.tex` now uses `\documentclass[journal]{IEEEtran}`; the venue and scientific milestones are unchanged. |
+| 2026-11-24 | Completed the M1 mechanism audit and issued a conditional GO to methodology and bounded implementation. | `research/literature/m1-search-log-20261124.md`, `m1-mechanism-matrix.csv`, `m1-novelty-gate.md`, and `research/claim-evidence-register.csv` record inherited mechanisms, the narrowed distinction, counterexamples, falsifiers, and remaining novelty limits. |
+| 2026-11-24 | Audited the current machine; created the typed controller/runner scaffold, deterministic policies and guards, correctness/provenance utilities, Java workload jobs, experiment configuration, and local Kubernetes/Flink infrastructure. | The machine manifest records i9-14900KF/64 GiB/RTX 4090. Python has 32 passing tests and a clean repository Ruff check after excluding historical `tmp/`; Maven workload tests pass. These are implementation checks, not live operational measurements. |
+| 2026-11-24 | Added the complete fourteen-part proposed methodology and editable architecture figure to the IEEEtran manuscript, then rebuilt and visually inspected the paper. | `paper/main.pdf` is 11 letter-size pages with 43 references, resolved citations/cross-references, no overfull/fatal log findings, and no observed clipping. Results, discussion, conclusions, and all empirical benefit claims remain pending. |
+| 2026-11-24 | Recreated the stale ephemeral k3d cluster from pinned manifests, packaged the Flink Prometheus reporter, and completed the first real aggregation smoke execution. | `research/runs/smoke-20261124.md` records a `FINISHED` 10,000-event job, 6,352 distinct window-key outputs whose counts sum to 10,000, a completed checkpoint, and healthy Prometheus discovery/query evidence. This is accounting and telemetry validation, not an independent oracle or benefit result. The WSL keepalive requirement and remaining M3 checks are explicit. |
