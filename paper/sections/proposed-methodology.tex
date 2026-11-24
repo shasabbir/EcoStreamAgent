@@ -154,13 +154,13 @@ Correctness compares deterministic keyed/windowed summaries and event identifier
 \subsection{Development, Calibration, and Held-Out Protocol}
 \label{subsec:splits}
 
+Figure~\ref{fig:evaluation-protocol} summarizes the separation between model selection and final comparison and the invariants held within each paired block. After protocol freeze, evidence from a held-out episode may affect that episode's online decision, but it cannot update shared thresholds, models, prompts, or action bounds used by later policies.
+
+\input{figures/evaluation-protocol}
+
 Complete episodes are the independent units. Before fitting, generator seeds, scenario parameters, state sizes, and workload variants are partitioned into development, calibration, and held-out manifests. Development episodes select action bounds, diagnostic thresholds, cost weights, and policy hyperparameters. Calibration episodes fit posterior and prediction-interval calibration. Held-out episodes remain untouched until protocol freeze. The external workload, unfamiliar scenario combinations, and hardware-transfer evaluation are never used for tuning.
 
 Policy state, prompts with mutable memory, job state, Kafka topics, savepoints, and derived artifacts are reset or uniquely namespaced between independent episodes. Within each matched block, policies use the same workload/scenario/seed and are run in randomized order. A pre-run isolation check rejects reused episode identifiers, nonempty output locations, or surviving state not explicitly declared by the protocol. Limited compatibility checks may exercise held-out infrastructure but cannot reveal incident outcomes and must be common to all policies.
-
-Figure~\ref{fig:evaluation-protocol} separates model selection from final comparison and shows the invariants held within each paired block. After protocol freeze, evidence from a held-out episode may affect that episode's online decision, but it cannot update shared thresholds, models, prompts, or action bounds used by later policies.
-
-\input{figures/evaluation-protocol}
 
 \subsection{Repetitions, Paired Uncertainty, and Analysis}
 \label{subsec:statistics}
