@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.10.29)  24 NOV 2026 13:53
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.10.29)  24 NOV 2026 17:58
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -860,18 +860,23 @@ Underfull \hbox (badness 2512) in paragraph at lines 79--80
 \T1/ptm/m/n/10 ca-pac-ity, tested bounds, job health, ev-i-dence fresh-ness,
  []
 
+
+Underfull \hbox (badness 6559) in paragraph at lines 88--89
+\T1/ptm/m/n/10 and TaskMan-ager changes use the con-fig-ured op-er-a-
+ []
+
 [7] (figures/decision-mechanism.tex
 Underfull \hbox (badness 1824) in paragraph at lines 40--40
 \T1/ptm/m/n/8 Fig. 2.  []Action-sensitive ev-i-dence ac-qui-si-tion and guarded
  ex-e-cu-tion.
  []
 
-) [8] (figures/evaluation-protocol.tex)
+) [8] (figures/evaluation-protocol.tex) [9]
 Underfull \hbox (badness 2126) in paragraph at lines 163--164
 \T1/ptm/m/n/10 names-paced be-tween in-de-pen-dent episodes. Within each
  []
 
-[9]
+
 Underfull \hbox (badness 7963) in paragraph at lines 179--180
 []\T1/ptm/m/n/10 Raw source/sink records, teleme-try, tool re-sponses,
  []
@@ -887,7 +892,7 @@ L3 programming layer <2025-12-24>
 Here is how much of TeX's memory you used:
  23054 strings out of 467871
  435990 string characters out of 5418375
- 859005 words of memory out of 5000000
+ 858373 words of memory out of 5000000
  51440 multiletter control sequences out of 15000+600000
  749568 words of font info for 161 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -911,7 +916,7 @@ fonts/type1/urw/times/utmb8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/
 fonts/type1/urw/times/utmbi8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX
 /fonts/type1/urw/times/utmr8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX
 /fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (12 pages, 299962 bytes).
+Output written on main.pdf (12 pages, 299900 bytes).
 PDF statistics:
  399 PDF objects out of 1000 (max. 8388607)
  95 named destinations out of 1000 (max. 500000)
