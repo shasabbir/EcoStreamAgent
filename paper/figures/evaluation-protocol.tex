@@ -1,0 +1,39 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    node distance=5mm,
+    phase/.style={draw, rounded corners=1.5pt, align=center,
+        text width=28mm, minimum height=17mm, fill=blue!5},
+    calibration/.style={phase, fill=orange!9},
+    freeze/.style={phase, fill=green!9},
+    heldout/.style={phase, fill=purple!7},
+    analysis/.style={phase, fill=gray!12},
+    flow/.style={-{Latex[length=2mm]}, thick},
+    constraint/.style={draw, dashed, rounded corners=2pt, inner sep=2.5mm},
+    note/.style={font=\tiny, align=center, text width=28mm},
+]
+\node[phase] (development) {\textbf{Development}\\fit query/action models; choose action bounds, cost scales, and policy settings};
+\node[calibration, right=of development] (calibration) {\textbf{Calibration}\\calibrate $p(h\mid E)$, query outcomes, intervals, and decision thresholds};
+\node[freeze, right=of calibration] (freeze) {\textbf{Protocol freeze}\\hash prompts, models, catalogue, manifests, metrics, and stopping rules};
+\node[heldout, right=of freeze] (heldout) {\textbf{Paired held-out blocks}\\same workload, scenario, seed, trace, tools, actions, executor, and timeout};
+\node[analysis, right=of heldout] (analysis) {\textbf{Failure-aware analysis}\\validity gate, paired differences and intervals, sensitivity, advance/revise/no-go};
+
+\draw[flow] (development) -- (calibration);
+\draw[flow] (calibration) -- (freeze);
+\draw[flow] (freeze) -- (heldout);
+\draw[flow] (heldout) -- (analysis);
+
+\node[note, below=6mm of development] (devnote) {Episode-level partitions; no held-out rows leak into fitting or threshold selection};
+\node[note, below=6mm of heldout] (blocknote) {Randomized policy order within each matched block; job, Kafka, policy memory, and outputs reset or namespaced};
+\node[note, below=6mm of analysis] (privnote) {Injector schedules and labels remain private; only genuine runtime consequences cross the observation boundary};
+
+\node[constraint, fit=(development)(calibration)(devnote),
+    label={[font=\scriptsize,anchor=south west]north west:model-selection boundary}] {};
+\node[constraint, fit=(heldout)(blocknote),
+    label={[font=\scriptsize,anchor=south west]north west:matched-comparison boundary}] {};
+\draw[flow] (privnote.west) -- (blocknote.east);
+\end{tikzpicture}
+\caption{Leakage-resistant evaluation protocol. Development and calibration use disjoint complete episodes; all decision objects are frozen before matched held-out blocks are opened. Policies differ only in their investigation and decision rule, while runtime interfaces, incident trace, action space, measurement code, and termination remain shared.}
+\label{fig:evaluation-protocol}
+\end{figure*}

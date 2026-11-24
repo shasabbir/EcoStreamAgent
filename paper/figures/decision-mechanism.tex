@@ -1,0 +1,42 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    node distance=2.5mm and 3.5mm,
+    boxnode/.style={draw, rounded corners=1.5pt, align=center,
+        text width=28mm, minimum height=7mm, fill=blue!5},
+    model/.style={boxnode, fill=orange!10},
+    guard/.style={boxnode, fill=green!10},
+    terminal/.style={boxnode, fill=gray!12},
+    decision/.style={diamond, draw, aspect=1.5, align=center,
+        inner sep=0.5pt, text width=18mm, fill=yellow!12},
+    flow/.style={-{Latex[length=1.8mm]}, thick},
+    fallback/.style={-{Latex[length=1.8mm]}, thick, dashed},
+    tag/.style={font=\tiny, fill=white, inner sep=1pt},
+]
+\node[boxnode] (evidence) {Current bounded evidence $E$\\and feasible sets $\mathcal{A}_{f},\mathcal{Q}_{f}$};
+\node[model, below=of evidence] (action) {Score feasible actions\\$a^{*}=\arg\min_a\,\mathbb{E}[J(a,h)\mid E]$};
+\node[model, below=of action] (query) {Evaluate unused supported queries\\outcome-conditioned regret reduction $-\,C(q)$};
+\node[decision, below=3mm of query] (positive) {$\max_q V(q\mid E)>0$\\and budget remains?};
+\node[boxnode, right=3mm of positive] (acquire) {Acquire $q^{*}$; validate result $z$; charge measured cost and delay};
+\node[guard, below=3mm of positive] (execute) {Commit $a^{*}(E)$, no change, or escalation; revalidate preconditions};
+\node[guard, below=of execute] (verify) {Execute through shared adapter; verify correctness, SLO, backlog, and allocation};
+\node[decision, below=3mm of verify] (pass) {Verification passes?};
+\node[terminal, below left=3mm and -3mm of pass] (retain) {Retain action\\and evidence};
+\node[terminal, below right=3mm and -3mm of pass] (rollback) {Rollback if safe;\\otherwise escalate};
+
+\draw[flow] (evidence) -- (action);
+\draw[flow] (action) -- (query);
+\draw[flow] (query) -- (positive);
+\draw[flow] (positive) -- node[tag, above] {yes} (acquire);
+\draw[flow] (acquire.north) |- (evidence.east);
+\draw[flow] (positive) -- node[tag, right] {no} (execute);
+\draw[flow] (execute) -- (verify);
+\draw[flow] (verify) -- (pass);
+\draw[flow] (pass) -- node[tag, left] {yes} (retain);
+\draw[flow] (pass) -- node[tag, right] {no} (rollback);
+\draw[fallback] (query.west) -- ++(-2mm,0) |- node[tag, near start, left] {invalid/failed tool} (execute.west);
+\end{tikzpicture}
+\caption{Action-sensitive evidence acquisition and guarded execution. EcoStream repeats diagnosis only when the best supported query has positive estimated intervention value after collection and delay cost. Dashed flow is the deterministic fallback; it cannot bypass the shared guard, verifier, or rollback path.}
+\label{fig:decision-mechanism}
+\end{figure}

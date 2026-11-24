@@ -96,6 +96,10 @@ Calibration is checked at the episode decision level using Brier score, log loss
 
 Investigation stops when the best supported query has $V(q\mid E)\leq0$, no supported query remains, the count or delay budget is exhausted, all plausible hypotheses induce the same feasible action, an urgent safety constraint requires immediate handling, or invalid state invokes deterministic fallback. Ties are resolved first by greater value, then lower collection cost, then stable query identifier. This deterministic ordering is part of the protocol and prevents policy order or hash iteration from changing the result.
 
+Figure~\ref{fig:decision-mechanism} makes the central distinction explicit: a diagnostic step is justified by its expected effect on the feasible intervention, not by uncertainty reduction alone. Every exit from the acquisition loop reaches the same guard and post-action verification path, so tool or provider failure cannot silently create a less constrained controller.
+
+\input{figures/decision-mechanism}
+
 \subsection{Guarded Execution, Verification, and Rollback}
 \label{subsec:execution}
 
@@ -153,6 +157,10 @@ Correctness compares deterministic keyed/windowed summaries and event identifier
 Complete episodes are the independent units. Before fitting, generator seeds, scenario parameters, state sizes, and workload variants are partitioned into development, calibration, and held-out manifests. Development episodes select action bounds, diagnostic thresholds, cost weights, and policy hyperparameters. Calibration episodes fit posterior and prediction-interval calibration. Held-out episodes remain untouched until protocol freeze. The external workload, unfamiliar scenario combinations, and hardware-transfer evaluation are never used for tuning.
 
 Policy state, prompts with mutable memory, job state, Kafka topics, savepoints, and derived artifacts are reset or uniquely namespaced between independent episodes. Within each matched block, policies use the same workload/scenario/seed and are run in randomized order. A pre-run isolation check rejects reused episode identifiers, nonempty output locations, or surviving state not explicitly declared by the protocol. Limited compatibility checks may exercise held-out infrastructure but cannot reveal incident outcomes and must be common to all policies.
+
+Figure~\ref{fig:evaluation-protocol} separates model selection from final comparison and shows the invariants held within each paired block. After protocol freeze, evidence from a held-out episode may affect that episode's online decision, but it cannot update shared thresholds, models, prompts, or action bounds used by later policies.
+
+\input{figures/evaluation-protocol}
 
 \subsection{Repetitions, Paired Uncertainty, and Analysis}
 \label{subsec:statistics}

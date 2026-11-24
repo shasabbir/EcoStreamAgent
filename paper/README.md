@@ -6,7 +6,7 @@ This is an **unpublished pre-experiment manuscript**. Its proposed methodology i
 
 - `main.tex`: main manuscript, using the official IEEE Transactions class (`IEEEtran.cls`). It contains the expanded introduction, literature review, and complete proposed methodology.
 - `sections/proposed-methodology.tex`: fourteen-part methodology covering problem formulation, architecture, evidence and action models, decision rule, safeguards, workloads, baselines, ablations, metrics, calibration, analysis, and provenance.
-- `figures/architecture.tex`: editable TikZ architecture figure aligned with the controller and experiment harness.
+- `figures/*.tex`: editable TikZ figures for the controller architecture, action-sensitive decision mechanism, and leakage-resistant evaluation protocol.
 - `sections/literature-review.tex`: thematic literature review of 41 published papers; one selective table positions the ten closest technical precedents, while the remaining foundation and cross-cutting papers are integrated in the prose.
 - `references.bib`: 43 references, including the official Nexmark documentation and the pinned Yahoo Streaming Benchmark repository used to define workload provenance.
 - `main.pdf`: compiled manuscript, generated after source, citation, log, and rendered-page checks.
