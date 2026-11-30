@@ -8,7 +8,7 @@ This is an **unpublished pre-experiment manuscript**. Its study methodology is s
 - `sections/proposed-methodology.tex`: fourteen-part methodology covering problem formulation, architecture, evidence and action models, decision rule, safeguards, workloads, baselines, ablations, metrics, calibration, analysis, and provenance.
 - `figures/*.tex`: editable TikZ figures for the controller architecture, action-sensitive decision mechanism, and leakage-resistant evaluation protocol.
 - `sections/literature-review.tex`: thematic literature review of 41 published papers; one selective table positions the ten closest technical precedents, while the remaining foundation and cross-cutting papers are integrated in the prose.
-- `references.bib`: 43 references, including the official Nexmark documentation and the pinned Yahoo Streaming Benchmark repository used to define workload provenance.
+- `references.bib`: 44 references, including the decision-theory source for the action and query rules, the official Nexmark documentation, and the pinned Yahoo Streaming Benchmark repository used to define workload provenance.
 - `main.pdf`: compiled manuscript, generated after source, citation, log, and rendered-page checks.
 - `title-and-15-paper-review.md` and `.pdf`: the earlier standalone review, preserved unchanged.
 - `additional-15-paper-review.md`: additions 16-30, with summaries, comparative roles and access qualifications. Fourteen are conventional journal articles and one is a PVLDB journal-style proceedings article.

@@ -10,23 +10,24 @@ EcoStream controls a stateful Flink job during a finite episode. At decision tim
 Let (E) denote evidence available now, (h \in H(E)) a bottleneck explanation, (a \in A_f(E)) a feasible action, (q \in Q_f(E)) a supported diagnostic query, and (z \in Z_q) a possible result. The numerical layer predicts the normalized operational cost
 
 \[
-J(a,h)=J_{alloc}+J_{service}+J_{transition}+J_{recovery}+J_{backlog}+J_{failure}.
+J(a,h)=J_{alloc}+J_{service}+J_{transition}+J_{recovery}+J_{backlog}+J_{failure}
+=\sum_k w_k\,x_k(a,h)/s_k.
 \]
 
-Correctness and hard recovery limits are feasibility constraints rather than rewards that may be traded away. The action chosen without another query is
+Here (x_k) is a predicted effect, (s_k) is its positive reference scale, and (w_k) is its nonnegative weight. Correctness and hard recovery limits are feasibility constraints. Applying the expected-utility rule of [Rothery et al. (2020), Eq. (1)](https://doi.org/10.1016/j.jval.2020.01.004) with utility (-J) gives the action chosen without another query.
 
 \[
 a^*(E)=\arg\min_{a\in A_f(E)}\sum_h p(h\mid E)J(a,h).
 \]
 
-The planned value of query (q) is
+The net value of query (q) applies the expected value of sample information and deducts collection and delay costs. [Rothery et al. (2020), Eq. (10) and p. 280](https://doi.org/10.1016/j.jval.2020.01.004)
 
 \[
-V(q\mid E)=\min_a \mathbb{E}[J(a,h)\mid E]
--\mathbb{E}_z\left[\min_a \mathbb{E}[J(a,h)\mid E,z]\right]-C(q).
+V(q\mid E)=\min_{a\in A_f(E)} \mathbb{E}[J(a,h)\mid E]
+-\mathbb{E}_{z\mid E,q}\left[\min_{a\in A_f(E)} \mathbb{E}[J(a,h)\mid E,q,z]\right]-C(q).
 \]
 
-EcoStream acquires the supported query with the largest positive value only when the query/time budgets remain. Otherwise it stops and executes (a^*(E)), or returns no-change/escalate when no safe remediating action exists. The equation is a decision rule, not a theoretical performance guarantee.
+The scorer uses the same screened actions and cost estimates for every hypothetical outcome, updating the hypothesis probabilities for each. EcoStream acquires the supported query with the largest positive value when the count and delay budgets permit. Otherwise it stops and proceeds to guarded action selection or escalation.
 
 The primary outcome is allocated CPU core-seconds per correctly processed event over a common episode plus backlog-clearance interval or common timeout, conditional on correctness, latency-SLO and clearance requirements. Consumed CPU, allocated memory GB-seconds, query-valid p99 output latency, violations, recovery/clearance time, ineffective changes, rollbacks, controller time, diagnostic calls and hosted-model tokens/latency are secondary outcomes.
 
@@ -87,7 +88,7 @@ Each injected incident must map to at least one supported action or explicitly t
 
 For each ((a,h)), the development model predicts a vector: allocated CPU/memory trajectory, consumed CPU, query-valid output latency, violation duration, backlog/clearance, checkpoint/restart time, correctness risk, action failure probability and rollback time. Models may be monotone tables or lightweight regressors; their version, features and training episodes are recorded.
 
-Terms in (J) are normalized to dimensionless regret relative to declared development-set reference scales. Hard correctness/recovery breaches make an action infeasible. Soft terms are:
+Terms in (J) are normalized to dimensionless cost using declared development-set reference scales. Hard correctness and recovery breaches make an action infeasible. The soft terms include the following.
 
 - allocated CPU core-seconds and memory GB-seconds integrated over the common horizon;
 - service penalty from latency excess and uncleared backlog;
@@ -104,10 +105,10 @@ Transition estimates are action-path specific. Parallelism changes may use opera
 ### Estimating the terms
 
 1. `p(h|E)`: calibrated from separate calibration episodes using deterministic likelihoods or multinomial/logistic scores; quality is checked with Brier/log loss and reliability bins at the episode decision level.
-2. `p(z|E,q)`: estimated per query from development episodes. Continuous results are discretized using thresholds fixed before held-out testing; sparse outcomes use conservative Dirichlet/Laplace smoothing.
-3. `p(h|E,z)`: Bayes update when likelihoods are available, otherwise a separately calibrated posterior model. Impossible/invalid results enter an explicit `unavailable` outcome.
+2. `p(z|E,q)` is the posterior-weighted average of `p(z|h,q)`. The likelihoods are fitted on development episodes with smoothing. Continuous results are discretized using frozen thresholds.
+3. `p(h|E,q,z)` is the Bayes update for outcomes with positive predictive probability. Missing or unusable results are scored as `unavailable`.
 4. `J(a,h)`: action-effect and transition model described above, evaluated only for feasible actions.
-5. `C(q)`: normalized local collection resource use plus decision-delay penalty over the measured query duration, with hosted API latency included in delay and tokens reported separately.
+5. `C(q)` is the profiled mean of normalized elapsed time plus normalized local CPU time. The longest profiled duration is used in the query-time budget check. Hosted API latency and tokens are recorded separately.
 
 ### Normalization and tests
 
@@ -139,7 +140,7 @@ Ablations replace LLM interpretation with deterministic interpretation, acquire 
 
 ## 11. Outcomes, measurement boundaries and correctness oracle
 
-An episode begins before the controlled disturbance and ends after backlog clearance or a common timeout. Allocated resource use is the time integral of requested/limited container CPU and memory for all included components. Consumed CPU is reported separately. Source, Kafka, Flink, sink, monitoring, controller and injector allocations are itemized; the injector is excluded from controller overhead but included in host-load contamination checks.
+An episode begins before the controlled disturbance and ends after backlog clearance and its stability window or at a common timeout. Allocated resource use is the time integral of requested container CPU and memory across the instrumented components, including the source, Kafka, Flink with its sink, and monitoring. The collector holds each sample constant until the next sample and clips the interval to the episode. Container limits, observed consumption, and local controller CPU time are recorded separately. The CPU-per-event denominator uses the number of broker-acknowledged input data events in an episode that passes the correctness and service checks.
 
 For windowed queries, latency starts at the time an output becomes semantically eligible, not at window creation; unavoidable window delay is reported separately. Correctness compares deterministic keyed/windowed output summaries and event identifiers against an oracle for the exact trace. Missing, duplicate or semantically shifted outputs fail the episode. Incomplete runs remain failures with preserved raw evidence.
 

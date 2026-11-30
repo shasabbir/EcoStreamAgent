@@ -6,33 +6,42 @@ EcoStream-Agent is evaluated as a supervisory controller for stateful stream-pro
 \subsection{Design Rationale and Problem Formulation}
 \label{subsec:problem}
 
-EcoStream supervises a stateful streaming job during a finite episode. Let $E$ be the evidence available at a decision point, $h\in\mathcal{H}$ a plausible bottleneck explanation, $a\in\mathcal{A}_{f}(E)$ a feasible intervention, $q\in\mathcal{Q}_{f}(E)$ a supported diagnostic query, and $z\in\mathcal{Z}_{q}$ a possible result of that query. Feasibility is evaluated before optimization; an action that violates correctness, host capacity, the recovery requirement, or rollback requirements is not made attractive by assigning it a favorable reward.
+EcoStream supervises a stateful streaming job during a finite episode. Let $E$ be the evidence available at a decision point and $h\in\mathcal{H}$ a bottleneck hypothesis. The set $\mathcal{A}_{f}(E)$ contains actions $a$ that pass feasibility checks and have cost estimates. Correctness, host capacity, recovery, and rollback requirements are checked before scoring. Let $q\in\mathcal{Q}_{f}(E)$ be a supported diagnostic query and $z\in\mathcal{Z}_{q}$ one of its possible outcomes.
 
-For a feasible action and hypothesis, the numerical layer predicts the normalized operational cost
+Demeter treats CPU and memory as optimization objectives subject to latency and recovery constraints~\cite[Sec.~2]{geldenhuys2024demeter}. EcoStream defines a dimensionless operational cost for each feasible action and hypothesis by grouping its weighted effect estimates as follows.
 \begin{equation}
 \begin{split}
 J(a,h) ={}& J_{\mathrm{alloc}} + J_{\mathrm{service}}
  + J_{\mathrm{transition}} \\
 &+ J_{\mathrm{recovery}} + J_{\mathrm{backlog}}
- + J_{\mathrm{failure}} .
+ + J_{\mathrm{failure}} \\
+={}& \sum_{k\in\mathcal{K}} w_k\,\frac{x_k(a,h)}{s_k}.
 \end{split}
 \label{eq:action-cost}
 \end{equation}
-The terms cover time-integrated CPU and memory allocation, latency and SLO exposure, action execution, state restoration or migration, backlog clearance, and the risk-weighted cost of action or rollback failure. The best action without another observation is
+Here $\mathcal{K}$ indexes predicted effects, $x_k(a,h)$ is the estimate in its original units, $s_k>0$ is a reference scale in the same units, and $w_k\geq0$ sets the relative importance of that effect. For example, dividing allocated CPU core-seconds by its reference scale gives a dimensionless CPU contribution before weighting. The six groups cover resource allocation and use, tail latency and SLO violations, action execution, checkpoint/restoration and rollback, backlog clearance, and failure risk. The full effect vector and the choice of scales and weights are described in Section~\ref{subsec:effects}.
+
+Rothery et al. formulate Bayesian action selection as maximizing expected utility under uncertainty~\cite[Eq.~(1)]{rothery2020voi}. Setting utility to $-J$ and restricting the choice to screened actions gives EcoStream's action rule with the current evidence.
 \begin{equation}
 a^{*}(E)=\arg\min_{a\in\mathcal{A}_{f}(E)}
 \sum_{h\in\mathcal{H}}p(h\mid E)J(a,h).
 \label{eq:current-action}
 \end{equation}
-The value of a query is
+The posterior $p(h\mid E)$ weights each hypothesis by its probability given $E$. The sum is the expected cost of committing to $a$ now, so a low-probability hypothesis can still influence the decision if an action is costly under that hypothesis.
+
+Rothery et al. define the expected value of sample information as the gain obtained by choosing after observing new data, averaged over the possible data. Subtracting the cost of obtaining the data gives the expected net benefit of sampling~\cite[Eq.~(10) and p.~280]{rothery2020voi}. EcoStream applies this principle to one diagnostic query at a time using expected cost.
 \begin{equation}
 \begin{split}
-V(q\mid E)={}&\min_{a}\mathbb{E}[J(a,h)\mid E] \\
-&-\mathbb{E}_{z}\!\left[\min_{a}\mathbb{E}[J(a,h)\mid E,z]\right]-C(q),
+V(q\mid E)={}&\min_{a\in\mathcal{A}_{f}(E)}\mathbb{E}[J(a,h)\mid E] \\
+&-\mathbb{E}_{z\mid E,q}\!\left[
+\min_{a\in\mathcal{A}_{f}(E)}\mathbb{E}[J(a,h)\mid E,q,z]\right] \\
+&-C(q).
 \end{split}
 \label{eq:query-value}
 \end{equation}
-where both minima range over actions feasible for the corresponding evidence state and $C(q)$ includes collection resource use and decision delay. EcoStream acquires the supported query with the greatest positive value only while query-count and delay budgets remain. Otherwise it stops and executes $a^{*}(E)$, makes no change, or escalates. Equation~\eqref{eq:query-value} is a decision rule, not a claim of optimal control or a performance guarantee.
+The first term is the cost of acting now. The second averages the best attainable cost after each hypothetical result, weighted by its predictive probability $p(z\mid E,q)$. The minimum inside this average allows the preferred action to vary by outcome. During this lookahead, EcoStream holds $\mathcal{A}_{f}(E)$ and the action-cost table fixed and updates only the hypothesis probabilities. The final term, $C(q)$, is the expected incremental collection and delay cost in the same normalized units. If one action minimizes cost under every possible outcome, the first two terms cancel by the law of total expectation and the query has no positive net value. EcoStream selects the budget-feasible query with the largest positive $V(q\mid E)$ and scores again when the result arrives. Otherwise it stops and proceeds to action selection or escalation. The executor still revalidates the chosen action against live preconditions.
+
+For example, suppose capacity pressure and sink throttling are equally likely. Under the two hypotheses, scaling has normalized costs $(2,8)$, and holding the configuration has costs $(8,2)$. Either action costs $5$ in expectation before querying. Suppose a query has two equally likely outcomes, each assigning probability $0.8$ to its indicated hypothesis. The controller can scale after the capacity outcome and hold after the sink outcome, for an expected cost of $3.2$ in each case. If $C(q)=0.5$, Eq.~\eqref{eq:query-value} gives a net value of $5-3.2-0.5=1.3$. These values are illustrative.
 
 The primary outcome is allocated CPU core-seconds per correctly processed event over a common episode plus backlog-clearance interval, or a common timeout. It is interpreted only with the correctness, latency-SLO, and clearance outcomes. Consumed CPU, allocated memory, query-valid p99 output latency, violations, recovery and clearance time, ineffective changes, rollbacks, controller time, diagnostic calls, and hosted-model tokens and latency are secondary outcomes.
 
@@ -45,7 +54,7 @@ Figure~\ref{fig:architecture} shows the policy-independent architecture. An epis
 
 The experimental testbed is a single physical host with an Intel Core i9-14900KF (24 physical cores, 32 logical processors), 64~GiB of system memory, and an RTX~4090 with 24~GiB of VRAM. The GPU is outside the local controller-compute boundary when a hosted language model is used. The software stack comprises Windows~11, WSL2, a Linux Docker Engine, a single-node k3d Kubernetes cluster, Flink~1.20.5, Java~17, Flink Kubernetes Operator~1.16.1, one Kafka broker in KRaft mode, and Prometheus-compatible monitoring. The resulting evidence is limited to single-host operation and does not establish multi-host scalability.
 
-Cheap metrics are sampled every 5~s and summarized over a trailing 60-s window. The source, broker, Flink job, sink, monitoring stack, controller, and injector receive explicit resource requests and limits. A memory pilot increases the tested working set in prespecified steps, checks for host paging, container eviction, missed checkpoints, and measurement distortion, and selects the largest stable ceiling while retaining at least 24~GiB for Windows and development tools.
+Cheap metrics are sampled every 5~s and summarized over a trailing 60-s window. Kubernetes requests and limits are recorded for the instrumented runtime components. A memory pilot increases the tested working set in prespecified steps, checks for host paging, container eviction, missed checkpoints, and measurement distortion, and selects the largest stable ceiling while retaining at least 24~GiB for Windows and development tools.
 
 \subsection{Observation and Diagnostic-Tool Model}
 \label{subsec:observations}
@@ -83,18 +92,18 @@ Immediately before scoring and again before execution, the guard checks catalogu
 
 For each feasible $(a,h)$ pair, the development model predicts a vector comprising allocated CPU and memory trajectories, consumed CPU, query-valid output latency, SLO-violation duration, backlog and clearance, checkpoint/restart time, correctness risk, action-failure probability, and rollback time. Model selection is limited to monotone tables or lightweight regularized regressors fitted on development episodes; language-model estimates are not used for these quantities. The selected model form, features, coefficients, residuals, training episodes, and version are preserved and frozen before held-out evaluation.
 
-The components of $J$ are divided by reference scales fixed on development data to obtain dimensionless regret. Hard correctness and recovery constraints remain feasibility checks. Soft weights cover allocated CPU core-seconds, allocated memory GiB-seconds, latency excess, uncleared backlog, transition/restoration/replay time, local controller/collection use, and a conservative failure penalty. Weights are selected before held-out evaluation and varied in sensitivity analysis. Hosted-model tokens and latency are reported separately because remote compute is outside the host boundary, although its elapsed decision time is charged to service cost.
+Reference scales and weights in Eq.~\eqref{eq:action-cost} are fixed before held-out evaluation. The sensitivity analysis varies the weights to test how the trade-off among effects changes the decisions. Hard correctness and recovery requirements remain feasibility checks. Hosted-model tokens and latency are reported separately because remote compute is outside the host boundary. Elapsed query time contributes to the delay cost in Eq.~\eqref{eq:query-value}.
 
 Transition estimates are action-path-specific. Parallelism and TaskManager changes use the configured operator/savepoint path rather than a universal restart constant. Feature selection is restricted to state size, checkpoint age, spare capacity, recent recovery measurements, and backlog at action time, and the retained feature set is fixed using development episodes. Prediction intervals or conformal residual bounds are calibrated on separate episodes; an action is rejected if its conservative bound violates a hard recovery or host-capacity constraint. The removal-of-transition-cost ablation sets transition/recovery terms to zero only in the decision model; the physical transition is still executed and measured.
 
 \subsection{Action-Sensitive Evidence Acquisition and Stopping}
 \label{subsec:acquisition}
 
-The terms in Eq.~\eqref{eq:query-value} are estimated as follows. First, $p(h\mid E)$ is calibrated on dedicated calibration episodes using deterministic likelihoods or multinomial/logistic scores. Second, $p(z\mid E,q)$ is estimated per tool from development episodes. Continuous results are discretized using thresholds fixed before held-out evaluation, and sparse outcomes use conservative smoothing. Third, $p(h\mid E,z)$ is obtained by Bayes' rule when validated likelihoods exist, or by a separately calibrated posterior model. Invalid, timed-out, and unavailable results occupy explicit outcome categories. Fourth, $J(a,h)$ comes from the action-effect model in Section~\ref{subsec:effects}. Finally, $C(q)$ combines normalized collection resource use with the service penalty accrued during measured query duration.
+The initial posterior $p(h\mid E)$ is calibrated on dedicated episodes. For query lookahead, the scorer uses a discrete likelihood $p(z\mid h,q)$ fitted on development episodes with smoothing. This approximates the outcome distribution as independent of earlier evidence once the hypothesis and query are given. For each possible result, the scorer computes $p(z\mid E,q)=\sum_h p(z\mid h,q)p(h\mid E)$ and uses Bayes' rule to obtain $p(h\mid E,q,z)=p(z\mid h,q)p(h\mid E)/p(z\mid E,q)$ when the denominator is positive. Continuous observations are discretized with frozen thresholds. The likelihood table pools missing or unusable observations into an unavailable category, while tool records retain detailed status. The profiled query cost $C(q)$ is the mean of normalized elapsed time plus normalized local CPU time. The longest profiled duration for the query is used to check the remaining time budget.
 
 Calibration is checked at the episode decision level using Brier score, log loss, calibration plots/bins, and coverage of action-effect intervals. Decision quality is checked separately: calibration alone does not establish operational benefit. Unit and simulation cases cover identical actions under all query outcomes, an outcome-dependent action switch, a collection cost that reverses query selection, exhausted budgets, unnormalized posteriors, stale evidence, impossible outcomes, and tool/API failure.
 
-Investigation stops when the best supported query has $V(q\mid E)\leq0$, no supported query remains, the count or delay budget is exhausted, all plausible hypotheses induce the same feasible action, an urgent safety constraint requires immediate handling, or invalid state invokes deterministic fallback. Ties are resolved first by greater value, then lower collection cost, then stable query identifier. This deterministic ordering is part of the protocol and prevents policy order or hash iteration from changing the result.
+Investigation stops when the best supported query has $V(q\mid E)\leq0$, no supported query remains, the count or delay budget is exhausted, all plausible hypotheses induce the same feasible action, an urgent safety constraint requires immediate handling, or invalid state invokes deterministic fallback. Queries with equal value are ordered by lower collection cost and then by stable query identifier.
 
 Figure~\ref{fig:decision-mechanism} makes the central distinction explicit: a diagnostic step is justified by its expected effect on the feasible intervention, not by uncertainty reduction alone. Every exit from the acquisition loop reaches the same guard and post-action verification path, so tool or provider failure cannot silently create a less constrained controller.
 
@@ -139,13 +148,17 @@ Four EcoStream ablations isolate the proposed mechanism: deterministic rather th
 \subsection{Outcomes, Measurement Boundaries, and Correctness}
 \label{subsec:outcomes}
 
-An episode begins before the controlled disturbance and ends after backlog clearance or a common timeout. For component $i$ with allocated CPU $c_i(t)$ and memory $m_i(t)$, allocation is integrated as
+Demeter reports cumulative CPU and memory use for the target job and its profiling jobs~\cite[Sec.~3.5.3 and Fig.~6]{geldenhuys2024demeter}. EcoStream defines cumulative requested allocation over its own measurement boundary. The episode starts at $t_0$ before the disturbance and ends at $t_1$ after backlog clearance and its stability window, or at the common timeout. For each instrumented component $i$, $c_i(t)$ is requested CPU in cores and $m_i(t)$ is requested memory in GiB.
 \begin{equation}
-R_{\mathrm{cpu}}=\sum_i\int_{t_0}^{t_1} c_i(t)\,dt,\qquad
-R_{\mathrm{mem}}=\sum_i\int_{t_0}^{t_1} m_i(t)\,dt.
+\begin{aligned}
+R_{\mathrm{cpu}} &= \sum_i\int_{t_0}^{t_1} c_i(t)\,dt, \\
+R_{\mathrm{mem}} &= \sum_i\int_{t_0}^{t_1} m_i(t)\,dt.
+\end{aligned}
 \label{eq:resource-integrals}
 \end{equation}
-Requested/limited allocation and observed consumption are not interchanged. Source, Kafka, Flink, sink, monitoring, controller, and injector are itemized. The injector is excluded from controller overhead but included in host-load contamination checks. Remote language-model compute is outside the local boundary; tokens and latency are reported separately.
+The integrals give CPU core-seconds and memory GiB-seconds. The measurement code multiplies each sampled request by the elapsed time until the next sample, clipping sample intervals to $[t_0,t_1]$, and sums these contributions. The allocation sum covers instrumented Kubernetes components, including the source, Kafka, Flink (including its sink), and monitoring. Limits, observed consumption, and local controller CPU time are reported separately. Hosted language-model calls are accounted for through tokens and elapsed time.
+
+For an episode that passes the correctness, service, and accounting checks, the primary outcome is $R_{\mathrm{cpu}}/N_{\mathrm{correct}}$. The denominator is the count of non-marker input events acknowledged by the broker and verified through the query's correctness oracle. Joins and aggregations can produce a different number of output rows from the same input count.
 
 For a windowed result, latency begins when that result becomes semantically eligible, not when the window was created. Unavoidable window duration is reported separately. Backlog is emitted input minus terminally processed input under the query's exact semantics. Clearance occurs when backlog returns to the declared tolerance and stays there for the stability window.
 

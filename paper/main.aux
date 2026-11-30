@@ -60,11 +60,11 @@
 \citation{bai2026oracl}
 \citation{ding2025scitoolagent}
 \citation{bu2026biomedagent}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Partitioning, Scheduling, and Stateful Reconfiguration}{4}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Agentic Diagnosis and Tool-Oriented Reasoning}{4}{subsection.2.3}\protected@file@percent }
 \citation{zhang2025tamo}
 \citation{zhong2026localexpert}
 \citation{fu2026marca}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Partitioning, Scheduling, and Stateful Reconfiguration}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Agentic Diagnosis and Tool-Oriented Reasoning}{4}{subsection.2.3}\protected@file@percent }
 \citation{xin2023causalrca}
 \citation{yu2023nezha}
 \citation{zhang2023diagfusion}
@@ -76,6 +76,9 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-F}}Scope of the Current Literature Evidence}{5}{subsection.2.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {III}Methodology}{5}{section.3}\protected@file@percent }
 \newlabel{sec:methodology}{{III}{5}{Methodology}{section.3}{}}
+\citation{geldenhuys2024demeter}
+\citation{rothery2020voi}
+\citation{rothery2020voi}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Design Rationale and Problem Formulation}{6}{subsection.3.1}\protected@file@percent }
 \newlabel{subsec:problem}{{\mbox  {III-A}}{6}{Design Rationale and Problem Formulation}{subsection.3.1}{}}
 \newlabel{eq:action-cost}{{1}{6}{Design Rationale and Problem Formulation}{equation.1}{}}
@@ -83,46 +86,44 @@
 \newlabel{eq:query-value}{{3}{6}{Design Rationale and Problem Formulation}{equation.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}System Architecture and Execution Environment}{6}{subsection.3.2}\protected@file@percent }
 \newlabel{subsec:architecture}{{\mbox  {III-B}}{6}{System Architecture and Execution Environment}{subsection.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Observation and Diagnostic-Tool Model}{6}{subsection.3.3}\protected@file@percent }
-\newlabel{subsec:observations}{{\mbox  {III-C}}{6}{Observation and Diagnostic-Tool Model}{subsection.3.3}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces EcoStream-Agent experimental architecture. Solid arrows carry declared data or commands; dashed arrows are measured feedback. Incident schedules and labels enter only the data plane and are unavailable to the controller. All policies share the same observation boundary, action catalogue, executor, verifier, runtime, and evidence store.}}{7}{figure.1}\protected@file@percent }
 \newlabel{fig:architecture}{{1}{7}{EcoStream-Agent experimental architecture. Solid arrows carry declared data or commands; dashed arrows are measured feedback. Incident schedules and labels enter only the data plane and are unavailable to the controller. All policies share the same observation boundary, action catalogue, executor, verifier, runtime, and evidence store}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Observation and Diagnostic-Tool Model}{7}{subsection.3.3}\protected@file@percent }
+\newlabel{subsec:observations}{{\mbox  {III-C}}{7}{Observation and Diagnostic-Tool Model}{subsection.3.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Competing Bottleneck Hypotheses}{7}{subsection.3.4}\protected@file@percent }
 \newlabel{subsec:hypotheses}{{\mbox  {III-D}}{7}{Competing Bottleneck Hypotheses}{subsection.3.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}Action Catalogue and Feasibility Constraints}{7}{subsection.3.5}\protected@file@percent }
 \newlabel{subsec:actions}{{\mbox  {III-E}}{7}{Action Catalogue and Feasibility Constraints}{subsection.3.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}Action-Effect and Transition-Cost Models}{7}{subsection.3.6}\protected@file@percent }
-\newlabel{subsec:effects}{{\mbox  {III-F}}{7}{Action-Effect and Transition-Cost Models}{subsection.3.6}{}}
 \citation{apachebeamNexmark}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}Action-Effect and Transition-Cost Models}{8}{subsection.3.6}\protected@file@percent }
+\newlabel{subsec:effects}{{\mbox  {III-F}}{8}{Action-Effect and Transition-Cost Models}{subsection.3.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-G}}Action-Sensitive Evidence Acquisition and Stopping}{8}{subsection.3.7}\protected@file@percent }
 \newlabel{subsec:acquisition}{{\mbox  {III-G}}{8}{Action-Sensitive Evidence Acquisition and Stopping}{subsection.3.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-H}}Guarded Execution, Verification, and Rollback}{8}{subsection.3.8}\protected@file@percent }
 \newlabel{subsec:execution}{{\mbox  {III-H}}{8}{Guarded Execution, Verification, and Rollback}{subsection.3.8}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Action-sensitive evidence acquisition and guarded execution. EcoStream repeats diagnosis only when the best supported query has positive estimated intervention value after collection and delay cost. Dashed flow is the deterministic fallback; it cannot bypass the shared guard, verifier, or rollback path.}}{8}{figure.2}\protected@file@percent }
-\newlabel{fig:decision-mechanism}{{2}{8}{Action-sensitive evidence acquisition and guarded execution. EcoStream repeats diagnosis only when the best supported query has positive estimated intervention value after collection and delay cost. Dashed flow is the deterministic fallback; it cannot bypass the shared guard, verifier, or rollback path}{figure.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-I}}Workloads, Scenarios, and Incident Injection}{8}{subsection.3.9}\protected@file@percent }
-\newlabel{subsec:workloads}{{\mbox  {III-I}}{8}{Workloads, Scenarios, and Incident Injection}{subsection.3.9}{}}
 \citation{yahooStreamingBenchmark}
 \citation{geldenhuys2024demeter}
 \citation{wang2024rcagent}
+\citation{geldenhuys2024demeter}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Action-sensitive evidence acquisition and guarded execution. EcoStream repeats diagnosis only when the best supported query has positive estimated intervention value after collection and delay cost. Dashed flow is the deterministic fallback; it cannot bypass the shared guard, verifier, or rollback path.}}{9}{figure.2}\protected@file@percent }
+\newlabel{fig:decision-mechanism}{{2}{9}{Action-sensitive evidence acquisition and guarded execution. EcoStream repeats diagnosis only when the best supported query has positive estimated intervention value after collection and delay cost. Dashed flow is the deterministic fallback; it cannot bypass the shared guard, verifier, or rollback path}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-I}}Workloads, Scenarios, and Incident Injection}{9}{subsection.3.9}\protected@file@percent }
+\newlabel{subsec:workloads}{{\mbox  {III-I}}{9}{Workloads, Scenarios, and Incident Injection}{subsection.3.9}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-J}}Comparison Policies and Ablations}{9}{subsection.3.10}\protected@file@percent }
 \newlabel{subsec:policies}{{\mbox  {III-J}}{9}{Comparison Policies and Ablations}{subsection.3.10}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-K}}Outcomes, Measurement Boundaries, and Correctness}{9}{subsection.3.11}\protected@file@percent }
 \newlabel{subsec:outcomes}{{\mbox  {III-K}}{9}{Outcomes, Measurement Boundaries, and Correctness}{subsection.3.11}{}}
-\newlabel{eq:resource-integrals}{{4}{9}{Outcomes, Measurement Boundaries, and Correctness}{equation.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-L}}Development, Calibration, and Held-Out Protocol}{9}{subsection.3.12}\protected@file@percent }
-\newlabel{subsec:splits}{{\mbox  {III-L}}{9}{Development, Calibration, and Held-Out Protocol}{subsection.3.12}{}}
-\bibstyle{IEEEtran}
-\bibdata{references}
-\bibcite{liu2020resource}{1}
-\bibcite{cardellini2022adaptation}{2}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Leakage-resistant evaluation protocol. Development and calibration use disjoint complete episodes; all decision objects are frozen before matched held-out blocks are opened. Policies differ only in their investigation and decision rule, while runtime interfaces, incident trace, action space, measurement code, and termination remain shared.}}{10}{figure.3}\protected@file@percent }
-\newlabel{fig:evaluation-protocol}{{3}{10}{Leakage-resistant evaluation protocol. Development and calibration use disjoint complete episodes; all decision objects are frozen before matched held-out blocks are opened. Policies differ only in their investigation and decision rule, while runtime interfaces, incident trace, action space, measurement code, and termination remain shared}{figure.3}{}}
+\newlabel{eq:resource-integrals}{{4}{10}{Outcomes, Measurement Boundaries, and Correctness}{equation.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-L}}Development, Calibration, and Held-Out Protocol}{10}{subsection.3.12}\protected@file@percent }
+\newlabel{subsec:splits}{{\mbox  {III-L}}{10}{Development, Calibration, and Held-Out Protocol}{subsection.3.12}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-M}}Repetitions, Paired Uncertainty, and Analysis}{10}{subsection.3.13}\protected@file@percent }
 \newlabel{subsec:statistics}{{\mbox  {III-M}}{10}{Repetitions, Paired Uncertainty, and Analysis}{subsection.3.13}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-N}}Reproducibility and Run Provenance}{10}{subsection.3.14}\protected@file@percent }
 \newlabel{subsec:provenance}{{\mbox  {III-N}}{10}{Reproducibility and Run Provenance}{subsection.3.14}{}}
-\@writefile{toc}{\contentsline {section}{References}{10}{section*.1}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{liu2020resource}{1}
+\bibcite{cardellini2022adaptation}{2}
 \bibcite{fragkoulis2024evolution}{3}
 \bibcite{wang2021faulttolerance}{4}
 \bibcite{zhang2023transactional}{5}
@@ -141,6 +142,9 @@
 \bibcite{qing2025drrs}{18}
 \bibcite{wang2024rcagent}{19}
 \bibcite{zhang2023diagfusion}{20}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Leakage-resistant evaluation protocol. Development and calibration use disjoint complete episodes; all decision objects are frozen before matched held-out blocks are opened. Policies differ only in their investigation and decision rule, while runtime interfaces, incident trace, action space, measurement code, and termination remain shared.}}{11}{figure.3}\protected@file@percent }
+\newlabel{fig:evaluation-protocol}{{3}{11}{Leakage-resistant evaluation protocol. Development and calibration use disjoint complete episodes; all decision objects are frozen before matched held-out blocks are opened. Policies differ only in their investigation and decision rule, while runtime interfaces, incident trace, action space, measurement code, and termination remain shared}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{References}{11}{section*.1}\protected@file@percent }
 \bibcite{yu2023nezha}{21}
 \bibcite{zhang2025tamo}{22}
 \bibcite{tan2025caom}{23}
@@ -162,6 +166,7 @@
 \bibcite{aronsson2026afa}{39}
 \bibcite{li2025energyflink}{40}
 \bibcite{colangelo2026grid}{41}
-\bibcite{apachebeamNexmark}{42}
-\bibcite{yahooStreamingBenchmark}{43}
+\bibcite{rothery2020voi}{42}
+\bibcite{apachebeamNexmark}{43}
+\bibcite{yahooStreamingBenchmark}{44}
 \gdef \@abspage@last{12}

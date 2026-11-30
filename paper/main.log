@@ -1,6 +1,6 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.10.29)  24 NOV 2026 17:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.10.29)  30 NOV 2026 19:02
 entering extended mode
- restricted \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
 **./main.tex
 (main.tex
@@ -808,6 +808,10 @@ ii
 (C:\Users\D2A2I\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
 ase.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+
+
+Package epstopdf Warning: Shell escape feature is not enabled.
+
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 85.
 
@@ -844,59 +848,60 @@ Underfull \hbox (badness 4120) in paragraph at lines 27--27
  []
 
 [2] [3] [4]) (sections/proposed-methodology.tex [5]
-Underfull \hbox (badness 1721) in paragraph at lines 37--38
+Underfull \hbox (badness 1721) in paragraph at lines 46--47
 \T1/ptm/m/n/10 cor-rectly pro-cessed event over a com-mon episode plus
  []
 
-(figures/architecture.tex)
-LaTeX Font Info:    Trying to load font information for T1+pcr on input line 53
+(figures/architecture.tex) [6]
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 62
 .
 
 (C:\Users\D2A2I\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd
 File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
 )
-[6]
-Underfull \hbox (badness 2512) in paragraph at lines 79--80
+Underfull \hbox (badness 2512) in paragraph at lines 88--89
 \T1/ptm/m/n/10 ca-pac-ity, tested bounds, job health, ev-i-dence fresh-ness,
  []
 
-
-Underfull \hbox (badness 6559) in paragraph at lines 88--89
+[7]
+Underfull \hbox (badness 6559) in paragraph at lines 97--98
 \T1/ptm/m/n/10 and TaskMan-ager changes use the con-fig-ured op-er-a-
  []
 
-[7] (figures/decision-mechanism.tex
+(figures/decision-mechanism.tex
 Underfull \hbox (badness 1824) in paragraph at lines 40--40
 \T1/ptm/m/n/8 Fig. 2.  []Action-sensitive ev-i-dence ac-qui-si-tion and guarded
  ex-e-cu-tion.
  []
 
-) [8] (figures/evaluation-protocol.tex) [9]
-Underfull \hbox (badness 2126) in paragraph at lines 163--164
+) [8] [9] (figures/evaluation-protocol.tex)
+Underfull \hbox (badness 2126) in paragraph at lines 176--177
 \T1/ptm/m/n/10 names-paced be-tween in-de-pen-dent episodes. Within each
  []
 
 
-Underfull \hbox (badness 7963) in paragraph at lines 179--180
+Underfull \hbox (badness 7963) in paragraph at lines 192--193
 []\T1/ptm/m/n/10 Raw source/sink records, teleme-try, tool re-sponses,
  []
 
-) (main.bbl [10] [11]) [12
+[10]) (main.bbl
+Underfull \vbox (badness 1721) has occurred while \output is active []
 
-] (main.aux)
+ [11])
+[12] (main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 23054 strings out of 467871
- 435990 string characters out of 5418375
- 858373 words of memory out of 5000000
- 51440 multiletter control sequences out of 15000+600000
+ 23058 strings out of 467871
+ 436083 string characters out of 5418375
+ 854470 words of memory out of 5000000
+ 51443 multiletter control sequences out of 15000+600000
  749568 words of font info for 161 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,16n,104p,1394b,795s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,17n,104p,1394b,795s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmex10.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmmi10.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/p
@@ -909,16 +914,15 @@ ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/D2
 A2I/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy5.pfb><C:/
 Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.
 pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/s
-ymbols/msbm10.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/amsfonts/symbols/msbm7.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fo
-nts/type1/urw/courier/ucrr8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/
-fonts/type1/urw/times/utmb8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/
-fonts/type1/urw/times/utmbi8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX
-/fonts/type1/urw/times/utmr8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX
-/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (12 pages, 299900 bytes).
+ymbols/msbm10.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/urw
+/courier/ucrr8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/u
+rw/times/utmb8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/u
+rw/times/utmbi8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/
+urw/times/utmr8a.pfb><C:/Users/D2A2I/AppData/Local/Programs/MiKTeX/fonts/type1/
+urw/times/utmri8a.pfb>
+Output written on main.pdf (12 pages, 302335 bytes).
 PDF statistics:
- 399 PDF objects out of 1000 (max. 8388607)
- 95 named destinations out of 1000 (max. 500000)
+ 403 PDF objects out of 1000 (max. 8388607)
+ 96 named destinations out of 1000 (max. 500000)
  13 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -15,9 +15,9 @@
     tag/.style={font=\tiny, fill=white, inner sep=1pt},
 ]
 \node[boxnode] (evidence) {Current bounded evidence $E$\\and feasible sets $\mathcal{A}_{f},\mathcal{Q}_{f}$};
-\node[model, below=of evidence] (action) {Score feasible actions\\$a^{*}=\arg\min_a\,\mathbb{E}[J(a,h)\mid E]$};
-\node[model, below=of action] (query) {Evaluate unused supported queries\\outcome-conditioned regret reduction $-\,C(q)$};
-\node[decision, below=3mm of query] (positive) {$\max_q V(q\mid E)>0$\\and budget remains?};
+\node[model, below=of evidence] (action) {Minimize expected action cost\\Eq.~\eqref{eq:current-action}};
+\node[model, below=of action] (query) {Score unused supported queries\\Eq.~\eqref{eq:query-value}};
+\node[decision, below=3mm of query] (positive) {Positive net value\\and within budget?};
 \node[boxnode, right=3mm of positive] (acquire) {Acquire $q^{*}$; validate result $z$; charge measured cost and delay};
 \node[guard, below=3mm of positive] (execute) {Commit $a^{*}(E)$, no change, or escalation; revalidate preconditions};
 \node[guard, below=of execute] (verify) {Execute through shared adapter; verify correctness, SLO, backlog, and allocation};

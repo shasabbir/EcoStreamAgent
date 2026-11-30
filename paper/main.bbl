@@ -372,6 +372,16 @@ P.~Colangelo, A.~K. Coskun, J.~Megrue, C.~Roberts, S.~Sengupta, V.~Sivaram,
   \url{https://doi.org/10.1038/s41560-025-01927-1}
 \BIBentrySTDinterwordspacing
 
+\bibitem{rothery2020voi}
+\BIBentryALTinterwordspacing
+C.~Rothery, M.~Strong, H.~E. Koffijberg, A.~Basu, S.~Ghabri, S.~Knies, J.~F.
+  Murray, G.~D. Sanders~Schmidler, L.~Steuten, and E.~Fenwick, ``{Value of
+  Information Analytical Methods: Report 2 of the ISPOR Value of Information
+  Analysis Emerging Good Practices Task Force},'' \emph{Value in Health},
+  vol.~23, no.~3, pp. 277--286, 2020. [Online]. Available:
+  \url{https://doi.org/10.1016/j.jval.2020.01.004}
+\BIBentrySTDinterwordspacing
+
 \bibitem{apachebeamNexmark}
 \BIBentryALTinterwordspacing
 {Apache Beam Project}, ``{Nexmark Benchmark Suite},'' Apache Beam

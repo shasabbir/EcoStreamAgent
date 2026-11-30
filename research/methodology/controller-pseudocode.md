@@ -28,7 +28,8 @@ investigate_and_act():
         if feasible_actions is empty:
             return record(no_change_or_escalate, reason="no feasible action")
 
-        current_action <- argmin_expected_J(feasible_actions, H, E)
+        action_costs <- build_cost_table(feasible_actions, H, E)
+        current_action, current_min_expected_J <- minimize_expected_cost(action_costs, H)
         candidates <- supported_queries(E, H) - acquired
 
         if urgent_safety_constraint(E):
@@ -43,7 +44,7 @@ investigate_and_act():
             if outcomes invalid:
                 mark q unavailable; continue
             V[q] <- current_min_expected_J
-                    - sum_z p(z|E,q) * min_a expected_J(a|E,z)
+                    - sum_z p(z|E,q) * min_expected_cost(action_costs, posterior(H, q, z))
                     - measured_or_conservative_query_cost(q)
 
         q_star <- deterministic_argmax(V)
