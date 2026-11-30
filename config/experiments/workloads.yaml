@@ -1,0 +1,28 @@
+schema_version: 1
+clock: UTC epoch milliseconds
+trace:
+  rng: Python random.Random seeded per matched block
+  partition: key modulo partition count
+  source_parallelism: one Flink source task per Kafka partition
+  broker_delivery: acknowledged Kafka Produce with idempotence enabled
+  out_of_order_bound_ms: 1000
+  allowed_lateness_ms: 0
+  watermark_markers: each partition receives one marker per second and a terminal marker
+  state_backend: Flink HashMap state with file checkpoints and savepoints
+queries:
+  aggregation:
+    window_ms: 10000
+    output: count all input events per key and window
+  join:
+    window_ms: 10000
+    output: all impression-click pairs per key and window, identified by both source IDs
+  stateful-window:
+    window_ms: 30000
+    output: sum all source event IDs per key and window
+  ysb-external:
+    window_ms: 10000
+    upstream: https://github.com/yahoo/streaming-benchmarks/tree/d1aaf6bb28e97acb64625e125b447f495cf0776e
+    upstream_license: Apache-2.0
+    output: filter views, join ad key to a deterministic campaign lookup, and count per campaign and window
+    adaptation: synthetic compact records, in-process static lookup, shared file audit sink in place of Redis
+    validation: requires a separate external semantic comparison before an external benchmark claim

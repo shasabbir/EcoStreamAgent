@@ -22,7 +22,7 @@ if (Test-Path -LiteralPath $pidPath) {
 
 if (-not (Test-Path -LiteralPath $pidPath)) {
     $keepalive = Start-Process -FilePath "wsl.exe" `
-        -ArgumentList @("-d", $Distro, "--", "bash", "-lc", "exec -a ecostream-keepalive sleep infinity") `
+        -ArgumentList @("-d", $Distro, "--", "sleep", "infinity") `
         -WindowStyle Hidden -PassThru
     Set-Content -LiteralPath $pidPath -Value $keepalive.Id -Encoding ascii
     Write-Output "Started WSL keepalive (PID $($keepalive.Id))."
@@ -39,3 +39,9 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & wsl.exe -d $Distro -- kubectl get nodes -o wide
+& wsl.exe -d $Distro -- kubectl -n ecostream rollout status statefulset/kafka --timeout=90s
+if ($LASTEXITCODE -ne 0) { throw "Kafka did not become ready." }
+& wsl.exe -d $Distro -- kubectl -n ecostream rollout status deployment/flink-kubernetes-operator --timeout=90s
+if ($LASTEXITCODE -ne 0) { throw "The Flink operator did not become ready." }
+& wsl.exe -d $Distro -- kubectl -n ecostream rollout status deployment/prometheus --timeout=90s
+if ($LASTEXITCODE -ne 0) { throw "Prometheus did not become ready." }

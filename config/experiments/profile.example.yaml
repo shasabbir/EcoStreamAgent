@@ -1,0 +1,13 @@
+query: aggregation
+seed: 2026113001
+scenario: sink_throttling
+policy: profiling
+split: development
+duration_seconds: 120
+warmup_seconds: 45
+incident_seconds: 60
+rate: 24
+keys: 128
+partitions: 4
+delay_ms: 50
+profile_action: no-change

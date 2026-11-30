@@ -1,18 +1,7 @@
-schema_version: 1
-status: planned
-workload: nexmark-aggregation
+query: aggregation
 scenario: nominal
 seed: 104729
-policy: deterministic-ecostream
-episode:
-  warmup_seconds: 30
-  measured_seconds: 60
-  clearance_timeout_seconds: 120
-checks:
-  - kafka_produces_seeded_events
-  - flink_processes_expected_records
-  - correctness_oracle_passes
-  - metrics_are_persisted
-  - controller_receives_only_bounded_evidence
-  - supported_action_is_applied_and_verified
-  - manifest_and_raw_evidence_are_persisted
+policy: fixed
+split: check
+duration_seconds: 4
+fast_check: true

@@ -1,0 +1,14 @@
+# A small live savepoint and configuration-change check.
+query: aggregation
+seed: 104723
+scenario: nominal
+policy: profiling
+split: check
+duration_seconds: 165
+warmup_seconds: 20
+verification_seconds: 18
+stability_seconds: 5
+rate: 2
+keys: 4
+partitions: 2
+profile_action: checkpoint-60s

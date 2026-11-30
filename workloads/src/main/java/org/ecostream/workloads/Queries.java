@@ -1,9 +1,9 @@
 package org.ecostream.workloads;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.api.common.functions.AggregateFunction;
-import org.apache.flink.api.common.functions.JoinFunction;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.windowing.ProcessWindowFunction;
@@ -26,30 +26,53 @@ public final class Queries {
     }
 
     public static DataStream<Result> join(DataStream<Event> events) {
-        DataStream<Event> impressions = events.filter(e -> e.kind().equals("impression"));
-        DataStream<Event> clicks = events.filter(e -> e.kind().equals("click"));
-        return impressions
-                .join(clicks)
-                .where(Event::key)
-                .equalTo(Event::key)
+        return events.keyBy(Event::key)
                 .window(TumblingEventTimeWindows.of(Time.seconds(10)))
-                .apply((JoinFunction<Event, Event, Result>) (left, right) ->
-                        new Result("join", left.key(), Math.max(left.eventTime(), right.eventTime()), 1,
-                                Math.max(left.eligibilityNanos(), right.eligibilityNanos())));
+                .process(new JoinWindow()).name("nexmark-like-join").uid("episode-join");
+    }
+
+    public static final class JoinWindow extends ProcessWindowFunction<Event, Result, Integer, TimeWindow> {
+        @Override
+        public void process(Integer key, Context context, Iterable<Event> input, Collector<Result> out) {
+            var impressions = new ArrayList<Event>();
+            var clicks = new ArrayList<Event>();
+            for (Event event : input) {
+                if (event.kind().equals("impression")) {
+                    impressions.add(event);
+                } else if (event.kind().equals("click")) {
+                    clicks.add(event);
+                }
+            }
+            for (Event left : impressions) {
+                for (Event right : clicks) {
+                    out.collect(new Result("join", key, context.window().getEnd(), 1,
+                            Math.max(left.eligibilityNanos(), right.eligibilityNanos()),
+                            left.eventId(), right.eventId()));
+                }
+            }
+        }
     }
 
     public static DataStream<Result> aggregation(DataStream<Event> events) {
         return events.keyBy(Event::key)
                 .window(TumblingEventTimeWindows.of(Time.seconds(10)))
                 .aggregate(new CountAggregate(), new CountWindow())
-                .name("nexmark-like-aggregation");
+                .name("nexmark-like-aggregation").uid("episode-aggregation");
     }
 
     public static DataStream<Result> statefulWindow(DataStream<Event> events) {
         return events.keyBy(Event::key)
                 .window(TumblingEventTimeWindows.of(Time.seconds(30)))
                 .aggregate(new SumIdsAggregate(), new SumWindow())
-                .name("nexmark-like-stateful-window");
+                .name("nexmark-like-stateful-window").uid("episode-stateful-window");
+    }
+
+    public static DataStream<Result> campaignViews(DataStream<Event> events) {
+        return events.filter(event -> event.kind().equals("view")).uid("campaign-view-filter")
+                .keyBy(event -> event.key() / 8)
+                .window(TumblingEventTimeWindows.of(Time.seconds(10)))
+                .aggregate(new CountAggregate(), new CountWindow("ysb-external"))
+                .name("campaign-view-count").uid("episode-campaign-view-count");
     }
 
     public static final class CountAggregate implements AggregateFunction<Event, long[], long[]> {
@@ -66,9 +89,15 @@ public final class Queries {
     }
 
     public static final class CountWindow extends ProcessWindowFunction<long[], Result, Integer, TimeWindow> {
+        private final String query;
+
+        public CountWindow() { this("aggregation"); }
+
+        public CountWindow(String query) { this.query = query; }
+
         public void process(Integer key, Context context, Iterable<long[]> input, Collector<Result> out) {
             long[] value = input.iterator().next();
-            out.collect(new Result("aggregation", key, context.window().getEnd(), value[0], value[1]));
+            out.collect(new Result(query, key, context.window().getEnd(), value[0], value[1]));
         }
     }
 

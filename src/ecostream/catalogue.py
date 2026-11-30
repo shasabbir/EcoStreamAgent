@@ -29,6 +29,9 @@ class FeasibilityContext:
     savepoint_available: bool = True
     job_healthy: bool = True
     active_transition: bool = False
+    slots_per_worker: int | None = None
+    source_parallelism: int = 1
+    job_parallelism: int | None = None
 
 
 DEFAULT_CATALOGUE: tuple[ActionSpec, ...] = (
@@ -77,8 +80,21 @@ def feasibility_reasons(
         target = int(action.settings["parallelism"])
         if target > 32:
             reasons.append("parallelism exceeds the frozen single-host bound")
-        if all(value == target for value in observation.configuration.parallelism.values()):
+        if (
+            context.job_parallelism == target
+            if context.job_parallelism is not None
+            else all(value == target for value in observation.configuration.parallelism.values())
+        ):
             reasons.append("target parallelism already active")
+        if context.slots_per_worker:
+            demand = max(target, context.source_parallelism)
+            workers = (demand + context.slots_per_worker - 1) // context.slots_per_worker
+            if workers * observation.configuration.taskmanager_cpu_cores > (
+                context.host_cpu_cores - context.reserved_cpu_cores
+            ) or workers * observation.configuration.taskmanager_memory_mib > (
+                context.host_memory_mib - context.reserved_memory_mib
+            ):
+                reasons.append("parallelism would exceed host-safe worker capacity")
 
     if action.kind == ActionKind.SET_TASKMANAGER_PROFILE:
         count = int(action.settings["taskmanagers"])
@@ -88,6 +104,17 @@ def feasibility_reasons(
             reasons.append("requested CPU exceeds host-safe capacity")
         if memory > context.host_memory_mib - context.reserved_memory_mib:
             reasons.append("requested memory exceeds host-safe capacity")
+        if context.slots_per_worker:
+            parallelism = max(context.source_parallelism, *observation.configuration.parallelism.values())
+            slots = (parallelism + count - 1) // count
+            if (parallelism + slots - 1) // slots != count:
+                reasons.append("requested worker count cannot be realized at active parallelism")
+        if (
+            observation.topology.taskmanagers,
+            observation.configuration.taskmanager_cpu_cores,
+            observation.configuration.taskmanager_memory_mib,
+        ) == (count, float(action.settings["cpu_cores_each"]), int(action.settings["memory_mib_each"])):
+            reasons.append("target worker profile already active")
 
     if action.kind == ActionKind.SET_CHECKPOINT_INTERVAL:
         interval = int(action.settings["interval_ms"])

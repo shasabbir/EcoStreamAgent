@@ -2,8 +2,8 @@
 
 **Working title:** EcoStream-Agent: Action-Sensitive Multimodal Evidence Acquisition for Resource-Aware Stateful Stream Control
 **Created:** 2026-10-13  
-**Last updated:** 2026-11-24
-**Stage:** Complete pre-experiment methodology manuscript and instrumented-baseline implementation. The 12-page IEEEtran draft contains the introduction, 41-paper thematic literature review, and fourteen-part study methodology with three editable, mechanism-focused figures and 43 bibliography entries. M1 issued a conditional GO. Typed controller components, shared guards, correctness/accounting utilities, workload jobs, and local infrastructure pass their current checks. One real aggregation smoke job completed with event-count accounting and Prometheus scraping; this is not an independent correctness-oracle pass or a pilot result. No EcoStream benefit, resource saving, or physical-energy result has been measured.
+**Last updated:** 2026-11-30
+**Stage:** The methodology manuscript is complete for the current draft. The instrumented Kafka/Flink baseline now passes exact output checks for the three primary workload queries and the local Yahoo-inspired adaptation. The runner, diagnostic adapters, controller and baseline policies, profiling/calibration, paired planning, and analysis are implemented. Study readiness depends on paced reconfiguration, labeled calibration, and the pilot gate. Operational benefit and energy savings remain unmeasured.
 **Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
@@ -331,7 +331,7 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 | M0 - Fresh plan | Save this plan, verify reset, preserve reference papers, record agreed constraints. | Complete: plan written; reset inspection found only Reference-papers before creation. |
 | M1 - Novelty audit | Dated search log, verified competitor matrix, precise distinction, claim-test mapping, go/no-go decision. | Conditional GO on 2026-11-24: search log, mechanism matrix, gate decision, and claim register exist. Novelty remains provisional pending incomplete final-version/full-text and notice reconciliation; no “first” claim is allowed. |
 | M2 - Scaffold and pre-experiment paper | Fresh code/research organization, IEEEtran journal-format manuscript, compilable draft with pending findings. | Complete for the pre-experiment scope: full fourteen-part methodology, three editable methodology figures, typed Python scaffold, Java workload scaffold, infrastructure/configuration artifacts, and checked 12-page PDF. Empirical sections are intentionally absent. |
-| M3 - Instrumented baseline | Real jobs, correctness oracle, telemetry, supported reconfiguration, allocation records, leakage tests. | In progress: a real 10,000-event aggregation job reached `FINISHED`; audit counts conserved all events without duplicate window keys; a checkpoint completed; and Prometheus scraped JobManager/TaskManager metrics. Independent query oracles, Kafka data-path validation, join/stateful-window runs, controller telemetry persistence, reconfiguration, allocation accounting, and leakage tests remain pending. |
+| M3 - Instrumented baseline | Real jobs, correctness oracle, telemetry, supported reconfiguration, allocation records, leakage tests. | Kafka-to-Flink checks passed for the three primary queries and the local Yahoo-inspired adaptation. A paced check applied a checkpoint change, rejected it on latency, and verified rollback under active traffic. The oracle and clearance checks passed. The episode failed its overall latency SLO. Source/sink capacity calibration and evidence of a retained action under the study SLO remain open. |
 | M4 - Minimum viable EcoStream | Sink-throttling and worker-degradation pilot against numerical and conventional agentic control. | Not started. |
 | M5 - Protocol freeze | Fixed versions, model/prompts, action/tuning budgets, thresholds, measurement definitions, repetition decision, final manifests. | Not started. |
 | M6 - Main experiments and ablations | Preserved runs, derived tables/plots, failures, paired uncertainty estimates. | Not started. |
@@ -349,11 +349,37 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 
 ## 9. Current blockers and next actions
 
-**Immediate non-blocked work:** finish M3 by implementing an independent aggregation oracle and persisted source/sink records, moving the smoke event path through Kafka, running the join and stateful-window jobs, and exercising one supported reconfiguration with verification/rollback evidence.
+**Immediate work:** review the oracle-backed Kafka/Flink checks and verify the remaining stateful runtime behavior before using study-scale traffic.
 
 **Inputs needed before dependent work:** a tested API key/quota only for provider-backed agent runs; a dedicated experiment schedule; and a distinct transfer-host specification/access plan if hardware transfer remains in scope. Deterministic M3 work does not require an API key.
 
-**Next action:** convert the successful aggregation accounting smoke into a full oracle-backed Kafka-to-Flink smoke using the now-tested WSL keepalive/runtime scripts. Then expand to the other query classes and a supported guarded configuration change. Keep the 36-run decision-quality pilot as the next gate after M3; do not begin the large main matrix before M4 passes.
+**Next action:** collect labeled development and calibration profiles after the runtime checks, confirm the measurement boundary under paced traffic, and review action eligibility and baseline settings before the pilot. The 36-run pilot and main experiment remain deferred.
+
+### Local implementation commands
+
+Run from the repository root with the project Python environment and local WSL/k3d testbed.
+
+```powershell
+.\infrastructure\start-local-runtime.ps1
+.\infrastructure\build-study-image.ps1
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m ecostream.cli check --query aggregation
+.\.venv\Scripts\python.exe -m ecostream.cli check --query join
+.\.venv\Scripts\python.exe -m ecostream.cli check --query stateful-window
+.\infrastructure\stop-local-runtime.ps1
+```
+
+`ecostream episode` executes one episode YAML. `config/experiments/action-check.yaml` assigns one small live checkpoint-interval change. `config/experiments/profile.example.yaml` defines a development profiling episode. Assign development and calibration seeds before collecting profiles. Use `ecostream profiles` with a JSON map of run directories to independently checked hypotheses, then `ecostream fit` with the two exported row files and `config/experiments/model-settings.yaml`. The fitter rejects overlapping seeds and withholds actions whose calibrated recovery bounds are incomplete.
+
+`ecostream plan config/experiments/pilot-36.yaml config/experiments/pilot-settings.example.yaml artifacts/pilot-plan` writes 36 episode configurations and their order locally. Planning does not launch the episodes. The example uses the deterministic conventional comparator. Set a provider name, URL, and model per policy for a hosted comparison and provide the access token through the local environment.
+
+After calibration and the pilot gate, `ecostream run-plan artifacts/pilot-plan --start 0 --count 36` executes the saved order serially and preserves every attempted outcome.
+
+`ecostream analyze` takes the run directories and explicit policy contrasts. Its output includes constrained success, retained failures, paired valid-run efficiency differences, interval estimates, and Holm-adjusted probabilities. The run directories contain source and sink evidence, telemetry and hashes, model identity, and terminal outcomes.
+
+Use `ecostream tune-fixed` with matched nominal development profiles to select one initial parallelism per query. The planner accepts the resulting `fixed_parallelism_by_workload` map in the study settings.
+
+The workload manifest records the Nexmark-inspired semantics and the Yahoo campaign-count adaptation. The latter substitutes a deterministic campaign lookup for Redis and requires separate upstream semantic validation before an external benchmark claim. The numerical baseline uses constrained minimization over lightweight fitted tables. It omits Demeter's distributed trial scheduling, Bayesian optimizer, and transfer components.
 
 ## 10. Session log
 
@@ -379,3 +405,6 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 | 2026-11-24 | Updated the working manuscript title to foreground multimodal operational evidence, action-sensitive acquisition, the resource objective, and the stateful-stream-control setting. | The LaTeX title, PDF metadata, and project plan now use “EcoStream-Agent: Action-Sensitive Multimodal Evidence Acquisition for Resource-Aware Stateful Stream Control.” |
 | 2026-11-24 | Recast Section III as the main-study methodology rather than an internal pre-experiment status report. | Removed implementation-progress narration, historical setup comments, draft run-count language, and the positive-pilot gate; the section now states a fixed controller and evaluation protocol while keeping empirical results pending. |
 | 2026-11-24 | Recreated the stale ephemeral k3d cluster from pinned manifests, packaged the Flink Prometheus reporter, and completed the first real aggregation smoke execution. | `research/runs/smoke-20261124.md` records a `FINISHED` 10,000-event job, 6,352 distinct window-key outputs whose counts sum to 10,000, a completed checkpoint, and healthy Prometheus discovery/query evidence. This is accounting and telemetry validation, not an independent oracle or benefit result. The WSL keepalive requirement and remaining M3 checks are explicit. |
+| 2026-11-30 | Added the integrated episode runner, Kafka trace and audit path, per-query oracles, study policies, profiling and calibration commands, and paired analysis. | Each small check acknowledged 48 input events. The exact saved outputs matched for aggregation (14, `ec-93b23419b5a94a8d`), join (42, `ec-3f525b3e4904494c`), stateful-window (14, `ec-fd92f4f1b7d54b88`), and local Yahoo-inspired adaptation (2, `ec-5f1cd97bc63b4795`). All four preserved Prometheus samples and verified file hashes. The 36 pilot assignments were generated offline. |
+| 2026-11-30 | Exercised the guarded checkpoint-interval change on a paced 200-event aggregation check. | `artifacts/runs/ec-75d62972316b4f1b` records a completed pre-action savepoint, 30→60 s checkpoint interval, and restoration to 30 s. Verification matched 36/36 then 40/40 outputs. The post-change p99 was 1,211 ms against a 1,000 ms SLO. The rollback window had no new output for latency verification, so the run remains failed. The checked configuration was the 100 s variant. The current action-check config extends the offered period to 165 s for a future check. |
+| 2026-11-30 | Repeated the guarded check with a 165 s offered period and 330 acknowledged input events. | `artifacts/runs/ec-22c22b8e95964387` records rejection at 1,240 ms p99 under the same 1,000 ms SLO and verified restoration to 30 s at 816 ms p99 with 52/52 outputs in the rollback comparison. Final oracle and clearance passed (68/68 outputs), and the overall episode remained failed at 11,921 ms p99. File hashes verified. No pilot episodes ran. |

@@ -15,15 +15,31 @@ public final class WorkloadJob {
         int keys = parameters.getInt("keys", 1_000);
 
         StreamExecutionEnvironment environment = StreamExecutionEnvironment.getExecutionEnvironment();
-        environment.enableCheckpointing(30_000L);
-        DataStream<Event> events = Queries.source(environment, seed, count, keys);
+        boolean kafka = parameters.has("kafka-topic");
+        if (!kafka) {
+            environment.enableCheckpointing(30_000L);
+        }
+        DataStream<Event> events = kafka
+                ? KafkaInput.read(environment, parameters.getRequired("kafka-broker"),
+                        parameters.getRequired("kafka-topic"), parameters.getRequired("end-offsets"))
+                : Queries.source(environment, seed, count, keys);
+        if (kafka) {
+            events = events.map(new WorkerEffects(parameters.getRequired("audit-directory")))
+                    .returns(Event.class).uid("episode-worker");
+        }
         DataStream<Result> results = switch (query) {
             case "join" -> Queries.join(events);
             case "aggregation" -> Queries.aggregation(events);
             case "stateful-window" -> Queries.statefulWindow(events);
+            case "ysb-external" -> Queries.campaignViews(events);
             default -> throw new IllegalArgumentException("unsupported query: " + query);
         };
-        results.addSink(new LatencyAuditSink()).name("correctness-and-latency-audit-sink");
+        if (kafka) {
+            results.addSink(new EpisodeAuditSink(parameters.getRequired("audit-directory")))
+                    .name("episode-audit").uid("episode-audit").disableChaining();
+        } else {
+            results.addSink(new LatencyAuditSink()).name("correctness-and-latency-audit-sink");
+        }
         environment.execute("EcoStream " + query + " seed=" + seed);
     }
 }

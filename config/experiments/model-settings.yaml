@@ -1,0 +1,42 @@
+# Development starting values. Retain the settings and selected model with the study record.
+thresholds:
+  backpressure_ms_per_second: 200
+  backlog: 20
+  restart_count: 1
+  operator-skew: 250
+  sink-responsiveness: 500
+  worker-health: 0.3
+  checkpoint-history: 500
+  runtime-log-summary: 1
+interval_coverage: 0.8
+query_cost:
+  delay_seconds_scale: 30
+  cpu_seconds_scale: 5
+scales:
+  allocated_cpu_core_seconds: 1000
+  allocated_memory_gb_seconds: 1000
+  consumed_cpu_seconds: 100
+  p99_eligible_latency_ms: 1000
+  violation_seconds: 60
+  backlog_clearance_seconds: 60
+  checkpoint_seconds: 1
+  transition_seconds: 60
+  recovery_seconds: 60
+  rollback_seconds: 60
+  failure_probability: 1
+  correctness_risk: 1
+  local_cpu_seconds: 5
+weights:
+  allocated_cpu_core_seconds: 1
+  allocated_memory_gb_seconds: 0.25
+  consumed_cpu_seconds: 0.1
+  p99_eligible_latency_ms: 0.25
+  violation_seconds: 1
+  backlog_clearance_seconds: 1
+  checkpoint_seconds: 0.1
+  transition_seconds: 1
+  recovery_seconds: 1
+  rollback_seconds: 1
+  failure_probability: 2
+  correctness_risk: 2
+  local_cpu_seconds: 0.25

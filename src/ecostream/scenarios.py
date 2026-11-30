@@ -13,6 +13,7 @@ class ScenarioKind(StrEnum):
     SINK_THROTTLING = "sink_throttling"
     CHECKPOINT_PRESSURE = "checkpoint_pressure"
     WORKER_DEGRADATION = "worker_degradation"
+    BURST_WITH_SINK_THROTTLING = "burst_with_sink_throttling"
 
 
 @dataclass(frozen=True)

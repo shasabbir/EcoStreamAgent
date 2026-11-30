@@ -1,0 +1,11 @@
+# Starting values for planning. Calibrate workload and incident intensity before the live pilot.
+split: pilot
+model: artifacts/models/development-calibrated.json
+rate: 24
+keys: 128
+partitions: 4
+delay_ms: 50
+provider: deterministic
+policy_settings:
+  conventional-diagnostic:
+    provider: deterministic

@@ -234,6 +234,8 @@ class RunManifest(FrozenModel):
     scenario: str
     policy: str
     policy_version: str
+    ablation: str | None = None
+    split: str | None = None
     model_provider: str
     model_version: str
     prompt_hashes: dict[str, str]

@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import timedelta
+from subprocess import TimeoutExpired
 from typing import Any
+
+from requests.exceptions import Timeout as RequestTimeout
 
 from .models import BottleneckHypothesis, Observation, ToolResult, ToolStatus, utc_now
 
@@ -33,6 +37,7 @@ class DiagnosticRegistry:
 
     def collect(self, query_id: str, observation: Observation) -> ToolResult:
         started = utc_now()
+        cpu_start = time.thread_time()
         spec = self._tools.get(query_id)
         if spec is None:
             return ToolResult(
@@ -65,6 +70,8 @@ class DiagnosticRegistry:
             facts = dict(spec.collector(observation))
             finished = utc_now()
             duration = max(0, round((finished - started) / timedelta(milliseconds=1)))
+            if duration > spec.timeout_seconds * 1000:
+                raise TimeoutError("collector exceeded its diagnostic budget")
             return ToolResult(
                 query_id=query_id,
                 requested_observation=observation.observation_id,
@@ -72,11 +79,11 @@ class DiagnosticRegistry:
                 started_at=started,
                 finished_at=finished,
                 duration_ms=duration,
-                collection_cpu_seconds=0,
+                collection_cpu_seconds=time.thread_time() - cpu_start,
                 collection_memory_mb_seconds=0,
                 status=ToolStatus.OK,
             )
-        except TimeoutError as exc:
+        except (TimeoutError, TimeoutExpired, RequestTimeout) as exc:
             status = ToolStatus.TIMEOUT
             error = str(exc) or "collector timed out"
         except Exception as exc:  # adapters are a fault boundary
@@ -91,7 +98,7 @@ class DiagnosticRegistry:
             started_at=started,
             finished_at=finished,
             duration_ms=duration,
-            collection_cpu_seconds=0,
+            collection_cpu_seconds=time.thread_time() - cpu_start,
             collection_memory_mb_seconds=0,
             status=status,
             error=error,

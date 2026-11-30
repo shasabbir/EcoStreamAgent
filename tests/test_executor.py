@@ -109,3 +109,21 @@ def test_rollback_failure_is_recorded(observation) -> None:
     )
     assert outcome.rollback == RollbackStatus.FAILED
     assert "rollback failed" in (outcome.failure_reason or "")
+
+
+def test_verifier_exception_still_rolls_back_mutated_runtime(observation) -> None:
+    class UnavailableVerifier:
+        def verify(self, proposal, applied) -> OracleResult:
+            raise TimeoutError("missing verifier response")
+
+    action = catalogue_by_id()["parallelism-4"]
+    runtime = InMemoryRuntime({"parallelism": 2})
+    outcome = GuardedExecutor(runtime, UnavailableVerifier()).execute(
+        proposal(action.action_id, action.kind),
+        action,
+        observation,
+        FeasibilityContext(32, 65536),
+    )
+    assert outcome.rollback == RollbackStatus.APPLIED
+    assert outcome.correctness == CorrectnessStatus.INCOMPLETE
+    assert runtime.settings == {"parallelism": 2}
