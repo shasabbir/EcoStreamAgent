@@ -128,7 +128,11 @@ Unsafe actions trigger rollback when the rollback preconditions remain valid. Ro
 
 ## 9. Workloads, scenarios and incident injection
 
-Three Nexmark queries will cover a join, an aggregation and stateful/windowed processing. Query selection and exact semantics are frozen in workload manifests. Yahoo Streaming Benchmark is an external family only after version, source and redistribution terms are recorded; it is not used for tuning.
+Three synthetic advertising workloads use Nexmark-inspired query structures for a join, an aggregation and stateful/windowed processing. The separate Yahoo Streaming Benchmark adaptation also uses generated events and requires a semantic comparison with the pinned upstream version before an external benchmark claim. Query semantics are frozen in workload manifests.
+
+The held-out real-data workload uses Criteo AI Lab's [Criteo Attribution Modeling for Bidding Dataset](https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/), an anonymized, subsampled display-ad archive published under CC BY-NC-SA 4.0. The publisher reports 30 days, approximately 16.5 million impressions, and 45,000 conversions for the archive. The [pinned archive](https://huggingface.co/datasets/criteo/criteo-attribution-dataset/blob/904188a63cbad78bee43cd26ff5ee4ac77903986/criteo_attribution_dataset.tsv.gz) lists SHA-256 `94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98`. Verify the checksum against the downloaded file before use.
+
+Predeclare disjoint chronological slices within the impression timestamp range. Preprocess source rows into impression events identified by row position and conversion events deduplicated by conversion ID. Validate keys and timestamps, exclude malformed or conflicting records with logged reasons, and select events by their own timestamp. Historical click and attribution labels attached to impressions are excluded from the input. Preserve event-time intervals while pacing Kafka delivery at declared rates. In Flink, count impressions per campaign and conversions in total for each event-time window and compare against an independent batch oracle over emitted events. Volume is tracked as replayed event counts and serialized bytes, velocity as offered, acknowledged and processed rates alongside latency and backlog, and variety as the two event types from one source. Veracity checks cover provenance, validation, deduplication, and output reconciliation.
 
 Sources use controlled episode seeds and record emitted identifiers/event times. Sinks record output identifiers, eligibility time and arrival time. Source and sink allocations are explicit and checked not to dominate. Initial scenarios are nominal, sustained burst, load skew, sink throttling, checkpoint/storage pressure and worker degradation. Injector processes write private schedules to an evidence location inaccessible to controller adapters; only genuine runtime consequences are visible.
 
@@ -146,7 +150,7 @@ For windowed queries, latency starts at the time an output becomes semantically 
 
 ## 12. Development, calibration and held-out evaluation protocol
 
-Independent units are complete episodes. Generator seeds, scenario parameters and state sizes are partitioned into development, calibration and held-out manifests before model fitting. Development selects action bounds, thresholds, weights and policy hyperparameters. Calibration fits probability/interval calibration. Held-out evaluation is untouched until protocol freeze. External workload, unfamiliar combinations and hardware transfer are never used for tuning.
+Independent units are complete episodes. Generator seeds, scenario parameters and state sizes are partitioned into development, calibration and held-out manifests before model fitting. Development selects action bounds, thresholds, weights and policy hyperparameters. Calibration fits probability/interval calibration. The Criteo slices, external benchmark cases, unfamiliar combinations and hardware transfer are reserved for held-out evaluation after protocol freeze. Report real-data replay outcomes separately from synthetic workload outcomes.
 
 Policy state, agent memory and job state reset between independent comparisons. Within matched blocks, policies receive the same trace seed and scenario, and execution order is randomized. Only limited nominal compatibility checks may touch held-out infrastructure, must not expose incident outcomes, and must be shared by all policies.
 
@@ -160,7 +164,7 @@ The initial 450-run main matrix is not authorized by a smoke test or by this spe
 
 ## 14. Reproducibility and run provenance
 
-Every run writes a `RunManifest` with source/config/container hashes, workload/scenario/seed, policy and ablation, model/provider/version, prompt hashes, hardware/environment manifest, action catalogue version, calibration snapshot, start/end timestamps, evidence locations and completion/failure status. Secrets are referenced only by environment-variable name and never serialized.
+Every run writes a `RunManifest` with source/config/container hashes, workload/scenario/seed, policy and ablation, model/provider/version, prompt hashes, hardware/environment manifest, action catalogue version, calibration snapshot, start/end timestamps, evidence locations and completion/failure status. Real-data manifests also record the archive revision and verified checksum, preprocessing version, slice boundaries, pacing and ordering rules, and source and emitted counts by event type. Secrets are referenced only by environment-variable name and never serialized.
 
 Raw telemetry, tool responses, source/sink records, executor logs and manifests are immutable after run completion. Derived tables and figures are regenerated by versioned scripts into a separate directory. A deviation log records date, rationale, affected runs/claims and rerun requirement. Git revision alone is insufficient when the working tree is dirty; content hashes are recorded.
 

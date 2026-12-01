@@ -3,7 +3,7 @@
 **Working title:** EcoStream-Agent: Action-Sensitive Multimodal Evidence Acquisition for Resource-Aware Stateful Stream Control
 **Created:** 2026-10-13  
 **Last updated:** 2026-11-30
-**Stage:** The methodology manuscript is complete for the current draft. The instrumented Kafka/Flink baseline now passes exact output checks for the three primary workload queries and the local Yahoo-inspired adaptation. The runner, diagnostic adapters, controller and baseline policies, profiling/calibration, paired planning, and analysis are implemented. Study readiness depends on paced reconfiguration, labeled calibration, and the pilot gate. Operational benefit and energy savings remain unmeasured.
+**Stage:** The methodology manuscript includes a planned held-out replay of real Criteo advertising events. The instrumented Kafka/Flink baseline now passes exact output checks for the three primary workload queries and the local Yahoo-inspired adaptation. The runner, diagnostic adapters, controller and baseline policies, profiling/calibration, paired planning, and analysis are implemented. The Criteo adapter and replay study are pending. Study readiness depends on paced reconfiguration, labeled calibration, and the pilot gate. Operational benefit and energy savings remain unmeasured.
 **Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
@@ -176,13 +176,14 @@ All policies share the executor and verifier. Invalid proposals, stale/missing e
 
 ### Workloads
 
-Use three Nexmark queries spanning joins, aggregation, and stateful/windowed processing. Use Yahoo Streaming Benchmark as a separate external workload family. Verify benchmark version and licensing before redistribution.
+Use three synthetic advertising workloads with Nexmark-inspired query structures spanning joins, aggregation, and stateful/windowed processing. Keep the local Yahoo Streaming Benchmark adaptation as a separate synthetic campaign-count workload. The planned external evaluation replays impressions and deduplicated conversions from predeclared Criteo time slices through Kafka and Flink after protocol freeze. Report source coverage, actual event counts and bytes, replay rates, event schemas, and integrity checks. Use the pinned archive and verify its checksum before running the replay.
 
 Public starting points:
 
 - https://beam.apache.org/documentation/sdks/java/testing/nexmark/
 - https://github.com/nexmark/nexmark
 - https://github.com/lsds/StreamBench
+- https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/
 
 Synthetic event generation is acceptable benchmark evidence, but describe it as such. Measurements must come from actual executions; replay or simulation results remain separately identified.
 
@@ -195,7 +196,7 @@ Synthetic event generation is acceptable benchmark evidence, but describe it as 
 - Remove injector-specific naming/messages that expose ground truth, while retaining genuine runtime evidence.
 - Reset job, policy, and experience state between independent comparisons.
 - Evaluate online adaptation separately from the frozen main comparison.
-- Do not tune on the external workload or final hardware-transfer outcomes. Limited nominal setup characterization must be declared and shared by all methods.
+- Reserve the Criteo slices, external benchmark cases, and final hardware-transfer outcomes for held-out evaluation. Limited nominal setup characterization must be declared and shared by all methods.
 
 ### Main scenarios
 
@@ -274,7 +275,7 @@ A pilot gain is a lead, not a final result. If the central mechanism fails, inve
 
 `paper/` now contains an IEEEtran journal-format pre-experiment manuscript whose introduction, literature review, and methodology are drafted. Empirical results, discussion, conclusions, and submission metadata remain pending. The earlier IEEE Access template remains in the project as a historical artifact, not the current manuscript class.
 
-Current artifacts: `paper/main.tex`, `paper/sections/literature-review.tex`, `paper/sections/proposed-methodology.tex`, the three editable TikZ sources in `paper/figures/`, `paper/references.bib`, and `paper/main.pdf`. The bibliography contains 41 published literature records plus two official workload/provenance references. The 2026-11-24 methodology fixes the controller boundary, query-value and action rules, safeguards, scenarios, policies, ablations, outcomes, calibration, paired analysis, and run provenance for the main study. Source-access/version qualifications and incomplete notice checks remain recorded in `research/literature/`; compilation and a complete method do not establish empirical benefit.
+Current artifacts include `paper/main.tex`, `paper/sections/literature-review.tex`, `paper/sections/proposed-methodology.tex`, the three editable TikZ sources in `paper/figures/`, `paper/references.bib`, and `paper/main.pdf`. The methodology specifies the controller boundary, query-value and action rules, safeguards, workloads, scenarios, policies, ablations, outcomes, calibration, paired analysis, and run provenance. The 13-page manuscript contains 44 bibliography entries and links to the Criteo documentation, pinned archive, and companion paper in the dataset note. Source-access and version qualifications and incomplete notice checks remain recorded in `research/literature/`. Empirical results are pending.
 
 Planned manuscript artifacts:
 
@@ -337,7 +338,7 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 | M4 - Minimum viable EcoStream | Sink-throttling and worker-degradation pilot against numerical and conventional agentic control. | Not started. |
 | M5 - Protocol freeze | Fixed versions, model/prompts, action/tuning budgets, thresholds, measurement definitions, repetition decision, final manifests. | Not started. |
 | M6 - Main experiments and ablations | Preserved runs, derived tables/plots, failures, paired uncertainty estimates. | Not started. |
-| M7 - External validation | Held-out workload/conditions and reduced second-PC evaluation without test selection. | Not started. |
+| M7 - External validation | Held-out Criteo replay, external benchmark cases, and reduced second-PC evaluation without test selection. | Criteo source and replay protocol documented. Adapter and evaluation pending. |
 | M8 - Final paper/package audit | Evidence-backed manuscript, checked bibliography, figures, PDF QA, clean package build, remaining-action report. | Not started. |
 
 ### Updating this plan throughout the study
@@ -411,3 +412,4 @@ The workload manifest records the Nexmark-inspired semantics and the Yahoo campa
 | 2026-11-30 | Exercised the guarded checkpoint-interval change on a paced 200-event aggregation check. | `artifacts/runs/ec-75d62972316b4f1b` records a completed pre-action savepoint, 30→60 s checkpoint interval, and restoration to 30 s. Verification matched 36/36 then 40/40 outputs. The post-change p99 was 1,211 ms against a 1,000 ms SLO. The rollback window had no new output for latency verification, so the run remains failed. The checked configuration was the 100 s variant. The current action-check config extends the offered period to 165 s for a future check. |
 | 2026-11-30 | Repeated the guarded check with a 165 s offered period and 330 acknowledged input events. | `artifacts/runs/ec-22c22b8e95964387` records rejection at 1,240 ms p99 under the same 1,000 ms SLO and verified restoration to 30 s at 816 ms p99 with 52/52 outputs in the rollback comparison. Final oracle and clearance passed (68/68 outputs), and the overall episode remained failed at 11,921 ms p99. File hashes verified. No pilot episodes ran. |
 | 2026-11-30 | Cited and explained the four numbered methodology equations and added a worked query-value example. | The PDF and reference ledger identify the decision-theory source and streaming precedent. The manuscript now states the fixed-action lookahead used by the scorer and explains the resource units and correctness-checked event denominator. |
+| 2026-12-01 | Added the held-out Criteo advertising replay to the abstract, contributions, and workload methodology. | The paper defines volume, velocity, variety, and veracity checks, and links to the publisher and the pinned archive. The 13-page PDF was rebuilt and visually checked. Archive metadata is publisher-reported. Replay implementation and measurements are pending. |
