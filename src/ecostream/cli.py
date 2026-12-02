@@ -41,6 +41,11 @@ def build_parser() -> argparse.ArgumentParser:
     plan.add_argument("protocol", type=Path)
     plan.add_argument("settings", type=Path)
     plan.add_argument("output", type=Path)
+    readiness = subparsers.add_parser(
+        "pilot-readiness", help="check the pilot plan and fitted models offline"
+    )
+    readiness.add_argument("protocol", type=Path)
+    readiness.add_argument("settings", type=Path)
     fit = subparsers.add_parser("fit", help="fit and calibrate model tables from episode-level JSON rows")
     fit.add_argument("development", type=Path)
     fit.add_argument("calibration", type=Path)
@@ -59,11 +64,23 @@ def build_parser() -> argparse.ArgumentParser:
     analysis.add_argument("runs", type=Path, nargs="+")
     analysis.add_argument("--contrast", action="append", required=True, nargs=2, metavar=("LEFT", "RIGHT"))
     analysis.add_argument("--output", type=Path, required=True)
+    evidence = subparsers.add_parser("observed-checks", help="recompute all archived paced profiling checks")
+    evidence.add_argument("root", type=Path)
+    evidence.add_argument("--output", type=Path)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "observed-checks":
+        from .observed_checks import action_checks
+
+        records = action_checks(args.root)
+        if args.output:
+            _write_json(args.output, records)
+        else:
+            print(json.dumps(records, indent=2))
+        return 0
     if args.command == "validate-manifest":
         RunManifest.model_validate(json.loads(args.path.read_text(encoding="utf-8")))
         print("valid")
@@ -113,13 +130,17 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"directory": str(path), "result": summary["result"]}), flush=True)
             failed |= summary["result"] not in {"pass", "check_pass", "profile_complete"}
         return int(failed)
-    if args.command == "plan":
-        from .protocol import plan_study
+    if args.command in {"plan", "pilot-readiness"}:
+        from .protocol import pilot_readiness, plan_study
 
         assignments = plan_study(
             yaml.safe_load(args.protocol.read_text(encoding="utf-8")),
             yaml.safe_load(args.settings.read_text(encoding="utf-8")),
         )
+        if args.command == "pilot-readiness":
+            report = pilot_readiness(assignments)
+            print(json.dumps(report, indent=2))
+            return 0 if report["model_checks_pass"] else 1
         args.output.mkdir(parents=True, exist_ok=False)
         files = []
         for row in assignments:

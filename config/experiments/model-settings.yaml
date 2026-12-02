@@ -9,6 +9,7 @@ thresholds:
   checkpoint-history: 500
   runtime-log-summary: 1
 interval_coverage: 0.8
+max_checkpoint_age_seconds: 120
 query_cost:
   delay_seconds_scale: 30
   cpu_seconds_scale: 5

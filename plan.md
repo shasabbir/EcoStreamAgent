@@ -1,9 +1,9 @@
 # EcoStream-Agent study plan
 
-**Working title:** EcoStream-Agent: Action-Sensitive Multimodal Evidence Acquisition for Resource-Aware Stateful Stream Control
+**Working title:** EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams
 **Created:** 2026-10-13  
-**Last updated:** 2026-11-30
-**Stage:** The methodology manuscript includes a planned held-out replay of real Criteo advertising events. The instrumented Kafka/Flink baseline now passes exact output checks for the three primary workload queries and the local Yahoo-inspired adaptation. The runner, diagnostic adapters, controller and baseline policies, profiling/calibration, paired planning, and analysis are implemented. The Criteo adapter and replay study are pending. Study readiness depends on paced reconfiguration, labeled calibration, and the pilot gate. Operational benefit and energy savings remain unmeasured.
+**Last updated:** 2026-12-02
+**Stage:** The revised agent and comparison harness are implemented. Section IV reports three live engineering episodes. An 18-episode matched pilot has been generated. Its model preflight currently reports a missing calibrated model. Source/sink capacity at pilot load, comparative agent outcomes, hosted inference and external replay remain unmeasured. See [the small-pilot runbook](research/runs/pilot-preparation-20261202.md).
 **Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
@@ -333,12 +333,12 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 |---|---|---|
 | M0 - Fresh plan | Save this plan, verify reset, preserve reference papers, record agreed constraints. | Complete: plan written; reset inspection found only Reference-papers before creation. |
 | M1 - Novelty audit | Dated search log, verified competitor matrix, precise distinction, claim-test mapping, go/no-go decision. | Conditional GO on 2026-11-24: search log, mechanism matrix, gate decision, and claim register exist. Novelty remains provisional pending incomplete final-version/full-text and notice reconciliation; no “first” claim is allowed. |
-| M2 - Scaffold and pre-experiment paper | Fresh code/research organization, IEEEtran journal-format manuscript, compilable draft with pending findings. | Complete for the pre-experiment scope: full fourteen-part methodology, three editable methodology figures, typed Python scaffold, Java workload scaffold, infrastructure/configuration artifacts, and checked 12-page PDF. Empirical sections are intentionally absent. |
+| M2 - Scaffold and paper | Current IEEEtran source, figures and PDF. | Section III defines the revised protocol and Section IV reports preliminary engineering results. |
 | M3 - Instrumented baseline | Real jobs, correctness oracle, telemetry, supported reconfiguration, allocation records, leakage tests. | Kafka-to-Flink checks passed for the three primary queries and the local Yahoo-inspired adaptation. A paced check applied a checkpoint change, rejected it on latency, and verified rollback under active traffic. The oracle and clearance checks passed. The episode failed its overall latency SLO. Source/sink capacity calibration and evidence of a retained action under the study SLO remain open. |
-| M4 - Minimum viable EcoStream | Sink-throttling and worker-degradation pilot against numerical and conventional agentic control. | Not started. |
+| M4 - Minimum viable EcoStream | Matched pilot against numerical and conventional agentic control. | One development rehearsal completed. Eighteen assignments generated. Calibration and policy comparisons pending. |
 | M5 - Protocol freeze | Fixed versions, model/prompts, action/tuning budgets, thresholds, measurement definitions, repetition decision, final manifests. | Not started. |
 | M6 - Main experiments and ablations | Preserved runs, derived tables/plots, failures, paired uncertainty estimates. | Not started. |
-| M7 - External validation | Held-out Criteo replay, external benchmark cases, and reduced second-PC evaluation without test selection. | Criteo source and replay protocol documented. Adapter and evaluation pending. |
+| M7 - External validation | Held-out Criteo replay, external benchmark and transfer evaluation. | Adapter implemented, Java workload built, synthetic schema fixture tested. Held-out archive and transfer outcomes unmeasured. |
 | M8 - Final paper/package audit | Evidence-backed manuscript, checked bibliography, figures, PDF QA, clean package build, remaining-action report. | Not started. |
 
 ### Updating this plan throughout the study
@@ -356,7 +356,7 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 
 **Inputs needed before dependent work:** a tested API key/quota only for provider-backed agent runs; a dedicated experiment schedule; and a distinct transfer-host specification/access plan if hardware transfer remains in scope. Deterministic M3 work does not require an API key.
 
-**Next action:** collect labeled development and calibration profiles after the runtime checks, confirm the measurement boundary under paced traffic, and review action eligibility and baseline settings before the pilot. The 36-run pilot and main experiment remain deferred.
+**Next action:** Validate capacity at the planned pilot rate, collect independently labeled development and calibration profiles, and verify action coverage before executing the first 18 assignments. Extend to the second workload only after reviewing the matched results.
 
 ### Local implementation commands
 
@@ -413,3 +413,4 @@ The workload manifest records the Nexmark-inspired semantics and the Yahoo campa
 | 2026-11-30 | Repeated the guarded check with a 165 s offered period and 330 acknowledged input events. | `artifacts/runs/ec-22c22b8e95964387` records rejection at 1,240 ms p99 under the same 1,000 ms SLO and verified restoration to 30 s at 816 ms p99 with 52/52 outputs in the rollback comparison. Final oracle and clearance passed (68/68 outputs), and the overall episode remained failed at 11,921 ms p99. File hashes verified. No pilot episodes ran. |
 | 2026-11-30 | Cited and explained the four numbered methodology equations and added a worked query-value example. | The PDF and reference ledger identify the decision-theory source and streaming precedent. The manuscript now states the fixed-action lookahead used by the scorer and explains the resource units and correctness-checked event denominator. |
 | 2026-12-01 | Added the held-out Criteo advertising replay to the abstract, contributions, and workload methodology. | The paper defines volume, velocity, variety, and veracity checks, and links to the publisher and the pinned archive. The 13-page PDF was rebuilt and visually checked. Archive metadata is publisher-reported. Replay implementation and measurements are pending. |
+| 2026-12-02 | Revised the agent comparison, state-cost model, profiling records, and pilot schedule. Updated abstract and RQs for implemented behavior and measured results. | One 260-input live development run. The calibration prerequisite and all comparative claims remain open. See the pilot runbook for evidence and reproducible commands. |

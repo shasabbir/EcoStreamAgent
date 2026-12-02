@@ -11,6 +11,7 @@ from random import Random
 from .correctness import OracleResult, multiset_oracle
 
 WINDOW_MS = {"join": 10_000, "aggregation": 10_000, "stateful-window": 30_000, "ysb-external": 10_000}
+WINDOW_MS["criteo"] = 10_000
 
 
 @dataclass(frozen=True)
@@ -100,7 +101,7 @@ def expected_outputs(
         if query == "ysb-external" and event.kind != "view":
             continue
         key = event.key // 8 if query == "ysb-external" else event.key
-        groups[key, window_end].append(event)
+        groups[-1 if query == "criteo" and event.kind == "conversion" else key, window_end].append(event)
     for (key, end), events in groups.items():
         if query == "join":
             clicks = [event.event_id for event in events if event.kind == "click"]

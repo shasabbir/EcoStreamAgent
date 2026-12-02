@@ -86,7 +86,7 @@ Each injected incident must map to at least one supported action or explicitly t
 
 ## 6. Action-effect and transition-cost models
 
-For each ((a,h)), the development model predicts a vector: allocated CPU/memory trajectory, consumed CPU, query-valid output latency, violation duration, backlog/clearance, checkpoint/restart time, correctness risk, action failure probability and rollback time. Models may be monotone tables or lightweight regressors; their version, features and training episodes are recorded.
+For each action and hypothesis the fitter uses a per-effect mean of observed development values. Every labeled assignment is accounted for, including missing effects and failed operations.
 
 Terms in (J) are normalized to dimensionless cost using declared development-set reference scales. Hard correctness and recovery breaches make an action infeasible. The soft terms include the following.
 
@@ -98,7 +98,7 @@ Terms in (J) are normalized to dimensionless cost using declared development-set
 
 Weights are selected on development episodes, declared before held-out evaluation and sensitivity-tested. Hosted-model tokens and latency are reported separately because remote inference compute is outside the host boundary; its decision delay is still charged to service cost.
 
-Transition estimates are action-path specific. Parallelism changes may use operator-supported savepoint/restart or another measured path; no universal restart constant is assumed. State size, checkpoint age, available spare capacity and recent recovery measurements are features. Prediction intervals or conformal residual bounds are used to reject actions whose upper risk bound violates a hard constraint.
+Transition and post-action verification overhead use range-scaled log checkpoint bytes and backlog. The mean of the three closest development profiles includes distance ties. At least four usable profiles are needed. Pooled means apply to missing, stale or out-of-support state. Separate calibration residuals bound recovery for the pooled and conditional variants. Profiles without an observed calibration recovery contribute an unbounded residual.
 
 ## 7. Action-sensitive evidence acquisition and stopping
 
@@ -140,7 +140,7 @@ Sources use controlled episode seeds and record emitted identifiers/event times.
 
 Matched policies are: tuned fixed configuration; Flink autoscaler with relevant effectiveness/recovery features; constrained numerical optimizer; conventional agentic diagnosis followed by numerical optimization; and EcoStream. The Demeter-informed policy is an adaptation unless the published implementation is faithfully reproduced, and all omissions are recorded.
 
-Ablations replace LLM interpretation with deterministic interpretation, acquire by diagnostic uncertainty rather than intervention value, use a fixed query budget, and omit transition-cost modelling. Every method receives the same initial evidence and uses the same adapters, catalogue, executor, verifier, event trace and measurement code. Development/tuning budgets are reported and matched where scientifically meaningful.
+Five controlled variants use deterministic interpretation, uncertainty acquisition, a fixed query budget, pooled transition estimates or zero transition costs. The primary agent comparison holds interpreter, action set, executor and verifier constant. The native Flink autoscaler retains its own control loop.
 
 ## 11. Outcomes, measurement boundaries and correctness oracle
 
@@ -156,7 +156,7 @@ Policy state, agent memory and job state reset between independent comparisons. 
 
 ## 13. Repetitions, paired uncertainty and statistical analysis
 
-The minimum pilot uses three paired repetitions per condition and treats episodes, not events or metric rows, as independent. The planned 36-run decision-quality pilot covers sink throttling and worker degradation with strong numerical, deterministic and conventional-agent comparators in randomized matched blocks. Exact policy/condition arithmetic is frozen in the pilot manifest before execution.
+The join-only pilot has 18 assignments (two incidents, three policies and three paired seeds). The common alert is delivered at 150 seconds. A second workload expands the same design to 36. Overlapping assignments count once. A separate development rehearsal supplies diagnostics and engineering evidence.
 
 Primary comparisons use paired episode-level differences with effect sizes and confidence intervals. Small pilots emphasize raw paired differences and bootstrap or randomization intervals rather than asymptotic p-values. Families of main inferential comparisons receive a declared multiplicity correction. A failed correctness/SLO episode is not converted into an apparently favorable efficiency value; constrained success and failure rates are reported first.
 

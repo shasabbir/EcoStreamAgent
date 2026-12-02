@@ -12,10 +12,10 @@
 \usepackage[hidelinks,bookmarks=false]{hyperref}
 
 \providecommand{\IEEEPARstart}[2]{#1#2}
-\hypersetup{pdftitle={EcoStream-Agent: Action-Sensitive Multimodal Evidence Acquisition for Resource-Aware Stateful Stream Control},pdfauthor={}}
+\hypersetup{pdftitle={EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams},pdfauthor={}}
 
 \begin{document}
-\title{EcoStream-Agent: Action-Sensitive Multimodal Evidence Acquisition for Resource-Aware Stateful Stream Control}
+\title{EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams}
 
 \author{Author details pending}
 
@@ -24,7 +24,7 @@
 \maketitle
 
 \begin{abstract}
-Stateful stream-processing systems need to adapt resource allocations while preserving result correctness, service latency and recovery requirements. Even with that information, other diagnostic information can be used to determine if a resource is the problem or if another bottle neck exists, but that information must be collected and analyzed, and there is an operational cost to do so. Reconfiguration can cause additional disruptions during the transfer and/or restoration of state, and processing of accumulated events. In this work, a supervisory controller called EcoStream-Agent is proposed which acquires the operational evidence based on its effect on the intervention decision. The design is planned to split up the interpretation of diagnostic evidence with the numerical estimation of the effect of actions and the transition costs, and to only execute supported interventions. The research question is posed to determine if action sensitive investigation is able to provide an improvement in the efficiency of resources which is worth the cost of collection and delay overheads. The planned evaluation pairs controlled stateful streaming workloads with a held-out Kafka--Flink replay of real Criteo advertising impressions and conversions. The evaluation uses common action spaces, numerical and diagnostic-agent baselines, and deterministic evidence-processing alternatives, and measures allocated resources, service quality, backlog clearance, and controller cost.
+Stateful stream-processing systems need to adapt resource allocations while preserving result correctness, service latency and recovery requirements. Even with that information, other diagnostic information can be used to determine if a resource is the problem or if another bottle neck exists, but that information must be collected and analyzed, and there is an operational cost to do so. Reconfiguration can cause additional disruptions during the transfer and/or restoration of state, and processing of accumulated events. In this work, a supervisory controller called EcoStream-Agent is proposed which acquires the operational evidence based on its effect on the intervention decision. The agent estimates intervention costs from numerical profiles and selects tools after a common alert. Its transition model uses checkpoint size and backlog to estimate the cost of changing a running job. Two prescribed checkpoint changes exceeded the latency target. In the longer run the verifier restored the original interval and matched all 68 expected outputs across the episode, although whole-episode tail latency exceeded the target. The matched policy study will test whether agent-selected investigation improves resource efficiency after collection and delay costs. The planned evaluation pairs controlled stateful streaming workloads with a held-out Kafka--Flink replay of real Criteo advertising impressions and conversions. The evaluation uses common action spaces, numerical and diagnostic-agent baselines, and deterministic evidence-processing alternatives, and measures allocated resources, service quality, backlog clearance, and controller cost.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -46,15 +46,14 @@ EcoStream-Agent is proposed for the study of this decision boundary. A diagnosti
 The crux of the issue is whether the potential benefit of intervening based on another observation is more than an observation that will cost and the cost of delay. The planned decision rule is going to use correctness and declared SLOs as constraints, and compare feasible actions using time-integrated resource use and measured transition/recovery overhead. The evidence-collection latency, the use of tools and the agent/API cost will be charged to the same operational episode and will be reported separately; if a scalar trade-off is used by the controller, it will be declared, and sensitivity-tested. This framing is not the same as maximizing diagnostic accuracy alone: if two hypotheses predict the same safe action, there might be no need to distinguish between them; a low-probability hypothesis can matter when taking the wrong action under that hypothesis would be expensive. This distinction will be tested under matched evidence tools and action spaces, instead of assuming an agentic architecture to be beneficial.
 
 \subsection{Research Questions}
-The study has four research questions.
+Three questions connect the agents' choices to measured streaming outcomes.
 
-\textbf{RQ1 (decision value):} When all methods receive the same initial evidence and can execute the same actions, does action-sensitive evidence acquisition select better interventions than a fixed-budget diagnostic agent, deterministic evidence processing, and numerical configuration controllers?
+\textbf{RQ1 (decision value).} Given the same alert, interpreter, tools and action selector, when does selective investigation change an intervention and improve its measured outcome relative to conventional diagnosis or cheap telemetry alone?
 
-\textbf{RQ2 (operational efficiency):} Is EcoStream-Agent able to reduce the resources allocated and consumed, while maintaining the correctness of the results, the latency SLOs and backlog-clearance criteria, after accounting for evidence-collection, decision-delay and stateful transition cost?
+\textbf{RQ2 (state dependence).} Do checkpoint size and backlog at decision time help the agent choose a better intervention than pooled estimates of reconfiguration cost?
 
-\textbf{RQ3 (mechanism attribution):} How much of any observed effect is due to the evidence-acquisition and stopping policy, language-model interpretation, and transition-cost model? This is not a question which can be answered by comparing just the system, but needs component ablations.
+\textbf{RQ3 (operational performance).} Across workloads and incident types, how do the complete agent, a tuned fixed configuration and the Flink autoscaler compare in correctness, tail latency, clearance and allocated CPU per correct event?
 
-\textbf{RQ4 (robustness and limits):} Under which workload shifts, state sizes, skew patterns, recovery conditions, and unsupported incidents does the proposed policy help, become unnecessary, or fail? Unsafe proposals, unnecessary actions, escalation behaviour, investigation overhead will be recorded in the evaluation along with average performance.
 
 \subsection{Planned Contributions}
 Subject to implementation and empirical validation, the study aims to make the following contributions:
@@ -65,10 +64,11 @@ Subject to implementation and empirical validation, the study aims to make the f
     \item an empirical characterization of conditions under which agentic investigation improves operational decisions and conditions under which cheap telemetry, deterministic logic, or direct numerical control is sufficient.
 \end{itemize}
 
-The remainder of this paper presents a comparative literature review positioning the approach against recent technical precedents, followed by the study methodology.
+The literature review and methodology are followed by preliminary measurements from the streaming testbed.
 
 \input{sections/literature-review}
 \input{sections/proposed-methodology}
+\input{sections/engineering-results}
 
 \FloatBarrier
 \bibliographystyle{IEEEtran}

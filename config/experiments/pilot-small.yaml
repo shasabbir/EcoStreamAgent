@@ -1,0 +1,12 @@
+schema_version: 2
+status: planned
+purpose: Post-alert agent comparison on one stateful job. This is a subset in scope of the larger pilot.
+workloads: [nexmark-join]
+scenarios: [sink_throttling, worker_degradation]
+policies: [numerical, conventional-diagnostic, deterministic-ecostream]
+seeds: [104729, 130363, 155921]
+repetitions_per_condition: 3
+randomize_policy_order_within_block: true
+episode: {warmup_seconds: 120, incident_seconds: 300, recovery_and_clearance_timeout_seconds: 480}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

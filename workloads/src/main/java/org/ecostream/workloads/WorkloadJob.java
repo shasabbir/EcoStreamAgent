@@ -32,6 +32,7 @@ public final class WorkloadJob {
             case "aggregation" -> Queries.aggregation(events);
             case "stateful-window" -> Queries.statefulWindow(events);
             case "ysb-external" -> Queries.campaignViews(events);
+            case "criteo" -> Queries.criteoCounts(events);
             default -> throw new IllegalArgumentException("unsupported query: " + query);
         };
         if (kafka) {

@@ -1,0 +1,136 @@
+[
+  {
+    "run": "ec-22c22b8e95964387",
+    "seed": 104723,
+    "assigned": "checkpoint-60s",
+    "seconds": 165,
+    "result": "failed",
+    "cleared": true,
+    "slo_ms": 1000,
+    "inputs": 330,
+    "outputs": 68,
+    "expected": 68,
+    "oracle": "pass",
+    "p99_ms": 11921,
+    "after-action": [
+      {
+        "p99_ms": 1240,
+        "passed": false,
+        "oracle": {
+          "actual_count": 32,
+          "duplicate_excess": 0,
+          "expected_count": 32,
+          "missing": 0,
+          "note": "",
+          "status": "pass",
+          "unexpected": 0
+        }
+      }
+    ],
+    "after-rollback": [
+      {
+        "p99_ms": 816,
+        "passed": true,
+        "oracle": {
+          "actual_count": 52,
+          "duplicate_excess": 0,
+          "expected_count": 52,
+          "missing": 0,
+          "note": "",
+          "status": "pass",
+          "unexpected": 0
+        }
+      }
+    ],
+    "split": "check",
+    "source_hash": "6312f731a38d82a9087fb518b8ac9e378cb9b7bff200de56e7caec288370e609",
+    "sha256_index": "8bef66492eb7ac350607fcaa48494ae64b45a013243ddbd49b71dd80e2626bf5",
+    "profile_queries": [
+      {
+        "attempted": 5,
+        "available": 4,
+        "tool_seconds": 0.4981003000866622
+      }
+    ]
+  },
+  {
+    "run": "ec-75d62972316b4f1b",
+    "seed": 104723,
+    "assigned": "checkpoint-60s",
+    "seconds": 100,
+    "result": "failed",
+    "cleared": false,
+    "slo_ms": 1000,
+    "inputs": 200,
+    "outputs": 40,
+    "expected": 40,
+    "oracle": "pass",
+    "p99_ms": 14770,
+    "after-action": [
+      {
+        "p99_ms": 1211,
+        "passed": null,
+        "oracle": {
+          "actual_count": 36,
+          "duplicate_excess": 0,
+          "expected_count": 36,
+          "missing": 0,
+          "note": "post-action hard requirements failed",
+          "status": "fail",
+          "unexpected": 0
+        }
+      }
+    ],
+    "after-rollback": [
+      {
+        "p99_ms": null,
+        "passed": null,
+        "oracle": {
+          "actual_count": 40,
+          "duplicate_excess": 0,
+          "expected_count": 40,
+          "missing": 0,
+          "note": "post-action hard requirements failed",
+          "status": "fail",
+          "unexpected": 0
+        }
+      }
+    ],
+    "split": "check",
+    "source_hash": "f8c1fe9675067dd337774e64c16f222b214e4f72ce2401f955b4eecbf7eb0ffa",
+    "sha256_index": "99fa4187cc7c58d8ab62c0bba190e43338c73f9217cc90a19b0a9aae9d65c88b",
+    "profile_queries": [
+      {
+        "attempted": 5,
+        "available": 4,
+        "tool_seconds": 0.5259260999155231
+      }
+    ]
+  },
+  {
+    "run": "ec-prepilot-20261202-01",
+    "seed": 2026120201,
+    "assigned": "no-change",
+    "seconds": 65,
+    "result": "profile_complete",
+    "cleared": true,
+    "slo_ms": 1000,
+    "inputs": 260,
+    "outputs": 585,
+    "expected": 585,
+    "oracle": "pass",
+    "p99_ms": 5711,
+    "after-action": [],
+    "after-rollback": [],
+    "split": "development",
+    "source_hash": "21a011db680eb77b55f365378a6e4eac4b75771d1bc97a27b3388a2295b29355",
+    "sha256_index": "8a9ad52c819868a1447a9dca7d774a91798b7719333ada89e38e9a5d231fc170",
+    "profile_queries": [
+      {
+        "attempted": 5,
+        "available": 4,
+        "tool_seconds": 0.579924800000299
+      }
+    ]
+  }
+]

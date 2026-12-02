@@ -13,6 +13,7 @@ from typing import Any
 
 from .episode import EpisodeConfig
 from .provenance import sha256_json
+from .study_model import StudyModel
 
 QUERY_NAMES = {
     "nexmark-join": "join",
@@ -37,13 +38,16 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
         raise ValueError("repetitions_per_condition must agree with the paired seed list")
     timings = spec["episode"]
     plan = []
-    for workload, scenario, seed in itertools.product(workloads, scenarios, seeds):
+    sizes = spec.get("key_counts", [settings.get("keys", 16)])
+    if not sizes or len(set(sizes)) != len(sizes) or any(int(k) < 1 for k in sizes):
+        raise ValueError("key counts must be distinct and positive")
+    for workload, scenario, seed, keys in itertools.product(workloads, scenarios, seeds, sizes):
         query = QUERY_NAMES.get(workload, workload)
         order = [(policy, None) for policy in policies]
-        if phase == "held-out":
+        if phase in {"pilot", "held-out"}:
             order += [("ecostream", ablation) for ablation in spec.get("ablations", [])]
         if spec.get("randomize_policy_order_within_block", True):
-            Random(sha256_json([workload, scenario, seed])).shuffle(order)
+            Random(sha256_json([workload, scenario, seed, keys])).shuffle(order)
         for position, (policy, ablation) in enumerate(order):
             specific = settings.get("policy_settings", {}).get(policy, {})
             if set(specific) - {"provider", "provider_url", "provider_model"}:
@@ -64,6 +68,7 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
                     "query": query,
                     "scenario": scenario,
                     "seed": seed,
+                    "keys": keys,
                     "warmup_seconds": timings["warmup_seconds"],
                     "incident_seconds": timings["incident_seconds"],
                     "clearance_seconds": timings["recovery_and_clearance_timeout_seconds"],
@@ -73,11 +78,43 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
                     "max_query_delay_seconds": spec["query_budget"]["max_delay_seconds"],
                 }
             )
-            identity = sha256_json([phase, query, scenario, seed, policy, ablation])[:16]
+            identity = sha256_json(config.model_dump(mode="json"))[:16]
             plan.append(
                 {"run_id": f"ec-{identity}", "order": position, "config": config.model_dump(mode="json")}
             )
     return plan
+
+
+def pilot_readiness(assignments: list[dict]) -> dict:
+    """Offline structural checks. Node availability, capacity and label validity require live evidence."""
+    issues = []
+    model_paths = {r["config"]["model"] for r in assignments if r["config"].get("model")}
+    seeds = {r["config"]["seed"] for r in assignments}
+    for path in sorted(model_paths):
+        if not Path(path).is_file():
+            issues.append(f"Missing fitted model: {path}")
+            continue
+        model = StudyModel(json.loads(Path(path).read_text(encoding="utf-8")))
+        if model.bundle.get("version") != 2:
+            issues.append("A revision-2 model with assignment accounting is required for the revised pilot.")
+        if seeds.intersection(model.bundle["training_seeds"]):
+            issues.append("Evaluation and model-training seeds overlap.")
+        posterior = model.posterior({})
+        costs = model.costs(
+            set(model.bundle["effects"]),
+            posterior,
+            min(r["config"]["recovery_limit_seconds"] for r in assignments),
+        )
+        if "no-change" not in costs or not (set(costs) - {"no-change"}):
+            issues.append("Pooled fallback lacks a supported no-change / intervention comparison.")
+        if not model.queries():
+            issues.append("No diagnostic has fitted cost and outcome observations.")
+    return {
+        "episodes": len(assignments),
+        "paired_seeds": sorted(seeds),
+        "model_checks_pass": not issues,
+        "issues": issues,
+    }
 
 
 def _paired_interval(differences: list[float], repetitions: int, rng: Random) -> list[float] | None:
@@ -115,6 +152,8 @@ def analyze(runs: list[Path], contrasts: list[tuple[str, str]], repetitions: int
     counts: dict[tuple, dict] = defaultdict(lambda: {"episodes": 0, "passed": 0, "failures": []})
     phase = None
     implementation = None
+    snapshots = set()
+    matched_config = {}
     for directory in runs:
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
         config = json.loads((directory / "private/config.json").read_text(encoding="utf-8"))
@@ -126,10 +165,59 @@ def analyze(runs: list[Path], contrasts: list[tuple[str, str]], repetitions: int
         if implementation not in {None, manifest["source_hash"]}:
             raise ValueError("paired analysis cannot pool source revisions")
         implementation = manifest["source_hash"]
-        block = (manifest["workload"], manifest["scenario"], manifest["workload_seed"])
+        block = (
+            manifest["workload"],
+            manifest["scenario"],
+            manifest["workload_seed"],
+            config.get("keys"),
+            config.get("slice_start_seconds", 0),
+            config.get("replay_speed", 1),
+        )
         policy = manifest["policy"] + (f"/{config['ablation']}" if config.get("ablation") else "")
+        snapshot = manifest.get("calibration_snapshot")
+        if snapshot and snapshot != "none":
+            snapshots.add(snapshot)
+            if len(snapshots) > 1:
+                raise ValueError("paired analysis cannot pool calibration snapshots")
+        assignment = {
+            k: v
+            for k, v in config.items()
+            if k
+            not in {
+                "policy",
+                "provider",
+                "provider_url",
+                "provider_model",
+                "ablation",
+                "model",
+                "initial_parallelism",
+            }
+        }
+        if matched_config.setdefault(block, assignment) != assignment:
+            raise ValueError("paired configurations disagree on common episode settings")
         if policy in cells[block]:
             raise ValueError(f"duplicate policy within matched block: {block} {policy}")
+        decisions_file = directory / "decisions.json"
+        decisions = (
+            json.loads(decisions_file.read_text(encoding="utf-8"))
+            if decisions_file.exists()
+            else [
+                json.loads(p.read_text(encoding="utf-8")) for p in sorted(directory.glob("decision-*.json"))
+            ]
+        )
+        audited = [d for d in decisions if "initial_action" in d]
+        summary["decision_audit"] = (
+            {
+                "audited_decisions": len(audited),
+                "queries": sum(len(d["tools"]) for d in audited),
+                "query_action_switches": sum(
+                    s["before"] != s["after"] for d in audited for s in d["query_steps"]
+                ),
+                "tool_ms": sum(s["duration_ms"] for d in audited for s in d["query_steps"]),
+            }
+            if audited
+            else None
+        )
         cells[block][policy] = summary
         stratum = (*block[:2], policy)
         counts[stratum]["episodes"] += 1
@@ -181,6 +269,25 @@ def analyze(runs: list[Path], contrasts: list[tuple[str, str]], repetitions: int
         row["holm_p"] = adjusted
     return {
         "phase": phase,
+        "episodes": [
+            {
+                "block": block,
+                "policy": policy,
+                **{
+                    k: s.get(k)
+                    for k in (
+                        "result",
+                        "oracle",
+                        "p99_eligible_latency_ms",
+                        "cleared",
+                        "decision_audit",
+                        metric,
+                    )
+                },
+            }
+            for block, policies in sorted(cells.items())
+            for policy, s in sorted(policies.items())
+        ],
         "constrained_success": [{"stratum": key, **value} for key, value in sorted(counts.items())],
         "contrasts": outcome,
     }

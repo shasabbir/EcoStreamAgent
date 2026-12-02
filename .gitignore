@@ -8,6 +8,7 @@ __pycache__/
 .ruff_cache/
 paper/build-session/
 paper/build/
+tmp/revision-20261202/
 paper/$paperBuild/
 workloads/target/
 artifacts/runs/*

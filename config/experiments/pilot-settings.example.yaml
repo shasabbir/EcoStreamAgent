@@ -6,6 +6,7 @@ keys: 128
 partitions: 4
 delay_ms: 50
 provider: deterministic
+alert_seconds: 150
 policy_settings:
   conventional-diagnostic:
     provider: deterministic

@@ -284,6 +284,13 @@ def bounded_observation(samples: list[dict[str, Any]], observation_id: str) -> O
         for name in sorted(CHEAP)
         if any(name in row["metrics"] for row in window)
     }
+    # Transition predictions use the decision-time backlog and the latest completed checkpoint.
+    # A trailing average can mix pre-restart checkpoints with a new job generation.
+    for name in ("backlog", "checkpoint_state_bytes", "checkpoint_age_seconds"):
+        metrics.pop(name, None)
+        value = latest["metrics"].get(name)
+        if value is not None and math.isfinite(value) and value >= 0:
+            metrics[name] = value
     workers = len({name.split("/")[1] for name in latest["containers"] if name.startswith("taskmanager/")})
     return Observation(
         observation_id=observation_id,
@@ -331,6 +338,14 @@ def integrate(samples: list[dict[str, Any]], start: datetime, end: datetime) -> 
         for identifier, resource in row["containers"].items():
             component = identifier.split("/")[0]
             totals = accounting.setdefault(component, {})
+            totals["container_seconds"] = totals.get("container_seconds", 0.0) + duration
+            if resource.get("consumed_cpu") is not None:
+                totals["cpu_observed_container_seconds"] = (
+                    totals.get("cpu_observed_container_seconds", 0.0) + duration
+                )
+                totals["observed_cpu_core_seconds"] = totals.get("observed_cpu_core_seconds", 0.0) + (
+                    resource["consumed_cpu"] * duration
+                )
             for key, value in resource.items():
                 before = totals.get(key, 0.0)
                 totals[key] = before + value * duration if before is not None and value is not None else None

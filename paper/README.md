@@ -1,6 +1,6 @@
 # EcoStream-Agent manuscript
 
-This is an **unpublished pre-experiment manuscript**. Its study methodology is submission-ready as a preregistered design, but the empirical results and conclusions remain pending.
+This is an unpublished systems manuscript. Section IV reports the live join rehearsal and two checkpoint intervention checks. Comparative pilot results and main-study conclusions remain pending.
 
 ## Files
 
@@ -33,4 +33,4 @@ These commands intentionally keep the auxiliary files beside `main.tex`, avoidin
 
 Publication metadata and access qualifications are recorded in `../research/literature/doi-metadata.json`, `doi-metadata-additional-20261026.json`, and `reference-ledger.csv`; the dated expansion notes list unfinished checks. Some full texts and final-version comparisons remain unavailable, and the notice audit is incomplete. TAMO's published identity is verified but only title-level scope is used because its final methods were inaccessible. The 2026 topology-aware scheduling paper is likewise used only for the mechanism established by its published title/metadata pending fuller access. Issue years are retained where they differ from online-first or DOI years. No current quartile classification is certified by this bibliography update.
 
-The expanded introduction frames the background, problem, research questions, and planned contributions. The methodology fixes the controller boundary, intervention semantics, safeguards, workloads, baselines, ablations, metrics, calibration protocol, statistical analysis, and provenance for the main study. The decision schemas, action catalogue, query-value calculation, guarded in-memory executor, accounting utilities, and manifest validation are implemented and unit-tested; live workload validation and all empirical results remain pending. No resource saving, physical-energy reduction, or live-agent benefit is claimed. AI drafting assistance remains recorded in the project history; any submission must satisfy the selected venue's actual disclosure requirements.
+The introduction defines three research questions. Section III describes the controller, shared alert, state-dependent transition estimates, assignment accounting and matched evaluations. Section IV reports the engineering measurements. The archived and new evidence is reproducible with the commands in [the pilot runbook](../research/runs/pilot-preparation-20261202.md).

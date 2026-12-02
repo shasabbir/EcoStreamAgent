@@ -9,7 +9,7 @@ from typing import Any
 from uuid import uuid4
 
 from .catalogue import CATALOGUE_VERSION, FeasibilityContext, feasible_actions
-from .decision import QueryBudget, QueryModel, choose_action, posterior_after, select_query, uncertainty_score
+from .decision import QueryBudget, QueryModel, choose_action, posterior_after, query_value, uncertainty_score
 from .interpretation import CompatibleProvider
 from .models import (
     ActionProposal,
@@ -46,8 +46,13 @@ def decide(
     started = time.monotonic()
     posterior = model.posterior(observation.metrics)
     feasible = {action.action_id: action for action in feasible_actions(observation, context)}
+    effects = model.effects(observation.metrics, pooled=ablation == "average_transition_cost")
     costs = model.costs(
-        set(feasible), posterior, recovery_limit, omit_transition=ablation == "no_transition_cost"
+        set(feasible),
+        posterior,
+        recovery_limit,
+        omit_transition=ablation == "no_transition_cost",
+        effects=effects,
     )
     audit: dict[str, Any] = {
         "observation": observation.model_dump(mode="json"),
@@ -56,6 +61,9 @@ def decide(
         "tools": [],
         "provider": [],
         "fallback": None,
+        "initial_action": choose_action(posterior, costs)[0] if costs else "escalate",
+        "query_steps": [],
+        "effect_basis": {a: {h: cell["basis"] for h, cell in effects[a].items()} for a in costs},
     }
     if not costs:
         audit["action"] = "escalate"
@@ -79,6 +87,7 @@ def decide(
     acquired: set[str] = set()
     facts: dict[str, Any] = {}
     fallback = False
+    audit["stop_reason"] = "policy_uses_initial_observation"
     while policy not in {"fixed", "flink-autoscaler", "numerical"}:
         remaining = budget.max_delay_seconds - (time.monotonic() - started)
         available = {
@@ -92,6 +101,7 @@ def decide(
             and query.expected_delay_seconds <= remaining
         }
         if not available or fallback:
+            audit["stop_reason"] = "unavailable_observation" if fallback else "no_eligible_query_or_budget"
             break
         if (
             policy == "ecostream"
@@ -103,6 +113,10 @@ def decide(
             )
             and ablation not in {"fixed_query_budget", "uncertainty_acquisition"}
         ):
+            audit["stop_reason"] = "all_hypotheses_prefer_same_action"
+            audit["terminal_query_values"] = [
+                asdict(query_value(posterior, costs, q)) for q in available.values()
+            ]
             break
         interpretation = None
         if provider:
@@ -117,7 +131,9 @@ def decide(
                     posterior = {h: value / sum(weights.values()) for h, value in weights.items()}
             except (RuntimeError, ValueError, TypeError, KeyError, IndexError, OSError) as exc:
                 audit["fallback"] = f"provider: {type(exc).__name__}"
+                audit["stop_reason"] = "provider_failure"
                 break
+        values = {k: query_value(posterior, costs, q) for k, q in available.items()}
         if policy == "conventional-diagnostic" and interpretation is not None:
             selected = interpretation.next_query
         elif policy == "conventional-diagnostic" or ablation == "fixed_query_budget":
@@ -130,12 +146,15 @@ def decide(
             if expected >= uncertainty_score(posterior):
                 selected = None
         else:
-            recommendation = select_query(posterior, costs, available, budget)
-            selected = recommendation.query_id if recommendation else None
-            if recommendation:
-                audit.setdefault("query_values", []).append(asdict(recommendation))
+            best = min(values.values(), key=lambda q: (-q.value, q.collection_cost, q.query_id))
+            selected = best.query_id if best.value > 0 else None
+            if selected:
+                audit.setdefault("query_values", []).append(asdict(best))
         if selected is None or time.monotonic() - started >= budget.max_delay_seconds:
+            audit["stop_reason"] = "policy_stopped" if selected is None else "delay_budget_exhausted"
+            audit["terminal_query_values"] = [asdict(v) for v in values.values()]
             break
+        before = choose_action(posterior, costs)[0]
         tool = registry.collect(selected, observation)
         audit["tools"].append(tool.model_dump(mode="json"))
         acquired.add(selected)
@@ -143,6 +162,16 @@ def decide(
         value = tool.facts.get("value") if tool.status == ToolStatus.OK else None
         facts[selected] = value
         posterior = model.update(posterior, selected, value)
+        audit["query_steps"].append(
+            {
+                "tool": selected,
+                "before": before,
+                "after": choose_action(posterior, costs)[0],
+                "status": tool.status.value,
+                "duration_ms": tool.duration_ms,
+                "candidate_values": [asdict(v) for v in values.values()],
+            }
+        )
         fallback = value is None
         if fallback:
             audit["fallback"] = f"diagnostic {selected}: unavailable"
@@ -172,9 +201,8 @@ def decide(
     audit["diagnosis"] = diagnosis.model_dump(mode="json")
     if action_id == "no-change":
         return None, audit
-    effects = model.bundle["effects"][action_id]
     predicted = {
-        field: sum(posterior[h] * effects[h]["estimate"][field] for h in posterior)
+        field: sum(posterior[h] * effects[action_id][h]["estimate"][field] for h in posterior)
         for field in PredictedEffects.model_fields
     }
     spec = feasible[action_id]

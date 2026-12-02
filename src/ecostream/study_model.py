@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from math import ceil, exp, isfinite, log
+from math import ceil, exp, isfinite, log, log1p
 from statistics import mean
 from typing import Any
 
@@ -29,6 +29,45 @@ EFFECTS = (
     "local_cpu_seconds",
 )
 TRANSITION = {"transition_seconds", "recovery_seconds", "rollback_seconds"}
+STATE_TARGETS = ("transition_seconds", "recovery_seconds")
+
+
+def _state(metrics: dict[str, float], max_age: float) -> list[float] | None:
+    fields = ("checkpoint_state_bytes", "backlog", "checkpoint_age_seconds")
+    if any(metrics.get(k) is None or not isfinite(metrics[k]) or metrics[k] < 0 for k in fields):
+        return None
+    if metrics["checkpoint_age_seconds"] > max_age:
+        return None
+    return [log1p(metrics[k]) for k in fields[:2]]
+
+
+def _estimate(cell: dict, metrics: dict, max_age: float) -> tuple[dict, str]:
+    """Local means of the three closest development profiles; no extrapolation."""
+    estimate = cell["estimate"].copy()
+    points = cell.get("state_profiles", [])
+    state = _state(metrics, max_age)
+    if state is None or len(points) < 4:
+        return estimate, "pooled"
+    ranges = [(min(p["x"][i] for p in points), max(p["x"][i] for p in points)) for i in range(2)]
+    if any(not lo <= x <= hi for x, (lo, hi) in zip(state, ranges, strict=True)):
+        return estimate, "pooled"
+    if all(lo == hi for lo, hi in ranges):
+        return estimate, "pooled"
+
+    def distance(point: dict) -> float:
+        return sum(
+            ((value - observed) / (hi - lo)) ** 2
+            for value, observed, (lo, hi) in zip(point["x"], state, ranges, strict=True)
+            if hi > lo
+        )
+
+    cutoff = sorted(distance(p) for p in points)[2]
+    neighbors = [p for p in points if distance(p) <= cutoff]
+    for field in STATE_TARGETS:
+        estimate[field] = mean(p[field] for p in neighbors)
+    return estimate, "state"
+
+
 DIAGNOSTICS = {
     "operator-skew": "operator_skew",
     "sink-responsiveness": "sink_busy_ms_per_second",
@@ -111,13 +150,19 @@ def fit_model(
         or any(x < 0 for x in settings["weights"].values())
     ):
         raise ValueError("every effect needs a positive scale and non-negative weight")
-    priors = Counter(row["hypothesis"] for row in development)
+    diagnostic_dev = [r for r in development if r.get("has_decision", True)]
+    diagnostic_cal = [r for r in calibration if r.get("has_decision", True)]
+    if not diagnostic_dev or not diagnostic_cal:
+        raise ValueError("observed diagnostic decisions are needed in both model splits")
+    priors = Counter(row["hypothesis"] for row in diagnostic_dev)
     bundle: dict[str, Any] = {
-        "version": 1,
+        "version": 2,
+        "max_checkpoint_age_seconds": settings.get("max_checkpoint_age_seconds", 120),
+        "assignment_counts": {},
         "thresholds": thresholds,
         "scales": settings["scales"],
         "weights": settings["weights"],
-        "priors": {h: (priors[h] + 1) / (len(development) + len(HYPOTHESES)) for h in HYPOTHESES},
+        "priors": {h: (priors[h] + 1) / (len(diagnostic_dev) + len(HYPOTHESES)) for h in HYPOTHESES},
         "cheap_likelihoods": {},
         "queries": {},
         "effects": {},
@@ -132,7 +177,7 @@ def fit_model(
             observed = [
                 discrete(row["tools" if is_tool else "metrics"].get(feature), threshold)
                 for row in development
-                if row["hypothesis"] == h
+                if row["hypothesis"] == h and row.get("has_decision", True)
             ]
             likelihoods[h] = {z: (observed.count(z) + 1) / (len(observed) + len(OUTCOMES)) for z in OUTCOMES}
         if is_tool:
@@ -149,7 +194,7 @@ def fit_model(
             bundle["cheap_likelihoods"][feature] = likelihoods
     temperatures = (0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
     diagnostics = {
-        temp: _scores([(r["hypothesis"], _posterior(bundle, r["metrics"], temp)) for r in calibration])
+        temp: _scores([(r["hypothesis"], _posterior(bundle, r["metrics"], temp)) for r in diagnostic_cal])
         for temp in temperatures
     }
     temperature = min(temperatures, key=lambda temp: diagnostics[temp]["log_loss"])
@@ -173,38 +218,65 @@ def fit_model(
         effects = row["effects"]
         if (
             set(effects) != set(EFFECTS)
-            or any(not isfinite(x) or x < 0 for x in effects.values())
-            or any(effects[name] > 1 for name in ("failure_probability", "correctness_risk"))
+            or any(not isfinite(x) or x < 0 for x in effects.values() if x is not None)
+            or any((effects[name] or 0) > 1 for name in ("failure_probability", "correctness_risk"))
         ):
             raise ValueError("action effect row contains invalid values")
     confidence = settings["interval_coverage"]
     if not 0 < confidence < 1:
         raise ValueError("interval coverage must be strictly between zero and one")
-    for action in sorted({r["action_id"] for r in development if r.get("action_id")}):
+    for action in sorted({r["action_id"] for r in development + calibration if r.get("action_id")}):
         for h in HYPOTHESES:
             group = [row for row in development if (row.get("action_id"), row["hypothesis"]) == (action, h)]
-            if not group:
-                continue
-            predicted = {field: mean(row["effects"][field] for row in group) for field in EFFECTS}
             other = [row for row in calibration if (row.get("action_id"), row["hypothesis"]) == (action, h)]
-            residuals = sorted(
-                row["effects"]["recovery_seconds"] - predicted["recovery_seconds"] for row in other
-            )
-            rank = ceil((len(residuals) + 1) * confidence)
-            upper = (
-                predicted["recovery_seconds"] + max(0, residuals[rank - 1])
-                if rank <= len(residuals)
-                else None
-            )
-            bundle["effects"].setdefault(action, {})[h] = {
+            if not group and not other:
+                continue
+            observed = {k: [r["effects"][k] for r in group if r["effects"][k] is not None] for k in EFFECTS}
+            bundle["assignment_counts"].setdefault(action, {})[h] = {
+                split: dict(Counter(r.get("disposition", "legacy") for r in rows))
+                for split, rows in (("development", group), ("calibration", other))
+            }
+            counts = {k: len(values) for k, values in observed.items()}
+            bundle["assignment_counts"][action][h]["development_observed"] = counts
+            if not all(counts.values()):
+                continue
+            predicted = {k: mean(values) for k, values in observed.items()}
+            age = bundle["max_checkpoint_age_seconds"]
+            points = []
+            for row in group:
+                state = _state(row["metrics"], age)
+                if state is not None and all(row["effects"][k] is not None for k in STATE_TARGETS):
+                    points.append({"x": state, **{k: row["effects"][k] for k in STATE_TARGETS}})
+            cell = {
                 "estimate": predicted,
-                "recovery_upper_seconds": upper,
+                "state_profiles": points,
                 "development_n": len(group),
                 "calibration_n": len(other),
-                "coverage": mean(r["effects"]["recovery_seconds"] <= upper for r in other)
-                if upper is not None
-                else None,
             }
+            # Censored/unobserved recovery has an unbounded upper residual.
+            # Never replace it by a successful duration or silently discard the assignment.
+            for mode in ("pooled", "state"):
+                residuals = []
+                for row in other:
+                    estimate = _estimate(cell, row["metrics"], age)[0] if mode == "state" else predicted
+                    actual = row["effects"]["recovery_seconds"]
+                    residuals.append(
+                        float("inf") if actual is None else actual - estimate["recovery_seconds"]
+                    )
+                rank = ceil((len(other) + 1) * confidence)
+                margin = sorted(residuals)[rank - 1] if rank <= len(other) else float("inf")
+                cell[mode + "_margin"] = max(0, margin) if isfinite(margin) else None
+            cell["recovery_upper_seconds"] = (
+                None
+                if cell["pooled_margin"] is None
+                else predicted["recovery_seconds"] + cell["pooled_margin"]
+            )
+            # An unresolved executed action cannot establish safe operation.
+            cell["incomplete_safety"] = any(
+                r["effects"]["correctness_risk"] != 0 or r.get("disposition") == "rollback_failed"
+                for r in group + other
+            )
+            bundle["effects"].setdefault(action, {})[h] = cell
     return bundle
 
 
@@ -218,22 +290,44 @@ class StudyModel:
     def queries(self) -> dict[str, QueryModel]:
         return {key: QueryModel(key, **fields) for key, fields in self.bundle["queries"].items()}
 
+    def effects(self, metrics: dict, pooled: bool = False) -> dict:
+        output = {}
+        for action, rows in self.bundle["effects"].items():
+            output[action] = {}
+            for h, cell in rows.items():
+                estimate, basis = _estimate(
+                    cell, {} if pooled else metrics, self.bundle.get("max_checkpoint_age_seconds", 120)
+                )
+                upper = cell["recovery_upper_seconds"]
+                if "state_margin" in cell and not pooled:
+                    margin = cell["state_margin"]
+                    upper = None if margin is None else estimate["recovery_seconds"] + margin
+                output[action][h] = {
+                    **cell,
+                    "estimate": estimate,
+                    "basis": basis,
+                    "recovery_upper_seconds": upper,
+                }
+        return output
+
     def costs(
         self,
         actions: set[str],
         posterior: dict[str, float],
         recovery_limit: float,
         omit_transition: bool = False,
+        effects: dict | None = None,
     ) -> dict[str, dict[str, float]]:
         output = {}
         for action in sorted(actions):
             if action == "escalate":
                 continue
-            rows = self.bundle["effects"].get(action, {})
+            rows = (effects if effects is not None else self.bundle["effects"]).get(action, {})
             if not set(posterior).issubset(rows):
                 continue
             if action != "no-change" and any(
-                row["recovery_upper_seconds"] is None
+                row.get("incomplete_safety")
+                or row["recovery_upper_seconds"] is None
                 or row["recovery_upper_seconds"] > recovery_limit
                 or row["estimate"]["correctness_risk"] > 0
                 for row in rows.values()

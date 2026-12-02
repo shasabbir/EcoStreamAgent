@@ -1,0 +1,17 @@
+# One paced rehearsal of the join, post-alert probes and verifier before policy calibration.
+query: join
+scenario: sink_throttling
+seed: 2026120201
+split: development
+policy: profiling
+profile_action: no-change
+duration_seconds: 65
+warmup_seconds: 35
+incident_seconds: 25
+alert_seconds: 45
+clearance_seconds: 45
+stability_seconds: 5
+rate: 4
+keys: 4
+partitions: 2
+delay_ms: 50

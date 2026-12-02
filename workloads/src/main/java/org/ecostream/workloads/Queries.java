@@ -75,6 +75,13 @@ public final class Queries {
                 .name("campaign-view-count").uid("episode-campaign-view-count");
     }
 
+    public static DataStream<Result> criteoCounts(DataStream<Event> events) {
+        return events.keyBy(event -> event.kind().equals("conversion") ? -1 : event.key())
+                .window(TumblingEventTimeWindows.of(Time.seconds(10)))
+                .aggregate(new CountAggregate(), new CountWindow("criteo"))
+                .name("campaign-impressions-and-total-conversions").uid("episode-criteo-counts");
+    }
+
     public static final class CountAggregate implements AggregateFunction<Event, long[], long[]> {
         public long[] createAccumulator() { return new long[] {0L, 0L}; }
         public long[] add(Event value, long[] accumulator) {

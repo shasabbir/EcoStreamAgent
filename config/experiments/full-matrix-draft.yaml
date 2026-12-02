@@ -1,8 +1,13 @@
 schema_version: 1
 status: blocked_until_protocol_freeze
-estimated_runs: 450
-warning: Do not execute until the pilot is reported and the user approves a frozen protocol.
-workloads: [nexmark-join, nexmark-aggregation, nexmark-stateful-window, ysb-external]
+warning: Set the held-out repetition schedule from pilot variability before freezing this draft.
+workloads: [nexmark-join, nexmark-aggregation, nexmark-stateful-window]
+seeds: []  # choose independent seeds after sizing the main evaluation
+key_counts: [16, 128]  # development candidates; confirm distinct measured state sizes before freeze
+randomize_policy_order_within_block: true
+episode: {warmup_seconds: 120, incident_seconds: 300, recovery_and_clearance_timeout_seconds: 480}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}
 scenarios: [nominal, traffic_burst, load_skew, sink_throttling, checkpoint_pressure, worker_degradation]
 policies: [fixed, flink-autoscaler, numerical, conventional-diagnostic, ecostream]
 ablations:
@@ -10,3 +15,4 @@ ablations:
   - uncertainty_acquisition
   - fixed_query_budget
   - no_transition_cost
+  - average_transition_cost

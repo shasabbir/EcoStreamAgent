@@ -1,0 +1,26 @@
+\section{Preliminary Testbed Results}
+\label{sec:engineering}
+
+A live development rehearsal exercised the join workload and the post-alert observation path. Kafka acknowledged 260 input events over 65~s. Flink emitted all 585 expected impression--click pairs, with no missing or duplicate pairs, and the backlog cleared. During the episode the runner injected a 50-ms sink delay for 25~s. The prescribed policy held the configuration fixed. At the decision point the agent interface reported a backlog of 67 inputs and a completed checkpoint of 8,771 bytes. Four of five profiling probes returned a value in 0.58~s of total collection time. The worker-health probe requires two workers and the job had one. Whole-episode p99 eligible-output latency reached 5,711~ms against the 1,000-ms target. This single development episode measures the observation path and service outcome under an assigned policy. It supplies no paired estimate of diagnostic benefit.
+
+We checked whether the executor could detect a service violation and restore the previous configuration while events continued to arrive. Two paced aggregation runs on the local Kafka--Flink testbed used the same seed and offered two events per second. Each run prescribed a change from a 30-s to a 60-s checkpoint interval. The independent batch oracle recalculated the expected outputs from the acknowledged inputs. Table~\ref{tab:guarded-checks} includes both runs.
+
+\begin{table}[htbp]
+\centering
+\caption{Paced checkpoint checks with a 1,000-ms p99 latency target. Output counts give observed/expected records.}
+\label{tab:guarded-checks}
+\begin{tabular}{lrr}
+\hline
+Offered traffic duration & 100 s & 165 s\\
+\hline
+Input events & 200 & 330\\
+Final outputs & 40/40 & 68/68\\
+Post-change p99 (ms) & 1,211 & 1,240\\
+Rollback-window p99 (ms) & unavailable & 816\\
+Whole-episode p99 (ms) & 14,770 & 11,921\\
+Backlog clearance verified & no & yes\\
+\hline
+\end{tabular}
+\end{table}
+
+Both changes exceeded the latency target. In the shorter run the verification window lacked fresh outputs after restoration. Extending the offered period kept traffic active during rollback. The longer run restored the 30-s interval and matched all 52 expected outputs at the rollback verification horizon. Both episodes missed the whole-run latency target. The second run used a revised verifier and a longer traffic period, so the latency difference between columns cannot be attributed to an intervention. These checks establish a functioning execution and rollback path. Measuring the value of agent-selected evidence requires the matched policy experiments described in Section~\ref{subsec:statistics}.

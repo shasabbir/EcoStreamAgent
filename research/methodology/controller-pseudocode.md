@@ -11,6 +11,7 @@ observe():
     E <- E union cheap
 
 investigate_and_act():
+    wait for common alert and stable job
     observation <- observe()
     diagnosis <- interpreter.interpret(observation, E)
     if provider/API fails or diagnosis is invalid:
@@ -28,7 +29,8 @@ investigate_and_act():
         if feasible_actions is empty:
             return record(no_change_or_escalate, reason="no feasible action")
 
-        action_costs <- build_cost_table(feasible_actions, H, E)
+        action_costs <- build_cost_table(feasible_actions, H, E.checkpoint_bytes, E.backlog)
+        log pooled/local basis and preferred action before each diagnostic
         current_action, current_min_expected_J <- minimize_expected_cost(action_costs, H)
         candidates <- supported_queries(E, H) - acquired
 

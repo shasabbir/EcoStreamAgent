@@ -1,0 +1,14 @@
+# Illustrative slice only. Freeze disjoint chronological slices before opening the archive.
+query: criteo
+criteo_archive: artifacts/raw/criteo_attribution_dataset.tsv.gz
+slice_start_seconds: 0
+replay_speed: 1
+split: external
+seed: 2026120210
+policy: deterministic-ecostream
+model: artifacts/models/development-calibrated.json
+scenario: nominal
+duration_seconds: 420
+alert_seconds: 150
+partitions: 4
+clearance_seconds: 480

@@ -27,6 +27,7 @@ from .kubernetes import FlinkEpisode, Kube
 from .measurement import bounded_observation, capture, collect_diagnostic, integrate
 from .models import ActionProposal, CorrectnessStatus, RunManifest, RunStatus, utc_now
 from .provenance import canonical_json, sha256_file, sha256_json, write_manifest
+from .replay import ReplayClock, criteo_slice
 from .scenarios import ScenarioKind
 from .study_model import DIAGNOSTICS, StudyModel
 from .supervisor import decide
@@ -54,6 +55,7 @@ ABLATIONS = (
     "uncertainty_acquisition",
     "fixed_query_budget",
     "no_transition_cost",
+    "average_transition_cost",
 )
 DELAYS = {
     "sink_throttling": "sink",
@@ -65,7 +67,10 @@ DELAYS = {
 
 class EpisodeConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    query: Literal["aggregation", "join", "stateful-window", "ysb-external"] = "aggregation"
+    query: Literal["aggregation", "join", "stateful-window", "ysb-external", "criteo"] = "aggregation"
+    criteo_archive: str | None = None
+    slice_start_seconds: int = Field(default=0, ge=0)
+    replay_speed: int = Field(default=1, ge=1)
     seed: int = 104729
     scenario: ScenarioKind = ScenarioKind.NOMINAL
     policy: str = "fixed"
@@ -74,6 +79,7 @@ class EpisodeConfig(BaseModel):
     )
     duration_seconds: int = Field(default=4, ge=1)
     warmup_seconds: int = Field(default=0, ge=0)
+    alert_seconds: int | None = Field(default=None, ge=0)
     incident_seconds: int = Field(default=0, ge=0)
     clearance_seconds: int = Field(default=45, ge=10)
     verification_seconds: int = Field(default=20, ge=5)
@@ -101,10 +107,24 @@ class EpisodeConfig(BaseModel):
     def validate_protocol(self) -> EpisodeConfig:
         if self.policy not in POLICIES or (self.ablation and self.ablation not in ABLATIONS):
             raise ValueError("unknown policy or ablation")
+        if self.query == "criteo":
+            if self.split not in {"external", "transfer"} or not self.criteo_archive:
+                raise ValueError("Criteo requires the pinned archive and a held-out external/transfer split")
+            if self.scenario not in {
+                ScenarioKind.NOMINAL,
+                ScenarioKind.SINK_THROTTLING,
+                ScenarioKind.WORKER_DEGRADATION,
+                ScenarioKind.CHECKPOINT_PRESSURE,
+            }:
+                raise ValueError("use a runtime disturbance that preserves the replayed source trace")
+        elif self.criteo_archive or self.replay_speed != 1 or self.slice_start_seconds:
+            raise ValueError("replay settings apply only to Criteo")
         if self.fast_check and (self.split != "check" or self.scenario != ScenarioKind.NOMINAL):
             raise ValueError("fast feed is restricted to nominal checks")
         if self.warmup_seconds + self.incident_seconds > self.duration_seconds:
             raise ValueError("incident extends past the offered-load period")
+        if self.alert_seconds is not None and self.alert_seconds >= self.duration_seconds:
+            raise ValueError("the common alert must precede the end of traffic")
         if self.scenario != ScenarioKind.NOMINAL and not self.incident_seconds:
             raise ValueError("an injected scenario needs a positive incident duration")
         if self.policy not in {"fixed", "flink-autoscaler", "profiling"} and not self.model:
@@ -125,6 +145,10 @@ class EpisodeConfig(BaseModel):
         if self.profile_action == "escalate" or self.profile_action not in catalogue_by_id():
             raise ValueError("unknown profile action")
         return self
+
+    @property
+    def alert_at(self) -> int:
+        return self.warmup_seconds if self.alert_seconds is None else self.alert_seconds
 
 
 def _write(path: Path, contents: str) -> None:
@@ -219,10 +243,12 @@ class LiveVerifier:
         trace: list[EventRecord],
         directory: Path,
         before: dict[str, Any],
+        clock: ReplayClock,
     ) -> None:
         self.runtime, self.config, self.trace = runtime, config, trace
         self.directory, self.before = directory, before
         self.effective = False
+        self.clock = clock
         self.safe = False
 
     def verify(self, proposal: ActionProposal, applied: dict[str, Any]) -> OracleResult:
@@ -238,8 +264,12 @@ class LiveVerifier:
         sample = capture(self.runtime)
         actual = [AuditRecord.parse(line) for line in self.runtime.sink_records().splitlines()]
         horizon = int(utc_now().timestamp() * 1000) - self.config.slo_ms
-        result = verify_outputs(self.config.query, self.trace, actual, through_ms=horizon)
-        recent = [record for record in actual if record.arrived_ms >= start.timestamp() * 1000]
+        result = verify_outputs(self.config.query, self.trace, actual, through_ms=self.clock.event(horizon))
+        recent = [
+            replace(record, eligible_ms=self.clock.wall(record.eligible_ms))
+            for record in actual
+            if record.arrived_ms >= start.timestamp() * 1000
+        ]
         p99 = _p99(recent)
         metrics, baseline = sample["metrics"], self.before["metrics"]
         healthy = (
@@ -322,7 +352,7 @@ def run_episode(
         workload_seed=config.seed,
         scenario=config.scenario.value,
         policy=config.policy,
-        policy_version="1",
+        policy_version="2",
         ablation=config.ablation,
         split=config.split,
         model_provider=config.provider if provider else "deterministic",
@@ -352,22 +382,31 @@ def run_episode(
         if not config.fast_check:
             runtime.acquire_run_lock()
         # Determine terminal offsets before deployment. The relative trace is invariant across policies.
-        relative = list(
-            generate_trace(
-                config.query,
-                config.seed,
-                0,
-                config.duration_seconds,
-                config.rate,
+        if config.query == "criteo":
+            relative, provenance = criteo_slice(
+                Path(config.criteo_archive),
+                config.slice_start_seconds,
+                config.slice_start_seconds + config.duration_seconds * config.replay_speed,
                 config.partitions,
-                config.keys,
-                (
-                    config.scenario.value,
-                    config.warmup_seconds,
-                    config.warmup_seconds + config.incident_seconds,
-                ),
             )
-        )
+            _json(private / "replay.json", {**provenance, "speed": config.replay_speed})
+        else:
+            relative = list(
+                generate_trace(
+                    config.query,
+                    config.seed,
+                    0,
+                    config.duration_seconds,
+                    config.rate,
+                    config.partitions,
+                    config.keys,
+                    (
+                        config.scenario.value,
+                        config.warmup_seconds,
+                        config.warmup_seconds + config.incident_seconds,
+                    ),
+                )
+            )
         counts = Counter(event.partition for event in relative)
         runtime.prepare(
             config.query,
@@ -382,10 +421,14 @@ def run_episode(
         if config.fast_check:
             epoch -= 2 * width
         trace = [replace(event, event_ms=event.event_ms + epoch) for event in relative]
+        clock = ReplayClock(epoch, config.replay_speed)
         planned = directory / "offered.csv"
         _write(
             planned,
-            "".join(event.producer_line(now_ms if config.fast_check else event.event_ms) for event in trace),
+            "".join(
+                event.producer_line(now_ms if config.fast_check else clock.wall(event.event_ms))
+                for event in trace
+            ),
         )
         runtime_start = datetime.fromtimestamp((now_ms if config.fast_check else epoch) / 1000, UTC)
         process = runtime.start_source(planned, directory / "source.csv", directory / "source.stderr")
@@ -453,7 +496,12 @@ def _monitor(
     model: StudyModel | None,
     provider: CompatibleProvider | None,
 ) -> dict[str, Any]:
-    terminal = (time.time() if config.fast_check else trace[-1].event_ms / 1000) + config.clearance_seconds
+    clock = ReplayClock(round(start.timestamp() * 1000), config.replay_speed)
+    end_offer_ms = clock.wall(trace[-1].event_ms)
+    terminal = (time.time() if config.fast_check else end_offer_ms / 1000) + config.clearance_seconds
+    offered_rates = Counter(
+        (clock.wall(e.event_ms) - clock.origin_ms) // 1000 for e in trace if e.kind != "watermark"
+    )
     control = DELAYS.get(config.scenario.value)
     active_delay = 0
     samples = []
@@ -504,8 +552,7 @@ def _monitor(
                 time.sleep(0.2)
                 continue
             deadline = time.monotonic() + 5
-            burst = config.scenario in {ScenarioKind.TRAFFIC_BURST, ScenarioKind.BURST_WITH_SINK_THROTTLING}
-            rate = config.rate * (3 if enabled and burst else 1)
+            rate = offered_rates[int(elapsed)]
             sample = capture(runtime, rate if 0 <= elapsed < config.duration_seconds else 0)
             ack_tracker.observe(sample)
             images.update(_image_ids(runtime))
@@ -529,7 +576,7 @@ def _monitor(
             else:
                 zero_backlog_since = None
             decision_allowed = (
-                elapsed >= config.warmup_seconds
+                elapsed >= config.alert_at
                 and elapsed < config.duration_seconds
                 and sample["state"] == "RUNNING"
                 and sample["lifecycle"] == "STABLE"
@@ -552,6 +599,7 @@ def _monitor(
                     list(samples),
                     model,
                     provider,
+                    clock,
                 )
                 # Cooldown is enforced by the single decision cadence.
     if action_future:
@@ -572,8 +620,9 @@ def _monitor(
     check_acknowledgements(trace, delivered)
     oracle = verify_outputs(config.query, (event for event, _ in delivered), outputs)
     finished = bool(samples and samples[-1]["state"] == "FINISHED" and process.poll() == 0)
-    p99 = _p99(outputs)
-    clear_at = max(trace[-1].event_ms, max((row.arrived_ms for row in outputs), default=0)) / 1000
+    latency_records = [replace(row, eligible_ms=clock.wall(row.eligible_ms)) for row in outputs]
+    p99 = _p99(latency_records)
+    clear_at = max(end_offer_ms, max((row.arrived_ms for row in outputs), default=0)) / 1000
     processing_complete = finished or (
         process.poll() == 0
         and zero_backlog_since is not None
@@ -621,8 +670,8 @@ def _monitor(
         "cleared": cleared,
         "p99_eligible_latency_ms": p99,
         "slo_pass": slo_pass,
-        "violation_seconds": _slo_violation_seconds(outputs, config.slo_ms),
-        "backlog_clearance_seconds": max(0, clear_at - trace[-1].event_ms / 1000) if cleared else None,
+        "violation_seconds": _slo_violation_seconds(latency_records, config.slo_ms),
+        "backlog_clearance_seconds": max(0, clear_at - end_offer_ms / 1000) if cleared else None,
         "allocated_cpu_core_seconds_per_correct_event": cpu / data_events if result == "pass" else None,
         "accounting": accounting,
         "telemetry_samples": len(samples),
@@ -662,6 +711,7 @@ def _intervene(
     samples: list[dict[str, Any]],
     model: StudyModel | None,
     provider: CompatibleProvider | None,
+    clock: ReplayClock,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     from .kubernetes import SavepointRuntime
     from .models import PredictedEffects
@@ -697,6 +747,8 @@ def _intervene(
             except (OSError, RuntimeError, ValueError, TypeError, KeyError) as exc:
                 detail["fallback"] = f"provider: {type(exc).__name__}"
         if config.profile_action == "no-change":
+            detail.update(execution="no-mutation", alert_elapsed_seconds=config.alert_at)
+            _json(directory / f"decision-{observation.observation_id}.json", detail)
             return detail, None
         action = catalogue_by_id()[config.profile_action]
         proposal = ActionProposal(
@@ -726,9 +778,23 @@ def _intervene(
             config.recovery_limit_seconds,
             provider if config.policy != "deterministic-ecostream" else None,
         )
+    detail["alert_elapsed_seconds"] = config.alert_at
     if proposal is None:
+        detail["execution"] = "no-mutation"
+        _json(directory / f"decision-{observation.observation_id}.json", detail)
         return detail, None
-    verifier = LiveVerifier(runtime, config, trace, directory, sample)
+    verifier = LiveVerifier(runtime, config, trace, directory, sample, clock)
     executor = GuardedExecutor(SavepointRuntime(runtime), verifier)
     outcome = executor.execute(proposal, catalogue_by_id()[proposal.action_id], observation, context)
-    return detail, outcome.model_dump(mode="json")
+    detail["proposal_id"] = proposal.proposal_id
+    detail["execution"] = (
+        "retained"
+        if outcome.retained
+        else (
+            f"rollback-{outcome.rollback.value}" if outcome.rollback.value != "not_required" else "rejected"
+        )
+    )
+    recorded = outcome.model_dump(mode="json")
+    _json(directory / f"outcome-{proposal.proposal_id}.json", recorded)
+    _json(directory / f"decision-{observation.observation_id}.json", detail)
+    return detail, recorded
