@@ -1,0 +1,16 @@
+split: pilot
+diagnostic_only: true
+model: artifacts/models/pilot-diagnostic-20261208.json
+rate: 24
+keys: 128
+partitions: 4
+aligned_progress_markers: true
+delay_ms: 50
+alert_seconds: 150
+provider: deterministic
+policy_settings:
+  conventional-diagnostic: &hosted
+    provider: hosted
+    provider_url: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+    provider_model: gemini-3.5-flash-lite
+  ecostream: *hosted

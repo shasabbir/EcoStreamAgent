@@ -1,0 +1,2 @@
+diagnostic_only: true
+hypotheses: [unsupported_or_unknown, sink_throttling, worker_degradation]

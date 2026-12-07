@@ -85,7 +85,7 @@ def discrete(value: float | None, threshold: float) -> str:
 
 
 def _posterior(bundle: dict[str, Any], metrics: dict[str, float], temperature: float) -> dict[str, float]:
-    scores = {h: log(bundle["priors"][h]) for h in HYPOTHESES}
+    scores = {h: log(prior) for h, prior in bundle["priors"].items()}
     for feature, likelihoods in bundle["cheap_likelihoods"].items():
         outcome = discrete(metrics.get(feature), bundle["thresholds"][feature])
         for h in scores:
@@ -127,12 +127,26 @@ def fit_model(
     """Each row is one independently assigned episode with a private truth and observed outcomes."""
     if not development or not calibration:
         raise ValueError("both development and calibration episodes are required")
+    diagnostic_only = settings.get("diagnostic_only", False)
+    hypotheses = tuple(settings.get("hypotheses", HYPOTHESES))
+    if not hypotheses or len(set(hypotheses)) != len(hypotheses) or set(hypotheses) - set(HYPOTHESES):
+        raise ValueError("invalid hypothesis support")
+    if diagnostic_only:
+        if any(row.get("action_id") != "no-change" for row in development + calibration):
+            raise ValueError("diagnostic feasibility fitting uses no-change profiles")
+        if any(
+            {row["hypothesis"] for row in rows if row.get("has_decision", True)} != set(hypotheses)
+            for rows in (development, calibration)
+        ):
+            raise ValueError("both splits need observed diagnostic examples for every scoped hypothesis")
+    elif hypotheses != HYPOTHESES:
+        raise ValueError("hypothesis scoping is restricted to diagnostic feasibility")
     identifiers = [row["episode_id"] for row in development + calibration]
     if len(set(identifiers)) != len(identifiers):
         raise ValueError("model episodes overlap or are repeated")
     if {row["seed"] for row in development} & {row["seed"] for row in calibration}:
         raise ValueError("development and calibration generator seeds overlap")
-    if any(row["hypothesis"] not in HYPOTHESES for row in development + calibration):
+    if any(row["hypothesis"] not in hypotheses for row in development + calibration):
         raise ValueError("unknown model-training hypothesis")
     if any(
         row["split"] != split
@@ -157,12 +171,13 @@ def fit_model(
     priors = Counter(row["hypothesis"] for row in diagnostic_dev)
     bundle: dict[str, Any] = {
         "version": 2,
+        "diagnostic_only": diagnostic_only,
         "max_checkpoint_age_seconds": settings.get("max_checkpoint_age_seconds", 120),
         "assignment_counts": {},
         "thresholds": thresholds,
         "scales": settings["scales"],
         "weights": settings["weights"],
-        "priors": {h: (priors[h] + 1) / (len(diagnostic_dev) + len(HYPOTHESES)) for h in HYPOTHESES},
+        "priors": {h: (priors[h] + 1) / (len(diagnostic_dev) + len(hypotheses)) for h in hypotheses},
         "cheap_likelihoods": {},
         "queries": {},
         "effects": {},
@@ -173,7 +188,7 @@ def fit_model(
     for feature, threshold in thresholds.items():
         is_tool = feature in DIAGNOSTICS
         likelihoods = {}
-        for h in HYPOTHESES:
+        for h in hypotheses:
             observed = [
                 discrete(row["tools" if is_tool else "metrics"].get(feature), threshold)
                 for row in development
@@ -226,7 +241,7 @@ def fit_model(
         bundle["provider_identity"] = list(next(iter(identities)))
         bundle["provider_hint_counts"] = dict(Counter(row["hypothesis"] for row in hints))
         provider_likelihoods = {}
-        for h in HYPOTHESES:
+        for h in hypotheses:
             hints = Counter(
                 row.get("provider_hint")
                 for row in development
@@ -251,7 +266,7 @@ def fit_model(
     if not 0 < confidence < 1:
         raise ValueError("interval coverage must be strictly between zero and one")
     for action in sorted({r["action_id"] for r in development + calibration if r.get("action_id")}):
-        for h in HYPOTHESES:
+        for h in hypotheses:
             group = [row for row in development if (row.get("action_id"), row["hypothesis"]) == (action, h)]
             other = [row for row in calibration if (row.get("action_id"), row["hypothesis"]) == (action, h)]
             if not group and not other:

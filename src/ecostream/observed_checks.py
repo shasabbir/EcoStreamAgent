@@ -19,7 +19,7 @@ def action_checks(root: Path) -> list[dict]:
         directory = path.parents[1]
         config = json.loads(path.read_text())
         if (
-            config["split"] not in {"check", "development"}
+            config["split"] not in {"check", "development", "calibration"}
             or config["policy"] != "profiling"
             or config["fast_check"]
         ):

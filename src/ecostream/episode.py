@@ -88,6 +88,7 @@ class EpisodeConfig(BaseModel):
     partitions: int = Field(default=2, ge=1, le=8)
     keys: int = Field(default=16, ge=1)
     aligned_progress_markers: bool = False
+    diagnostic_only: bool = False
     initial_parallelism: int = Field(default=2, ge=1, le=8)
     delay_ms: int = Field(default=50, ge=0, le=5000)
     slo_ms: int = Field(default=1000, gt=0)
@@ -106,6 +107,8 @@ class EpisodeConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_protocol(self) -> EpisodeConfig:
+        if self.diagnostic_only and (self.split != "pilot" or not self.model):
+            raise ValueError("diagnostic feasibility requires a pilot and a scoped model")
         if self.policy not in POLICIES or (self.ablation and self.ablation not in ABLATIONS):
             raise ValueError("unknown policy or ablation")
         if self.query == "criteo":
@@ -155,7 +158,9 @@ class EpisodeConfig(BaseModel):
 
     def saved_config(self) -> dict[str, Any]:
         # Keep the assignment identifier and JSON schema of existing plans when using old pacing.
-        exclude = None if self.aligned_progress_markers else {"aligned_progress_markers"}
+        exclude = {
+            field for field in ("aligned_progress_markers", "diagnostic_only") if not getattr(self, field)
+        }
         return self.model_dump(mode="json", exclude=exclude)
 
 
@@ -323,6 +328,10 @@ def run_episode(
     model = None
     if config.model:
         model = StudyModel(json.loads(Path(config.model).read_text(encoding="utf-8")))
+        if bool(model.bundle.get("diagnostic_only")) != config.diagnostic_only:
+            raise ValueError("assignment and fitted model disagree on diagnostic feasibility mode")
+        if config.diagnostic_only and set(model.bundle["effects"]) != {"no-change"}:
+            raise ValueError("diagnostic feasibility permits only the fitted no-change action")
         if (
             config.split in {"pilot", "held-out", "external", "transfer"}
             and config.seed in model.bundle["training_seeds"]

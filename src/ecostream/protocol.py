@@ -172,6 +172,8 @@ def development_issues(config: dict, checks: list[dict], faults: set[str]) -> li
     issues = (
         [] if len(healthy) >= 2 else [f"{config['query']}: two passing healthy development traces pending"]
     )
+    if not faults:
+        return issues
     preferences = {}
     for fault in sorted(faults):
         trials = defaultdict(dict)
@@ -212,6 +214,9 @@ def pilot_readiness(assignments: list[dict]) -> dict:
     issues = []
     model_paths = {r["config"]["model"] for r in assignments if r["config"].get("model")}
     seeds = {r["config"]["seed"] for r in assignments}
+    diagnostic_only = bool(assignments) and all(r["config"].get("diagnostic_only") for r in assignments)
+    if not diagnostic_only and any(r["config"].get("diagnostic_only") for r in assignments):
+        issues.append("Diagnostic feasibility and intervention assignments must use separate plans.")
     hosted = [
         r["config"]
         for r in assignments
@@ -231,6 +236,8 @@ def pilot_readiness(assignments: list[dict]) -> dict:
             issues.append(f"Missing fitted model: {path}")
             continue
         model = StudyModel(json.loads(Path(path).read_text(encoding="utf-8")))
+        if bool(model.bundle.get("diagnostic_only")) != diagnostic_only:
+            issues.append("Assignment and fitted model disagree on diagnostic feasibility mode.")
         if model.bundle.get("version") != 2:
             issues.append("A revision-2 model with assignment accounting is required for the revised pilot.")
         if seeds.intersection(model.bundle["training_seeds"]):
@@ -247,19 +254,26 @@ def pilot_readiness(assignments: list[dict]) -> dict:
                 issues.append("Missing likelihoods fitted for the selected interpreter and prompt.")
             if faults - model.bundle.get("provider_hint_counts", {}).keys():
                 issues.append(f"{workload}: missing labeled interpreter observations for pilot faults.")
-            issues.extend(development_issues(first, model.bundle.get("development_checks", []), faults))
+            issues.extend(
+                development_issues(
+                    first, model.bundle.get("development_checks", []), set() if diagnostic_only else faults
+                )
+            )
         posterior = model.posterior({})
         costs = model.costs(
             set(model.bundle["effects"]),
             posterior,
             min(r["config"]["recovery_limit_seconds"] for r in assignments),
         )
-        if "no-change" not in costs or not (set(costs) - {"no-change"}):
+        if diagnostic_only and (set(costs) != {"no-change"} or set(model.bundle["effects"]) != {"no-change"}):
+            issues.append("Diagnostic feasibility requires a fully fitted no-change model.")
+        elif not diagnostic_only and ("no-change" not in costs or not (set(costs) - {"no-change"})):
             issues.append("Pooled fallback lacks a supported no-change / intervention comparison.")
         if not model.queries():
             issues.append("No diagnostic has fitted cost and outcome observations.")
     return {
         "episodes": len(assignments),
+        "mode": "diagnostic_feasibility" if diagnostic_only else "intervention_comparison",
         "paired_seeds": sorted(seeds),
         "model_checks_pass": not issues,
         "issues": issues,

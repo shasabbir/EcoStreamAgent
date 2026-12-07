@@ -33,6 +33,35 @@ def test_small_is_an_exact_subset_and_no_model_is_reported():
         EpisodeConfig(alert_seconds=4)
 
 
+def test_diagnostic_feasibility_scopes_hypotheses_and_leaves_only_no_change():
+    support = ("sink_throttling", "worker_degradation")
+    options = settings("model-settings.yaml") | {"diagnostic_only": True, "hypotheses": support}
+
+    def rows(split, start):
+        return [
+            dict(
+                episode_id=f"{split}-{i}",
+                seed=start + i,
+                split=split,
+                hypothesis=hypothesis,
+                action_id="no-change",
+                metrics={},
+                tools={},
+                tool_costs={},
+                effects=dict.fromkeys(EFFECTS, 0),
+            )
+            for i, hypothesis in enumerate(support)
+        ]
+
+    development, calibration = rows("development", 1), rows("calibration", 10)
+    model = StudyModel(fit_model(development, calibration, options))
+    assert set(model.posterior({})) == set(support)
+    assert set(model.costs({"no-change", "parallelism-4"}, model.posterior({}), 180)) == {"no-change"}
+    development[0]["action_id"] = "parallelism-4"
+    with pytest.raises(ValueError, match="no-change"):
+        fit_model(development, calibration, options)
+
+
 def test_state_model_conditional_and_pooled_decisions(observation):
     def row(split, seed, hypothesis, action, size):
         x = 5 + size if action != "no-change" else 0
