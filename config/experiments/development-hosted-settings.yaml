@@ -1,0 +1,9 @@
+split: development
+rate: 24
+keys: 128
+partitions: 4
+delay_ms: 50
+alert_seconds: 90
+provider: hosted
+provider_url: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+provider_model: gemini-4-hydrogen

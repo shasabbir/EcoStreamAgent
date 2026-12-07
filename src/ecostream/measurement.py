@@ -219,6 +219,8 @@ def capture(episode: FlinkEpisode, offered_rate: float = 0) -> dict[str, Any]:
         "job_id": job_id,
         "configuration": safe_config,
         "containers": containers,
+        "reported_workers": status.get("taskManager", {}).get("replicas"),
+        "jobmanager_status": status.get("jobManagerDeploymentStatus"),
         "vertices": [v["id"] for v in details.get("vertices", [])],
         "metrics": metrics,
         "diagnostics": diagnostics,
@@ -328,6 +330,9 @@ def integrate(samples: list[dict[str, Any]], start: datetime, end: datetime) -> 
     """Left-hold resource integration across recorded allocation and usage boundaries."""
     accounting: dict[str, dict[str, float | None]] = {}
     max_gap = 0.0
+    gaps = []
+    if not samples or datetime.fromisoformat(samples[0]["captured_at"]) > start:
+        gaps.append({"at": start.isoformat(), "missing": ["opening allocation"]})
     for i, row in enumerate(samples):
         at = datetime.fromisoformat(row["captured_at"])
         after = datetime.fromisoformat(samples[i + 1]["captured_at"]) if i + 1 < len(samples) else end
@@ -335,6 +340,22 @@ def integrate(samples: list[dict[str, Any]], start: datetime, end: datetime) -> 
         if duration <= 0:
             continue
         max_gap = max(duration, max_gap)
+        pods: dict[str, set[str]] = defaultdict(set)
+        for identifier in row["containers"]:
+            component, pod, _ = identifier.split("/", 2)
+            pods[component].add(pod)
+        missing = [name for name in ("source", "kafka", "prometheus", "operator") if not pods[name]]
+        if (row.get("jobmanager_status") == "READY" or row.get("state") == "RUNNING") and not pods[
+            "jobmanager"
+        ]:
+            missing.append("jobmanager")
+        expected = row.get("reported_workers")
+        if expected is None or len(pods["taskmanager"]) < expected:
+            missing.append("taskmanager replica coverage")
+        if row.get("state") == "RUNNING" and not pods["taskmanager"]:
+            missing.append("running workers")
+        if missing:
+            gaps.append({"at": at.isoformat(), "missing": missing})
         for identifier, resource in row["containers"].items():
             component = identifier.split("/")[0]
             totals = accounting.setdefault(component, {})
@@ -349,4 +370,4 @@ def integrate(samples: list[dict[str, Any]], start: datetime, end: datetime) -> 
             for key, value in resource.items():
                 before = totals.get(key, 0.0)
                 totals[key] = before + value * duration if before is not None and value is not None else None
-    return {"components": accounting, "max_sample_gap_seconds": max_gap}
+    return {"components": accounting, "max_sample_gap_seconds": max_gap, "coverage_gaps": gaps}

@@ -199,7 +199,31 @@ def fit_model(
     }
     temperature = min(temperatures, key=lambda temp: diagnostics[temp]["log_loss"])
     bundle.update(temperature=temperature, calibration_diagnostics=diagnostics[temperature])
-    if any(row.get("provider_hint") in HYPOTHESES for row in development):
+    bundle["development_checks"] = [
+        {
+            k: row.get(k)
+            for k in (
+                "operating_point",
+                "scenario",
+                "hypothesis",
+                "seed",
+                "action_id",
+                "service_pass",
+                "disposition",
+                "data_events",
+            )
+        }
+        | {"allocated_cpu": row["effects"].get("allocated_cpu_core_seconds")}
+        for row in development
+        if row.get("operating_point") and row.get("effects")
+    ]
+    hints = [row for row in development if row.get("provider_hint") in HYPOTHESES]
+    if hints:
+        identities = {tuple(row.get("provider_identity", ())) for row in hints}
+        if len(identities) != 1 or len(next(iter(identities))) != 3:
+            raise ValueError("fitting hosted hints requires a single recorded endpoint, model and prompt")
+        bundle["provider_identity"] = list(next(iter(identities)))
+        bundle["provider_hint_counts"] = dict(Counter(row["hypothesis"] for row in hints))
         provider_likelihoods = {}
         for h in HYPOTHESES:
             hints = Counter(

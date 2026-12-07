@@ -124,7 +124,7 @@ The executor revalidates proposal schema, catalogue membership, bounds, precondi
 
 Verification uses a fixed post-action window and checks: job running state, output/correctness oracle, input-output accounting, query-valid latency, backlog direction, checkpoint health, observed allocation and scenario timeout. An action is ineffective if it completes but fails the declared operational criterion. It is unsafe if correctness or a hard requirement fails.
 
-Unsafe actions trigger rollback when the rollback preconditions remain valid. Rollback is verified with the same oracle. Failure to rollback becomes an explicit failed outcome and escalation; it is never silently excluded. Tool, API or interpreter failure invokes the deterministic policy using evidence already available and logs the fallback reason/provider metadata.
+Unsafe actions trigger rollback when the rollback preconditions remain valid. Rollback is verified with the same oracle. Failure to rollback becomes an explicit failed outcome and escalation; it is never silently excluded. Tool or provider failure ends investigation. The numerical selector uses all evidence available at that point and records the fallback reason.
 
 ## 9. Workloads, scenarios and incident injection
 
@@ -156,7 +156,7 @@ Policy state, agent memory and job state reset between independent comparisons. 
 
 ## 13. Repetitions, paired uncertainty and statistical analysis
 
-The join-only pilot has 18 assignments (two incidents, three policies and three paired seeds). The common alert is delivered at 150 seconds. A second workload expands the same design to 36. Overlapping assignments count once. A separate development rehearsal supplies diagnostics and engineering evidence.
+The first pilot uses 24 join assignments across six distinct traces. Each of two faults has three traces, replayed under hosted EcoStream, conventional hosted diagnosis, deterministic EcoStream and the native Flink autoscaler. At the 150-second alert, both hosted agents receive the same initial interpretation procedure. EcoStream scores further probes numerically. The conventional agent can request another eligible probe using the returned observations. Six supplemental numerical join runs and 30 stateful-window runs extend the pilot to 60. Report attempts and interruptions, and compare CPU only on jointly passing pairs with full sampled component coverage.
 
 Primary comparisons use paired episode-level differences with effect sizes and confidence intervals. Small pilots emphasize raw paired differences and bootstrap or randomization intervals rather than asymptotic p-values. Families of main inferential comparisons receive a declared multiplicity correction. A failed correctness/SLO episode is not converted into an apparently favorable efficiency value; constrained success and failure rates are reported first.
 

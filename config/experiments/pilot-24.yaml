@@ -1,0 +1,15 @@
+schema_version: 3
+shared_hosted_interpreter: true
+required_split: pilot
+status: planned
+workloads: [nexmark-join]
+scenarios: [sink_throttling, worker_degradation]
+key_counts: [128]
+policies: [ecostream, conventional-diagnostic, deterministic-ecostream, flink-autoscaler]
+repetitions_per_condition: 3
+block_seeds:
+  nexmark-join/sink_throttling/128: [720001, 720002, 720003]
+  nexmark-join/worker_degradation/128: [720004, 720005, 720006]
+episode: {warmup_seconds: 120, incident_seconds: 300, recovery_and_clearance_timeout_seconds: 480}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

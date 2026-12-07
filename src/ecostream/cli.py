@@ -61,8 +61,19 @@ def build_parser() -> argparse.ArgumentParser:
     fixed.add_argument("runs", type=Path, nargs="+")
     fixed.add_argument("--output", type=Path, required=True)
     analysis = subparsers.add_parser("analyze", help="analyze independent matched evaluation episodes")
-    analysis.add_argument("runs", type=Path, nargs="+")
-    analysis.add_argument("--contrast", action="append", required=True, nargs=2, metavar=("LEFT", "RIGHT"))
+    analysis.add_argument("runs", type=Path, nargs="*")
+    analysis.add_argument(
+        "--plan", type=Path, help="generated assignment directory, including unstarted runs"
+    )
+    analysis.add_argument("--runs-root", type=Path, default=Path("artifacts/runs"))
+    analysis.add_argument(
+        "--contrast",
+        action="append",
+        default=[],
+        nargs=2,
+        metavar=("LEFT", "RIGHT"),
+        help="omit to reconcile the assignment ledger only",
+    )
     analysis.add_argument("--output", type=Path, required=True)
     evidence = subparsers.add_parser("observed-checks", help="recompute all archived paced profiling checks")
     evidence.add_argument("root", type=Path)
@@ -106,23 +117,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run-plan":
         from .episode import ROOT, EpisodeConfig, run_episode
         from .kubernetes import Kube
+        from .protocol import pilot_readiness, read_assignments
 
-        order = json.loads((args.plan / "order.json").read_text(encoding="utf-8"))
+        assigned = read_assignments(args.plan)
+        order = list(assigned)
         if not 0 <= args.start < len(order) or args.count < 1 or args.start + args.count > len(order):
             raise ValueError("the requested index range falls outside the episode plan")
         kubectl = ("wsl.exe", "-d", args.wsl_distro, "--", "kubectl") if args.wsl_distro else ("kubectl",)
         kube = Kube(kubectl, args.context)
         jobs = []
-        for row in order[args.start : args.start + args.count]:
-            name = row["run_id"]
-            if row["config"] != f"{name}.yaml" or not name.startswith("ec-") or not name[3:].isalnum():
-                raise ValueError("invalid plan entry")
+        selected = order[args.start : args.start + args.count]
+        workloads = {assigned[name]["query"] for name in selected}
+        stage = [
+            dict(config=c) for c in assigned.values() if c["query"] in workloads and c["split"] == "pilot"
+        ]
+        if any(r["config"]["provider"] != "deterministic" for r in stage):
+            report = pilot_readiness(stage)
+            if not report["model_checks_pass"]:
+                raise ValueError("pilot preflight failed: " + " / ".join(report["issues"]))
+        for name in selected:
             path = (args.output or ROOT / "artifacts/runs") / name
             if path.exists():
                 raise FileExistsError(path)
-            config = EpisodeConfig.model_validate(
-                yaml.safe_load((args.plan / row["config"]).read_text(encoding="utf-8"))
-            )
+            config = EpisodeConfig.model_validate(assigned[name])
             jobs.append((config, path))
         failed = False
         for config, path in jobs:
@@ -178,9 +195,13 @@ def main(argv: list[str] | None = None) -> int:
         _write_json(args.output, {"fixed_parallelism_by_workload": select_fixed(args.runs)})
         return 0
     if args.command == "analyze":
-        from .protocol import analyze
+        from .protocol import analyze, read_assignments
 
-        _write_json(args.output, analyze(args.runs, [tuple(pair) for pair in args.contrast]))
+        if bool(args.runs) == bool(args.plan):
+            raise ValueError("supply a generated plan or explicit run directories")
+        assigned = read_assignments(args.plan) if args.plan else None
+        runs = [args.runs_root / name for name in assigned] if assigned is not None else args.runs
+        _write_json(args.output, analyze(runs, [tuple(pair) for pair in args.contrast], assigned=assigned))
         return 0
     return 2
 

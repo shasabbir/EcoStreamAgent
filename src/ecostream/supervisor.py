@@ -60,6 +60,7 @@ def decide(
         "initial_posterior": posterior,
         "tools": [],
         "provider": [],
+        "provider_attempts": [],
         "fallback": None,
         "initial_action": choose_action(posterior, costs)[0] if costs else "escalate",
         "query_steps": [],
@@ -100,8 +101,38 @@ def decide(
             and remaining > 0
             and query.expected_delay_seconds <= remaining
         }
-        if not available or fallback:
-            audit["stop_reason"] = "unavailable_observation" if fallback else "no_eligible_query_or_budget"
+        first_call = provider is not None and not audit["provider_attempts"]
+        can_interpret = first_call or (policy == "conventional-diagnostic" and bool(available))
+        if fallback or remaining <= 0:
+            audit["stop_reason"] = "unavailable_observation" if fallback else "delay_budget_exhausted"
+            break
+        interpretation = None
+        if provider and can_interpret:
+            call_start = time.monotonic()
+            attempt = {"status": "failed", "tokens": None}
+            audit["provider_attempts"].append(attempt)
+            try:
+                interpretation = provider.interpret(observation, set(available), facts, remaining)
+                audit["provider"].append(asdict(interpretation))
+                attempt.update(status="ok", tokens=interpretation.tokens)
+                if first_call and model.bundle.get("provider_likelihoods"):
+                    likelihoods = model.bundle["provider_likelihoods"]
+                    weights = {
+                        h: p * likelihoods[h][interpretation.hypotheses[0]] for h, p in posterior.items()
+                    }
+                    posterior = {h: value / sum(weights.values()) for h, value in weights.items()}
+                    audit["interpreted_posterior"] = posterior
+            except (RuntimeError, ValueError, TypeError, KeyError, IndexError, OSError) as exc:
+                attempt["tokens"] = getattr(exc, "tokens", None)
+                audit["fallback"] = f"provider: {type(exc).__name__}"
+                audit["stop_reason"] = "provider_failure"
+                break
+            finally:
+                attempt["elapsed_seconds"] = time.monotonic() - call_start
+            remaining = budget.max_delay_seconds - (time.monotonic() - started)
+            available = {key: q for key, q in available.items() if q.expected_delay_seconds <= remaining}
+        if not available:
+            audit["stop_reason"] = "no_eligible_query_or_budget"
             break
         if (
             policy == "ecostream"
@@ -118,24 +149,9 @@ def decide(
                 asdict(query_value(posterior, costs, q)) for q in available.values()
             ]
             break
-        interpretation = None
-        if provider:
-            try:
-                interpretation = provider.interpret(observation, set(available), facts, max(0.1, remaining))
-                audit["provider"].append(asdict(interpretation))
-                if len(audit["provider"]) == 1 and model.bundle.get("provider_likelihoods"):
-                    likelihoods = model.bundle["provider_likelihoods"]
-                    weights = {
-                        h: p * likelihoods[h][interpretation.hypotheses[0]] for h, p in posterior.items()
-                    }
-                    posterior = {h: value / sum(weights.values()) for h, value in weights.items()}
-            except (RuntimeError, ValueError, TypeError, KeyError, IndexError, OSError) as exc:
-                audit["fallback"] = f"provider: {type(exc).__name__}"
-                audit["stop_reason"] = "provider_failure"
-                break
         values = {k: query_value(posterior, costs, q) for k, q in available.items()}
         if policy == "conventional-diagnostic" and interpretation is not None:
-            selected = interpretation.next_query
+            selected = interpretation.next_query if interpretation.next_query in available else None
         elif policy == "conventional-diagnostic" or ablation == "fixed_query_budget":
             selected = min(available, key=lambda key: (available[key].collection_cost, key))
         elif ablation == "uncertainty_acquisition":

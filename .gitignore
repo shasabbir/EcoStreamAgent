@@ -16,5 +16,6 @@ artifacts/runs/*
 artifacts/raw/*
 !artifacts/raw/.gitkeep
 local.env
+/.env
 *.key
 *.pem

@@ -28,31 +28,45 @@ To repeat the new rehearsal during an available workstation window, start the lo
 .\infrastructure\stop-local-runtime.ps1
 ```
 
-## Comparative pilot
+## Current comparative pilot
 
-The generated assignments are in [the saved order](../../artifacts/pilot-small-r2/order.json). One join workload, two incidents, three policies and three paired seeds give six matched blocks and 18 episodes. A common alert at 150 s admits supervisory decisions. The deterministic conventional policy takes the cheapest available diagnostic within budget. EcoStream selects by expected intervention value. Use the native autoscaler and the hosted-interpreter comparison in their designated main-study arms.
+The December 7 protocol starts with six join traces and four policies per trace. Stage two adds six numerical join episodes and 30 stateful-window episodes. Each seed is unique to its workload, fault and state size. The first 24 entries in the expanded order are identical to the first-stage plan. Analyze the six delayed numerical join comparisons as supplemental.
 
-1. Verify that source and sink sustain the planned rate without injection. Establish in development that the two injected conditions can produce overlapping visible symptoms and some feasible interventions with different outcomes. The rehearsal used four events/s and two partitions. The pilot settings start at 24 events/s and four partitions.
-2. Assign disjoint development and calibration seeds before collecting profiles. Keep every attempted profile, including failures. Independently check the operational label against the recorded runtime behavior before adding its directory to the split's JSON map. Each map has the form `{"artifacts/runs/ec-...": "sink_throttling"}`.
-3. Check per-action, per-hypothesis counts. With 80% one-sided coverage the implemented finite-sample rank needs at least four calibration assignments for a finite bound in each cell, provided the ranked residual is finite. Seven hypotheses imply at least 28 calibration assignments per changing action. State-conditioned estimates need four usable development profiles per cell plus measured variation in checkpoint size or backlog. A sparse cell falls back to its pooled estimate. Readiness also depends on a supported no-change option and a feasible, bounded alternative.
-4. Export and fit the model after the labels are available. The following command inputs under `artifacts/labels` must come from the assigned live profiles.
+### Offline preparation
+
+From the repository root, generate plans in fresh output directories. These commands only prepare assignments or inspect local evidence.
 
 ```powershell
 $cli = '.\.venv\Scripts\ecostream.exe'
-$modelSettings = 'config/experiments/model-settings.yaml'
+$dir = 'config/experiments'
+& $cli plan "$dir/development-pairs.yaml" "$dir/development-hosted-settings.yaml" artifacts/dev-pairs
+& $cli plan "$dir/pilot-60.yaml" "$dir/pilot-hosted-settings.yaml" artifacts/pilot-hosted-60
+& $cli pilot-readiness "$dir/pilot-24.yaml" "$dir/pilot-hosted-settings.yaml"
+```
+
+The two hosted policies use the same pinned model, low reasoning effort, system prompt, initial observation, approved probe set and 30-second decision budget. The ignored root `.env` supplies `ECOSTREAM_LLM_API_KEY1` to the Gemini endpoint. Select key 2 or 3 manually by setting the process variable `ECOSTREAM_LLM_KEY_NAME` to the corresponding variable name. A process-level `ECOSTREAM_LLM_API_KEY` overrides that selection.
+
+### Development and calibration
+
+1. When live work resumes, validate the hosted response schema and establish healthy join performance at 24 events/s, four partitions and 128 keys. The ten development assignments include two healthy traces and four fault traces each run under no change and parallelism 2 to 4. For the fault traces, injection starts at 60 s, the alert arrives at 90 s, injection ends at 300 s and traffic continues to 360 s. Label the recorded behavior independently. Verify correct outputs, clearance, whole-episode p99 at or below 1 s and sampled allocation coverage. If both faults favor the same response, report that outcome and revisit the fault setup before comparing agents.
+2. Fit from separate development and calibration seeds. The ten assignments test the operating point. Additional labeled profiles must cover enabled actions and hypotheses, including successful first-call observations from the selected interpreter. Use the same prompt and endpoint for profiling and evaluation. At 80% one-sided coverage, a finite recovery bound needs at least four calibration assignments per action and hypothesis and a finite ranked residual. State-conditioned estimates require four usable development profiles per cell and variation in state. Preserve failed and incomplete assignments. Repeat the operating-point checks for the second workload before its pilot stage.
+3. Map each profiling run directory to its independently checked hypothesis in the corresponding split file. Export and fit after collecting live evidence.
+
+```powershell
+$modelSettings = "$dir/model-settings.yaml"
 & $cli profiles artifacts/labels/development.json $modelSettings artifacts/models/dev-rows.json
 & $cli profiles artifacts/labels/calibration.json $modelSettings artifacts/models/cal-rows.json
 & $cli fit artifacts/models/dev-rows.json artifacts/models/cal-rows.json $modelSettings artifacts/models/development-calibrated.json
-& $cli pilot-readiness config/experiments/pilot-small.yaml config/experiments/pilot-settings.example.yaml
+& $cli pilot-readiness "$dir/pilot-24.yaml" "$dir/pilot-hosted-settings.yaml"
 ```
 
-The current preflight reports the missing fitted model. After the preflight passes and capacity and baseline checks are complete, execute the saved order in an available window. To regenerate it, run `ecostream plan config/experiments/pilot-small.yaml config/experiments/pilot-settings.example.yaml <new-directory>`. Preserve completed and failed run directories.
+### Execution and reporting
+
+After the live hold is lifted and development checks pass, the first 24 entries of the expanded plan form the initial pilot. Use a workload image built from the recorded source revision. After reviewing stage one, check readiness against `pilot-60.yaml` before running entries 24 through 59. Preserve the source, model snapshot and original assignments to combine stages. A changed model or source defines a new comparison.
+
+For stage-one reporting, generate the 24-assignment plan and reconcile its manifest with the evidence root. An interrupted attempt counts against constrained success. Unstarted assignments remain visible. CPU differences use only jointly passing pairs. Report the number of such pairs alongside the estimate.
 
 ```powershell
-& $cli run-plan artifacts/pilot-small-r2 --start 0 --count 18 --image ecostream/workloads:study-r2
-$order = Get-Content -Raw artifacts/pilot-small-r2/order.json | ConvertFrom-Json
-$runs = @($order | ForEach-Object { Join-Path artifacts/runs $_.run_id })
-& $cli analyze @runs --contrast deterministic-ecostream conventional-diagnostic --contrast deterministic-ecostream numerical --output artifacts/pilot-small-analysis.json
+& $cli plan "$dir/pilot-24.yaml" "$dir/pilot-hosted-settings.yaml" artifacts/pilot-hosted-24
+& $cli analyze --plan artifacts/pilot-hosted-24 --runs-root artifacts/runs --contrast ecostream conventional-diagnostic --contrast ecostream deterministic-ecostream --contrast ecostream flink-autoscaler --output artifacts/pilot-hosted-24-analysis.json
 ```
-
-Report constrained success for all assignments and CPU differences on jointly successful pairs with their denominator. Inspect the before/after action recorded for each query. Reuse the join blocks if extending to 36 with exactly the same source, model, settings and seeds. For external replay, freeze the archive slices and pacing before opening the data. The adapter has fixture coverage and a built Java query. The pinned archive and hosted model have no measurements in this release.

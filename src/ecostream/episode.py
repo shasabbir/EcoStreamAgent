@@ -323,12 +323,16 @@ def run_episode(
     provider = None
     if config.provider != "deterministic" and config.ablation != "deterministic_interpretation":
         provider = CompatibleProvider(config.provider_url, config.provider_model)
-        if (
-            config.policy in {"ecostream", "profiling"}
-            and config.policy != "profiling"
-            and not (model and model.bundle.get("provider_likelihoods"))
-        ):
-            raise ValueError("hosted EcoStream needs fitted provider likelihoods")
+        if config.policy in {"ecostream", "conventional-diagnostic"}:
+            identity = [provider.url, provider.model, sha256_json(INSTRUCTIONS)]
+            if (
+                not model
+                or not model.bundle.get("provider_likelihoods")
+                or model.bundle.get("provider_identity") != identity
+            ):
+                raise ValueError(
+                    "hosted comparison needs likelihoods fitted for the assigned model and prompt"
+                )
     if not re.fullmatch(r"ec-[a-z0-9-]{3,50}[a-z0-9]", directory.name):
         raise ValueError("run directory name must be a valid ec-* resource identifier")
     directory.mkdir(parents=True, exist_ok=False)
@@ -352,7 +356,7 @@ def run_episode(
         workload_seed=config.seed,
         scenario=config.scenario.value,
         policy=config.policy,
-        policy_version="2",
+        policy_version="3",
         ablation=config.ablation,
         split=config.split,
         model_provider=config.provider if provider else "deterministic",
@@ -415,6 +419,7 @@ def run_episode(
             config.policy == "flink-autoscaler",
             config.initial_parallelism,
         )
+        opening_sample = capture(runtime) if not config.fast_check else None
         width = WINDOW_MS[config.query]
         now_ms = int(time.time() * 1000)
         epoch = ((now_ms + 3000) // width + 1) * width
@@ -432,7 +437,11 @@ def run_episode(
         )
         runtime_start = datetime.fromtimestamp((now_ms if config.fast_check else epoch) / 1000, UTC)
         process = runtime.start_source(planned, directory / "source.csv", directory / "source.stderr")
-        summary.update(_monitor(runtime, config, directory, runtime_start, trace, process, model, provider))
+        summary.update(
+            _monitor(
+                runtime, config, directory, runtime_start, trace, process, model, provider, opening_sample
+            )
+        )
         pod_ids = summary.pop("image_ids")
         manifest = manifest.model_copy(update={"container_digests": pod_ids})
     except Exception as exc:
@@ -495,6 +504,7 @@ def _monitor(
     process: subprocess.Popen,
     model: StudyModel | None,
     provider: CompatibleProvider | None,
+    opening_sample: dict | None = None,
 ) -> dict[str, Any]:
     clock = ReplayClock(round(start.timestamp() * 1000), config.replay_speed)
     end_offer_ms = clock.wall(trace[-1].event_ms)
@@ -504,7 +514,7 @@ def _monitor(
     )
     control = DELAYS.get(config.scenario.value)
     active_delay = 0
-    samples = []
+    samples = [opening_sample] if opening_sample else []
     decisions = []
     interventions = []
     injection_events = []
@@ -530,6 +540,8 @@ def _monitor(
         (directory / "telemetry.jsonl").open("x", encoding="utf-8") as evidence,
         ThreadPoolExecutor(max_workers=1) as pool,
     ):
+        if opening_sample:
+            evidence.write(canonical_json(opening_sample) + "\n")
         while time.time() < terminal:
             elapsed = (utc_now() - start).total_seconds()
             enabled = config.warmup_seconds <= elapsed < config.warmup_seconds + config.incident_seconds
@@ -640,8 +652,10 @@ def _monitor(
     accounting = integrate(samples, start, after)
     components = accounting["components"]
     cpu = sum(row["requested_cpu"] for row in components.values())
-    resource_complete = bool(components) and accounting["max_sample_gap_seconds"] <= (
-        max(10, config.stability_seconds + 5) if cleared else 10
+    resource_complete = (
+        bool(components)
+        and not accounting["coverage_gaps"]
+        and accounting["max_sample_gap_seconds"] <= (max(10, config.stability_seconds + 5) if cleared else 10)
     )
     correct = oracle.status == CorrectnessStatus.PASS and bool(delivered)
     slo_pass = p99 is not None and 0 <= p99 <= config.slo_ms
@@ -674,6 +688,7 @@ def _monitor(
         "backlog_clearance_seconds": max(0, clear_at - end_offer_ms / 1000) if cleared else None,
         "allocated_cpu_core_seconds_per_correct_event": cpu / data_events if result == "pass" else None,
         "accounting": accounting,
+        "resource_complete": resource_complete,
         "telemetry_samples": len(samples),
         "prometheus_samples": sum(bool(row["prometheus_series"]) for row in samples),
         "local_cpu_seconds": time.process_time() - local_cpu,

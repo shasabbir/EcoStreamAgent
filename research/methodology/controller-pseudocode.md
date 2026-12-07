@@ -13,68 +13,43 @@ observe():
 investigate_and_act():
     wait for common alert and stable job
     observation <- observe()
-    diagnosis <- interpreter.interpret(observation, E)
-    if provider/API fails or diagnosis is invalid:
-        log fallback reason and provider metadata
-        proposal <- deterministic_policy.propose(E, catalogue)
-        return execute_verify_or_rollback(proposal)
+    H <- calibrated_posterior(observation.metrics)
+    actions <- guarded_catalogue_and_fitted_costs(E)
+    if actions is empty: return record(escalation)
+    if hosted interpretation is assigned and decision time remains:
+        initial <- interpret(observation, eligible_queries, empty_tool_results)
+        record attempt, elapsed time, reported tokens and validation status
+        if initial failed: go to selection
+        H <- update_from_fitted_first_rank_likelihood(H, initial)
+        suggested_query <- initial.next_query
 
-    H <- calibrated_hypothesis_model(diagnosis, E)
-    if H is invalid, unnormalizable, or unsupported:
-        proposal <- deterministic_policy.propose(E, catalogue)
-        return execute_verify_or_rollback(proposal)
-
-    loop:
-        feasible_actions <- catalogue.feasible(E, current_state)
-        if feasible_actions is empty:
-            return record(no_change_or_escalate, reason="no feasible action")
-
-        action_costs <- build_cost_table(feasible_actions, H, E.checkpoint_bytes, E.backlog)
-        log pooled/local basis and preferred action before each diagnostic
-        current_action, current_min_expected_J <- minimize_expected_cost(action_costs, H)
-        candidates <- supported_queries(E, H) - acquired
-
-        if urgent_safety_constraint(E):
-            break
-        if candidates is empty or budgets.exhausted():
-            break
-
-        for q in candidates:
-            if q adapter/model/cost model is missing:
-                mark q unsupported; continue
-            outcomes <- query_outcome_model(q, E)
-            if outcomes invalid:
-                mark q unavailable; continue
-            V[q] <- current_min_expected_J
-                    - sum_z p(z|E,q) * min_expected_cost(action_costs, posterior(H, q, z))
-                    - measured_or_conservative_query_cost(q)
-
-        q_star <- deterministic_argmax(V)
-        if q_star absent or V[q_star] <= 0:
-            break
-
-        result <- tool_runner.run(q_star, timeout=q_star.timeout)
-        charge duration, local overhead, API tokens and delay
-        persist raw result regardless of success
-        acquired.add(q_star)
-
-        if result timed out, failed, stale, or schema-invalid:
-            E <- E union explicit unavailable(q_star)
+    while count and time budgets permit:
+        candidates <- supported, unacquired probes fitting the remaining time
+        if candidates is empty: break
+        if policy is conventional hosted diagnosis:
+            q <- suggested_query
         else:
-            E <- E union result
+            for q in candidates:
+                V[q] <- minimum_expected_cost(actions, H)
+                        - sum_z p(z|H,q) * minimum_expected_cost(actions, posterior(H,q,z))
+                        - profiled_collection_cost(q)
+            q <- highest positive value, breaking ties by cost then identifier
+        if q is absent or no longer eligible: break
+        result <- collect(q)
+        record result, status, elapsed time, local CPU and preferred action before/after update
+        H <- update_from_observed_value_or_unavailable(H, q, result)
+        acquired.add(q)
+        if result is unavailable: break
+        if policy is conventional hosted diagnosis and another probe fits:
+            reply <- interpret(observation, remaining_candidates, observed_tool_results)
+            record attempt, elapsed time, reported tokens and validation status
+            if reply failed: break
+            suggested_query <- reply.next_query
 
-        if budgets now exceeded:
-            break
-
-        diagnosis <- interpreter.update(diagnosis, result)
-        if update/provider/API fails or proposal is invalid:
-            log fallback
-            proposal <- deterministic_policy.propose(E, catalogue)
-            return execute_verify_or_rollback(proposal)
-        H <- calibrated_hypothesis_model(diagnosis, E)
-
-    proposal <- action_model.propose(current_action, E, H)
-    return execute_verify_or_rollback(proposal)
+    selection:
+        action <- minimize_expected_cost(actions, H)
+        if action is no-change: return record(no change)
+        return execute_verify_or_rollback(action)
 
 execute_verify_or_rollback(proposal):
     if proposal schema-invalid, unsupported, infeasible, stale, or lacks preconditions:

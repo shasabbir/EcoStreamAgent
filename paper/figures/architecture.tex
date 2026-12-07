@@ -48,6 +48,6 @@
 \node[boundary, fit=(runtime)(evidence)(injector),
     label={[font=\scriptsize,anchor=south east]north east:data plane and controlled disturbance}] {};
 \end{tikzpicture}
-\caption{EcoStream-Agent experimental architecture. Solid arrows carry declared data or commands; dashed arrows are measured feedback. Incident schedules and labels enter only the data plane and are unavailable to the controller. All policies share the same observation boundary, action catalogue, executor, verifier, runtime, and evidence store.}
+\caption{EcoStream-Agent experimental architecture. Solid arrows carry observations or commands. Dashed arrows carry measured feedback. Incident schedules and labels remain private to the runner. The hosted supervisors share the guarded execution path. Native autoscaling uses the Flink operator on the same runtime.}
 \label{fig:architecture}
 \end{figure*}

@@ -34,7 +34,7 @@ def select_fixed(runs: list[Path]) -> dict[str, int]:
             and summary["slo_pass"]
             and summary["cleared"]
             and summary["oracle"]["status"] == "pass"
-            and accounting["max_sample_gap_seconds"] <= 10
+            and summary.get("resource_complete") is True
         )
         trials[config["seed"]] = (
             sum(component["requested_cpu"] for component in accounting["components"].values())
@@ -75,8 +75,11 @@ def profile_row(directory: Path, hypothesis: str, query_cost: dict[str, float]) 
         pattern = "outcome-*.json" if name == "actions.json" else "decision-*.json"
         return [load(p.name) for p in sorted(directory.glob(pattern))]
 
-    details = records("decisions.json")
-    actions = records("actions.json")
+    interrupted = (
+        manifest.get("status") in {"running", "incomplete"} or not (directory / "summary.json").exists()
+    )
+    details = [] if interrupted else records("decisions.json")
+    actions = [] if interrupted else records("actions.json")
     if len(details) > 1 or len(actions) > 1:
         raise ValueError("a profile permits at most one assigned decision")
     detail = details[0] if details else {}
@@ -99,8 +102,13 @@ def profile_row(directory: Path, hypothesis: str, query_cost: dict[str, float]) 
     }
     if detail.get("provider"):
         row["provider_hint"] = detail["provider"][0]["hypotheses"][0]
+        row["provider_identity"] = [
+            config["provider_url"],
+            manifest["model_version"],
+            manifest["prompt_hashes"]["interpretation"],
+        ]
 
-    summary = load("summary.json")
+    summary = {"result": "interrupted"} if interrupted else load("summary.json")
     assigned = config["profile_action"]
     outcome = actions[0] if actions else None
     if not outcome:
@@ -116,7 +124,11 @@ def profile_row(directory: Path, hypothesis: str, query_cost: dict[str, float]) 
     components = list(summary.get("accounting", {}).get("components", {}).values())
 
     def total(field: str) -> float | None:
-        if components and all(c.get(field) is not None for c in components):
+        if (
+            summary.get("resource_complete") is True
+            and components
+            and all(c.get(field) is not None for c in components)
+        ):
             return sum(c[field] for c in components)
         return None
 
@@ -158,6 +170,19 @@ def profile_row(directory: Path, hypothesis: str, query_cost: dict[str, float]) 
         cleared=summary.get("cleared"),
         recovery_unobserved=recovery is None,
         effects=effects,
+        operating_point={
+            k: config.get(k)
+            for k in ("query", "rate", "partitions", "keys", "slo_ms", "delay_ms", "initial_parallelism")
+        },
+        scenario=config.get("scenario"),
+        service_pass=(
+            summary["result"] == "profile_complete"
+            and oracle == "pass"
+            and summary.get("resource_complete") is True
+            and summary.get("slo_pass") is True
+            and summary.get("cleared") is True
+        ),
+        data_events=summary.get("offered_events"),
         missing_effects=[key for key, value in effects.items() if value is None],
     )
     return row

@@ -1,0 +1,14 @@
+split: pilot
+model: artifacts/models/development-calibrated.json
+rate: 24
+keys: 128
+partitions: 4
+delay_ms: 50
+alert_seconds: 150
+provider: deterministic
+policy_settings:
+  conventional-diagnostic: &hosted
+    provider: hosted
+    provider_url: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+    provider_model: gemini-4-hydrogen
+  ecostream: *hosted

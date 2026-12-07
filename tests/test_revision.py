@@ -109,6 +109,9 @@ def test_missing_profile_retains_assignment(tmp_path):
     row = profile_row(tmp_path, HYPOTHESES[0], {})
     assert row["action_id"] == "parallelism-4" and row["disposition"] == "execution_unobserved"
     assert row["effects"]["recovery_seconds"] is None and row["effects"]["correctness_risk"] is None
+    (tmp_path / "summary.json").unlink()
+    interrupted = profile_row(tmp_path, HYPOTHESES[0], {})
+    assert interrupted["episode_result"] == "interrupted" and interrupted["recovery_unobserved"]
 
 
 def test_replay_projects_independent_conversion_clock_and_counts():

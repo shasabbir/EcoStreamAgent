@@ -16,7 +16,7 @@
 \node[phase] (development) {\textbf{Development}\\fit query/action models; choose action bounds, cost scales, and policy settings};
 \node[calibration, right=of development] (calibration) {\textbf{Calibration}\\calibrate $p(h\mid E)$, query outcomes, intervals, and decision thresholds};
 \node[freeze, right=of calibration] (freeze) {\textbf{Protocol freeze}\\hash prompts, models, catalogue, manifests, metrics, and stopping rules};
-\node[heldout, right=of freeze] (heldout) {\textbf{Paired held-out blocks}\\same workload, scenario, seed, trace, tools, actions, executor, and timeout};
+\node[heldout, right=of freeze] (heldout) {\textbf{Paired held-out blocks}\\same workload, incident, trace, initial conditions and timeout};
 \node[analysis, right=of heldout] (analysis) {\textbf{Failure-aware analysis}\\validity gate, paired differences and intervals, sensitivity, advance/revise/no-go};
 
 \draw[flow] (development) -- (calibration);
@@ -34,6 +34,6 @@
     label={[font=\scriptsize,anchor=south west]north west:matched-comparison boundary}] {};
 \draw[flow] (privnote.west) -- (blocknote.east);
 \end{tikzpicture}
-\caption{Leakage-resistant evaluation protocol. Development and calibration use disjoint complete episodes; all decision objects are frozen before matched held-out blocks are opened. Policies differ only in their investigation and decision rule, while runtime interfaces, incident trace, action space, measurement code, and termination remain shared.}
+\caption{Development and calibration use disjoint trace seeds. Before held-out evaluation the protocol freezes model settings, assignments and analysis rules. Each block shares an incident trace, workload and measurement procedure. Unstarted assignments and interrupted attempts remain visible in the analysis.}
 \label{fig:evaluation-protocol}
 \end{figure*}

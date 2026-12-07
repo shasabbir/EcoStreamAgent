@@ -2,8 +2,8 @@
 
 **Working title:** EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams
 **Created:** 2026-10-13  
-**Last updated:** 2026-12-02
-**Stage:** The revised agent and comparison harness are implemented. Section IV reports three live engineering episodes. An 18-episode matched pilot has been generated. Its model preflight currently reports a missing calibrated model. Source/sink capacity at pilot load, comparative agent outcomes, hosted inference and external replay remain unmeasured. See [the small-pilot runbook](research/runs/pilot-preparation-20261202.md).
+**Last updated:** 2026-12-07
+**Stage:** Section IV reports three live engineering episodes. The current pilot schedules 24 matched episodes and extends to 60. The fitted model, development operating-point checks and hosted runtime validation are pending. [Pilot runbook](research/runs/pilot-preparation-20261202.md).
 **Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
@@ -170,7 +170,7 @@ All policies preserve query semantics, event arrival traces, and correctness. Do
 | ActionOutcome | Applied settings, measured effects, correctness, and rollback status. |
 | RunManifest | Code/configuration hashes, workload seed, policy, model/version metadata, prompts, hardware, and evidence locations. |
 
-All policies share the executor and verifier. Invalid proposals, stale/missing evidence, and API failures use a documented deterministic fallback. Log fallback events and preserve them in the study's outcome accounting. Do not silently change providers during a comparison.
+The hosted and numerical supervisors share the guarded executor. Native autoscaling uses the Flink operator. A failed interpretation ends the investigation and the selector acts on the available evidence. Log the reason and keep the same assigned provider.
 
 ## 4. Data, scenarios, and evaluation protocol
 
@@ -225,6 +225,7 @@ Develop a Demeter-informed numerical baseline from the paper's specification. Re
 - Select evidence by diagnostic uncertainty rather than intervention value.
 - Use a fixed diagnostic query budget.
 - Remove transition-cost modelling.
+- Use pooled transition and recovery estimates to isolate the effect of conditioning on checkpoint state and backlog.
 
 These tests attribute effects to the agent, evidence-selection policy, and state-transition accounting. Keep negative and inconclusive ablations; do not impose a monotone improvement pattern.
 
@@ -248,14 +249,15 @@ Count local collection, profiling, controller, and transition overhead. Report t
 ### Repetitions and uncertainty
 
 - Pilot at least three paired repetitions to measure variability and runtime.
-- Initial main matrix: 3 workloads x 6 scenarios x 5 policies x 5 paired repetitions = 450 runs.
-- Increase main repetitions to ten before final testing if development-stage variability indicates inadequate precision. Record the calculation and freeze the repetition decision before final outcomes are inspected.
+- The user selected the larger matrix on 2026-12-07. Use [the main matrix draft](config/experiments/full-matrix-draft.yaml) as the starting design: three workloads, six scenarios, two measured state sizes, five core policies, and five ablations. Three paired seeds give 108 matched blocks and 1,080 episodes. The earlier 450-run estimate covered an earlier factor design.
+- Treat three seeds as the resource estimate. Use pilot variability to choose the final repetition count and freeze the decision before inspecting held-out outcomes. Review the time budget if the evidence calls for more repeats.
+- The user selected Gemini 4 Hydrogen (`gemini-4-hydrogen`) as the shared hosted interpreter for EcoStream and conventional diagnosis. Start with low thinking for development validation, then freeze identical model and inference settings for both arms. Give both matched access to any frozen docs that earn inclusion in development checks. Report the exact backend, prompts and tool budget in the experimental settings.
 - Randomize policy execution order within matched experimental blocks.
 - Use episode-level paired uncertainty estimates; events and metric samples are not independent experimental repetitions.
 - Correct families of inferential comparisons for multiplicity; report effect size and uncertainty, not only p-values.
 - Preserve all raw records, crashes, incomplete executions, and reasoned exclusions.
 
-At 30 minutes per episode, the 450-run matrix alone would occupy about 225 execution hours, excluding setup, warm-up, and additional tests. This is an estimate, not a measured budget. Revise it from the pilot before committing to the full matrix.
+At an assumed 10–16 minutes per episode, 1,080 episodes require 180–288 hours (7.5–12 days) of sequential execution. That budget covers the synthetic main matrix. Setup, development profiling, calibration, the pilot, external replay and reruns need separate time. Before launching the main matrix, report the pilot evidence, measured runtime and resource estimates, remaining validity risks, and proposed frozen protocol to the user.
 
 ## 5. Claim-test map and advancement criteria
 
@@ -317,7 +319,7 @@ Official pointers:
 |---|---|---|
 | Dedicated current-PC experiment blocks and project-local WSL/Docker Engine running | Environment/pilot and main experiments. | Environment installed and cluster services started; dedicated schedule not recorded. |
 | Approximately 40 GB initially reserved for dependencies/evidence | Setup; revise storage estimate after pilot. | About 151 GiB free on D: at planning inspection. |
-| Gemini API key configured through a local environment variable | First live-agent experiment. | Not supplied/configured or tested. |
+| Gemini API key configured through a local credential source | First live-agent experiment. | User prepared local credentials. API access and project quota still need live validation. |
 | Actual accessible model and account quotas | Before experiment budgeting/protocol freeze. | Not checked for this user's account. |
 | DeepSeek granted credit/API access | Optional provider comparison. | User reports possible free access; official API access/credit not checked. |
 | Current-host and transfer-host specifications and reserved sessions | Controlled benchmarks / hardware-transfer validation. | Current host audited as i9-14900KF/64 GiB/RTX 4090/Windows 11; a distinct transfer host and access schedule are not yet recorded. |
@@ -335,7 +337,7 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 | M1 - Novelty audit | Dated search log, verified competitor matrix, precise distinction, claim-test mapping, go/no-go decision. | Conditional GO on 2026-11-24: search log, mechanism matrix, gate decision, and claim register exist. Novelty remains provisional pending incomplete final-version/full-text and notice reconciliation; no “first” claim is allowed. |
 | M2 - Scaffold and paper | Current IEEEtran source, figures and PDF. | Section III defines the revised protocol and Section IV reports preliminary engineering results. |
 | M3 - Instrumented baseline | Real jobs, correctness oracle, telemetry, supported reconfiguration, allocation records, leakage tests. | Kafka-to-Flink checks passed for the three primary queries and the local Yahoo-inspired adaptation. A paced check applied a checkpoint change, rejected it on latency, and verified rollback under active traffic. The oracle and clearance checks passed. The episode failed its overall latency SLO. Source/sink capacity calibration and evidence of a retained action under the study SLO remain open. |
-| M4 - Minimum viable EcoStream | Matched pilot against numerical and conventional agentic control. | One development rehearsal completed. Eighteen assignments generated. Calibration and policy comparisons pending. |
+| M4 - Minimum viable EcoStream | Matched comparison of hosted EcoStream, conventional hosted diagnosis, deterministic EcoStream and native autoscaling. | Three preliminary engineering episodes available. The 24/60 pilot schedules are prepared. Development, calibration and comparative results are pending. |
 | M5 - Protocol freeze | Fixed versions, model/prompts, action/tuning budgets, thresholds, measurement definitions, repetition decision, final manifests. | Not started. |
 | M6 - Main experiments and ablations | Preserved runs, derived tables/plots, failures, paired uncertainty estimates. | Not started. |
 | M7 - External validation | Held-out Criteo replay, external benchmark and transfer evaluation. | Adapter implemented, Java workload built, synthetic schema fixture tested. Held-out archive and transfer outcomes unmeasured. |
@@ -352,11 +354,13 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 
 ## 9. Current blockers and next actions
 
+**Execution paused on 2026-12-07 at the user's request.** Resume live experiments only after the user asks to run them.
+
 **Immediate work:** review the oracle-backed Kafka/Flink checks and verify the remaining stateful runtime behavior before using study-scale traffic.
 
 **Inputs needed before dependent work:** a tested API key/quota only for provider-backed agent runs; a dedicated experiment schedule; and a distinct transfer-host specification/access plan if hardware transfer remains in scope. Deterministic M3 work does not require an API key.
 
-**Next action:** Validate capacity at the planned pilot rate, collect independently labeled development and calibration profiles, and verify action coverage before executing the first 18 assignments. Extend to the second workload only after reviewing the matched results.
+**Next action:** Screen nominal join performance at the candidate pilot rate, then compare guarded rescaling against holding the configuration steady on matched development traces for sink and slow-worker faults. Check baseline service quality and show that the resulting evidence can inform an intervention before committing to profiling and calibration. Present the pilot results and freeze recommendation before the main run.
 
 ### Local implementation commands
 
@@ -374,9 +378,17 @@ Run from the repository root with the project Python environment and local WSL/k
 
 `ecostream episode` executes one episode YAML. `config/experiments/action-check.yaml` assigns one small live checkpoint-interval change. `config/experiments/profile.example.yaml` defines a development profiling episode. Assign development and calibration seeds before collecting profiles. Use `ecostream profiles` with a JSON map of run directories to independently checked hypotheses, then `ecostream fit` with the two exported row files and `config/experiments/model-settings.yaml`. The fitter rejects overlapping seeds and withholds actions whose calibrated recovery bounds are incomplete.
 
-`ecostream plan config/experiments/pilot-36.yaml config/experiments/pilot-settings.example.yaml artifacts/pilot-plan` writes 36 episode configurations and their order locally. Planning does not launch the episodes. The example uses the deterministic conventional comparator. Set a provider name, URL, and model per policy for a hosted comparison and provide the access token through the local environment.
+For the two nominal join checks, use the existing study image and a fresh plan directory and output root when reproducing saved run IDs:
 
-After calibration and the pilot gate, `ecostream run-plan artifacts/pilot-plan --start 0 --count 36` executes the saved order serially and preserves every attempted outcome.
+```powershell
+$cli = '.\.venv\Scripts\ecostream.exe'
+& $cli plan config/experiments/nominal-join-check.yaml config/experiments/nominal-join-settings.yaml artifacts/nominal-join-reproduction
+& $cli run-plan artifacts/nominal-join-reproduction --count 2 --image ecostream/workloads:study-r2 --output artifacts/nominal-join-reproduction/runs
+```
+
+`ecostream plan config/experiments/pilot-60.yaml config/experiments/pilot-hosted-settings.yaml artifacts/pilot-hosted-60` prepares all stages offline. Its first 24 assignments match the join-only plan. The next six add the numerical join comparator. The remaining 30 compare five policies on the stateful-window workload.
+
+Use `pilot-readiness` with the stage-specific protocol and hosted settings before execution. Analyze from the saved assignment order with `analyze --plan` so interrupted and unstarted assignments remain visible. Live work is paused.
 
 `ecostream analyze` takes the run directories and explicit policy contrasts. Its output includes constrained success, retained failures, paired valid-run efficiency differences, interval estimates, and Holm-adjusted probabilities. The run directories contain source and sink evidence, telemetry and hashes, model identity, and terminal outcomes.
 
@@ -414,3 +426,6 @@ The workload manifest records the Nexmark-inspired semantics and the Yahoo campa
 | 2026-11-30 | Cited and explained the four numbered methodology equations and added a worked query-value example. | The PDF and reference ledger identify the decision-theory source and streaming precedent. The manuscript now states the fixed-action lookahead used by the scorer and explains the resource units and correctness-checked event denominator. |
 | 2026-12-01 | Added the held-out Criteo advertising replay to the abstract, contributions, and workload methodology. | The paper defines volume, velocity, variety, and veracity checks, and links to the publisher and the pinned archive. The 13-page PDF was rebuilt and visually checked. Archive metadata is publisher-reported. Replay implementation and measurements are pending. |
 | 2026-12-02 | Revised the agent comparison, state-cost model, profiling records, and pilot schedule. Updated abstract and RQs for implemented behavior and measured results. | One 260-input live development run. The calibration prerequisite and all comparative claims remain open. See the pilot runbook for evidence and reproducible commands. |
+| 2026-12-07 | Recorded the larger, 1,080-episode planning target and prepared a two-episode nominal join check. Interrupted the first live check at the user's request. | `artifacts/runs/ec-18d64114890c8129` holds partial evidence with no final summary. The comparison pilot and main matrix were not launched. |
+| 2026-12-07 | Selected Gemini 4 Hydrogen as the common backend for the two hosted policies. | Model choice recorded for implementation. Live experiments and API calls remain on hold. |
+| 2026-12-07 | Aligned the hosted policy comparison, allocation checks, assignment accounting, manuscript and pilot schedules. | Offline checks verified the 24/60 stages, ten development assignments and provisional 1,080-episode design. All 50 Python tests passed. The missing fitted model blocks the pilot. The three archived engineering checks reproduce. Live work remains paused. |
