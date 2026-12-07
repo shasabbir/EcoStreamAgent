@@ -461,7 +461,7 @@ def run_episode(
             _write(
                 directory / "failure-flink.log", kube.run("logs", f"deployment/{runtime.name}", "--tail=160")
             )
-        except (RuntimeError, OSError):
+        except (RuntimeError, OSError, subprocess.TimeoutExpired):
             pass
     finally:
         if process and process.poll() is None:
@@ -469,7 +469,7 @@ def run_episode(
             process.wait(timeout=10)
         try:
             runtime.cleanup()
-        except (RuntimeError, OSError) as exc:
+        except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
             summary["cleanup_error"] = type(exc).__name__
             summary["result"] = "failed"
         _json(directory / "summary.json", summary)
@@ -527,6 +527,7 @@ def _monitor(
     decisions = []
     interventions = []
     injection_events = []
+    missed_samples = []
     injector_only_keys = {
         "scenario",
         "incident_seconds",
@@ -574,9 +575,19 @@ def _monitor(
                 continue
             deadline = time.monotonic() + 5
             rate = offered_rates[int(elapsed)]
-            sample = capture(runtime, rate if 0 <= elapsed < config.duration_seconds else 0)
+            try:
+                sample = capture(runtime, rate if 0 <= elapsed < config.duration_seconds else 0)
+            except subprocess.TimeoutExpired:
+                missed = utc_now().isoformat()
+                missed_samples.append(missed)
+                zero_backlog_since = None
+                _json(directory / f"sample-timeout-{len(missed_samples):04d}.json", {"captured_at": missed})
+                continue
             ack_tracker.observe(sample)
-            images.update(_image_ids(runtime))
+            try:
+                images.update(_image_ids(runtime))
+            except subprocess.TimeoutExpired:
+                sample["errors"].append("image_ids: TimeoutExpired")
             samples.append(sample)
             evidence.write(canonical_json(sample) + "\n")
             evidence.flush()
@@ -663,6 +674,7 @@ def _monitor(
     cpu = sum(row["requested_cpu"] for row in components.values())
     resource_complete = (
         bool(components)
+        and not missed_samples
         and not accounting["coverage_gaps"]
         and accounting["max_sample_gap_seconds"] <= (max(10, config.stability_seconds + 5) if cleared else 10)
     )
@@ -699,6 +711,7 @@ def _monitor(
         "accounting": accounting,
         "resource_complete": resource_complete,
         "telemetry_samples": len(samples),
+        "missed_telemetry_samples": len(missed_samples),
         "prometheus_samples": sum(bool(row["prometheus_series"]) for row in samples),
         "local_cpu_seconds": time.process_time() - local_cpu,
         "last_checkpoint_seconds": next(

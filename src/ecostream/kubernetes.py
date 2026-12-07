@@ -26,7 +26,12 @@ NAMESPACE = "ecostream"
 def wait_for(check: Callable[[], Any], timeout: float, label: str) -> Any:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        result = check()
+        try:
+            result = check()
+        except subprocess.TimeoutExpired:
+            # Readiness polls may time out while the control plane replaces a job.
+            # Retry observation within the existing deadline, without repeating the mutation.
+            result = None
         if result:
             return result
         time.sleep(1)
@@ -237,10 +242,10 @@ class FlinkEpisode:
             "flinkdeployment",
             self.name,
             "--type=merge",
-            "--patch-file=/dev/stdin",
+            "--patch",
+            canonical_json(patch),
             "-o",
             "json",
-            input_text=canonical_json(patch),
         )
         return json.loads(reply)
 

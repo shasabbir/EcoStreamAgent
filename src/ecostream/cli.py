@@ -145,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
         for config, path in jobs:
             summary = run_episode(config, path, kube, args.image, args.prometheus)
             print(json.dumps({"directory": str(path), "result": summary["result"]}), flush=True)
+            if summary.get("cleanup_error"):
+                return 1
             failed |= summary["result"] not in {"pass", "check_pass", "profile_complete"}
         return int(failed)
     if args.command in {"plan", "pilot-readiness"}:

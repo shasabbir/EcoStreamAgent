@@ -48,6 +48,8 @@ The two hosted policies use the same pinned model, low reasoning effort, system 
 
 ### Development and calibration
 
+The eight join fault assignments have been attempted. The current preflight failed the action-preference check and repeatedly received HTTP 503 from the hosted model. See the [pilot readiness results](pilot-readiness-20261207.md) for the measured outcomes and remaining work.
+
 The two healthy join replays on December 7 passed the 1,000 ms service target at 481 ms and 467 ms p99. The development and pilot settings now use the tested start-of-second progress markers. Use the aligned healthy replays as the healthy profiles and retain the original misses in the development record. [Run evidence](healthy-join-20261207.md).
 
 1. The next join development stage runs entries 2 through 9 of the generated plan. Four fault traces are each run under no change and parallelism 2 to 4. Injection starts at 60 s, the alert arrives at 90 s, injection ends at 300 s and traffic continues to 360 s. Validate the hosted response schema, label the recorded behavior independently, and check outputs, clearance, whole-episode p99 and allocation coverage. If both faults favor the same response, report that outcome and revisit the fault setup before comparing agents.
