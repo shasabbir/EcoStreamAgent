@@ -175,6 +175,7 @@ def profile_row(directory: Path, hypothesis: str, query_cost: dict[str, float]) 
             for k in ("query", "rate", "partitions", "keys", "slo_ms", "delay_ms", "initial_parallelism")
         },
         scenario=config.get("scenario"),
+        aligned_progress_markers=config.get("aligned_progress_markers", False),
         service_pass=(
             summary["result"] == "profile_complete"
             and oracle == "pass"

@@ -134,10 +134,9 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
                     "max_query_delay_seconds": spec["query_budget"]["max_delay_seconds"],
                 }
             )
-            identity = sha256_json(config.model_dump(mode="json"))[:16]
-            plan.append(
-                {"run_id": f"ec-{identity}", "order": position, "config": config.model_dump(mode="json")}
-            )
+            saved = config.saved_config()
+            identity = sha256_json(saved)[:16]
+            plan.append({"run_id": f"ec-{identity}", "order": position, "config": saved})
     # Keep the initial randomized blocks intact when adding delayed comparisons.
     supplemental = spec.get("supplemental_policies", {})
     if supplemental:
@@ -156,7 +155,12 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
 
 def development_issues(config: dict, checks: list[dict], faults: set[str]) -> list[str]:
     """Compare paired prescribed actions at the pilot operating point on development traffic."""
-    rows = [r for r in checks if all(config.get(k) == v for k, v in r["operating_point"].items())]
+    rows = [
+        r
+        for r in checks
+        if all(config.get(k) == v for k, v in r["operating_point"].items())
+        and bool(r.get("aligned_progress_markers")) == config.get("aligned_progress_markers", False)
+    ]
     healthy = {
         r["seed"]
         for r in rows

@@ -204,6 +204,7 @@ def fit_model(
             k: row.get(k)
             for k in (
                 "operating_point",
+                "aligned_progress_markers",
                 "scenario",
                 "hypothesis",
                 "seed",

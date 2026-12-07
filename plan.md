@@ -3,7 +3,7 @@
 **Working title:** EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams
 **Created:** 2026-10-13  
 **Last updated:** 2026-12-07
-**Stage:** Section IV reports three live engineering episodes. Two six-minute healthy join checks at the candidate pilot load passed the output oracle and allocation checks and exceeded the 1,000 ms p99 target. The fitted model and hosted validation are pending. [Healthy-join results](research/runs/healthy-join-20261207.md) · [Pilot runbook](research/runs/pilot-preparation-20261202.md).
+**Stage:** Two healthy join replays at the candidate pilot load passed the 1,000 ms p99 target after moving partition markers to the start of each second. Verified p99 was 481 and 467 ms. The fault checks, fitted model and hosted validation are pending. [Healthy-join results](research/runs/healthy-join-20261207.md) · [Pilot runbook](research/runs/pilot-preparation-20261202.md).
 **Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
@@ -360,7 +360,7 @@ The initial study assumes no paid cloud resources. The 4090 GPU and Kaggle GPU h
 
 **Inputs needed before dependent work:** a tested API key/quota only for provider-backed agent runs; a dedicated experiment schedule; and a distinct transfer-host specification/access plan if hardware transfer remains in scope. Deterministic M3 work does not require an API key.
 
-**Next action:** Verify whether earlier partition progress markers improve healthy join latency at the same offered rate, output eligibility and 1,000 ms target. After the healthy gate passes, compare guarded rescaling with holding the configuration steady on matched sink and slow-worker development traces. Keep the two baseline misses in the development record and present the pilot results before freezing the main run.
+**Next action:** Compare guarded rescaling with holding the configuration steady on four matched sink and slow-worker development traces using the tested marker timing. Keep both baseline misses and both passing replays in the development record. Present the pilot results before freezing the main run.
 
 ### Local implementation commands
 
@@ -430,3 +430,4 @@ The workload manifest records the Nexmark-inspired semantics and the Yahoo campa
 | 2026-12-07 | Selected Gemini 4 Hydrogen as the common backend for the two hosted policies. | Model choice recorded for implementation. Live experiments and API calls remain on hold. |
 | 2026-12-07 | Aligned the hosted policy comparison, allocation checks, assignment accounting, manuscript and pilot schedules. | Offline checks verified the 24/60 stages, ten development assignments and provisional 1,080-episode design. All 50 Python tests passed. The missing fitted model blocks the pilot. The three archived engineering checks reproduce. Live work remains paused. |
 | 2026-12-07 | Ran two six-minute healthy join traces at the candidate pilot load. | Both acknowledged 8,640 data events, matched 4,019 outputs, cleared, and met the allocation gate. Whole-run p99 was 1,041 and 1,269 ms. The fault checks and pilot remain pending. See the healthy-join run note for the per-window audit. |
+| 2026-12-07 | Replayed both healthy join traces with start-of-second partition progress markers. | Verified identical inputs and outputs, no output above 1,000 ms, and p99 values of 481 and 467 ms. Both replays passed all healthy gates. Aligned pacing is set in the development and pilot configs. |

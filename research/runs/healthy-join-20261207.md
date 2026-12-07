@@ -13,7 +13,16 @@ The healthy baseline failed the 1,000 ms p99 gate on both traces. The runner sta
 
 Every output above the limit came from two windows per trace. In those four windows, the last partition's first record at or past output eligibility was scheduled 666–999 ms after eligibility. The audit confirms broker delivery and offsets. It records scheduled event times, so the individual delays from producer pacing, Kafka transport and Flink processing remain unresolved. The samples taken at the test rate showed zero Kafka pending records and zero Flink backpressure, with a recorded peak of 3 ms/s for the maximum task-busy metric. The records point toward partition progress and watermark propagation as the next place to investigate.
 
-The next development check can test a more frequent or eligibility-aligned partition progress marker while holding the data events, window semantics, eligibility rule and 1,000 ms target fixed. Verify the revised pacing on two healthy traces before the fault checks and retain these two failures in the study record.
+### Start-of-second progress markers
+
+The follow-up moved each generated partition marker from the end to the start of its second. Each replay used the same relative data timestamps, keys, partitions, Flink image, event-time windows, eligibility rule and 1,000 ms target as its original run. Each sent the same 1,444 progress markers. These marker records carry event-time progress and are filtered before the join.
+
+| Seed | Original p99 | Aligned-marker p99 | Observed / expected outputs | Outputs over 1,000 ms |
+|---|---:|---:|---:|---:|
+| 610001 | 1,041 ms | [481 ms](../../artifacts/runs/ec-59511f527e77e8a7/summary.json) | 4,019 / 4,019 | 0 |
+| 610002 | 1,269 ms | [467 ms](../../artifacts/runs/ec-3179b4fb592fdca2/summary.json) | 4,019 / 4,019 | 0 |
+
+Both replays acknowledged all 8,640 data records and passed the correctness, clearance and allocation gates. The audit compared relative-time input signatures and output multisets, which matched their original runs exactly. The comparison is a development check on two traces, with both original runs preceding the replays. The healthy join operating point passed. The follow-up keeps the aligned marker schedule common across policies during the fault checks and pilot.
 
 ### Reproduce the audit
 
@@ -23,6 +32,8 @@ From the repository root:
 $cli = '.\.venv\Scripts\ecostream.exe'
 & $cli observed-checks artifacts/runs/ec-a75e463abfb560d8
 & $cli observed-checks artifacts/runs/ec-6f07882373521dc9
+& $cli observed-checks artifacts/runs/ec-59511f527e77e8a7
+& $cli observed-checks artifacts/runs/ec-3179b4fb592fdca2
 ```
 
-The verifier checks the sealed evidence hashes, reconciles broker acknowledgements against the offered trace, and recomputes the exact join and p99. The [saved assignment order](../../artifacts/raw/healthy-join-20261207/order.json) and [verified summary](../../artifacts/raw/healthy-join-20261207/verified-healthy-summary.json) record the configurations, source revision, evidence digests, per-window tail counts and allocation coverage.
+The verifier checks the sealed evidence hashes, reconciles broker acknowledgements against the offered trace, and recomputes the exact join and p99. The [original assignment order](../../artifacts/raw/healthy-join-20261207/order.json), [replay assignment order](../../artifacts/raw/aligned-healthy-join-20261207/order.json) and [verified comparison](../../artifacts/raw/aligned-healthy-join-20261207/verified-comparison.json) record the configurations, source revisions, evidence digests, tail counts and allocation coverage.

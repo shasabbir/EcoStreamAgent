@@ -60,6 +60,8 @@ def generate_trace(
     partitions: int,
     keys: int,
     incident: tuple[str, int, int] = ("nominal", 0, 0),
+    *,
+    aligned_progress_markers: bool = False,
 ) -> Iterator[EventRecord]:
     width = WINDOW_MS[query]
     if min(seconds, rate, partitions, keys) <= 0 or epoch_ms % width:
@@ -71,6 +73,10 @@ def generate_trace(
         active = start <= second < end
         offered = rate * (3 if active and scenario in {"traffic_burst", "burst_with_sink_throttling"} else 1)
         tick = epoch_ms + second * 1000
+        if aligned_progress_markers:
+            # Publish partition progress at eligibility boundaries before this second's data.
+            for partition in range(partitions):
+                yield EventRecord(-1, tick, -1, "watermark", partition)
         for index in range(offered):
             key = rng.randrange(keys)
             if active and scenario == "load_skew" and rng.random() < 0.85:
@@ -80,8 +86,9 @@ def generate_trace(
                 kind = ("view", "click", "purchase")[event_id % 3]
             yield EventRecord(event_id, tick + index * 1000 // offered, key, kind, key % partitions)
             event_id += 1
-        for partition in range(partitions):
-            yield EventRecord(-1, tick + 999, -1, "watermark", partition)
+        if not aligned_progress_markers:
+            for partition in range(partitions):
+                yield EventRecord(-1, tick + 999, -1, "watermark", partition)
     tail = epoch_ms + ceil(seconds * 1000 / width) * width + 1000
     for partition in range(partitions):
         yield EventRecord(-1, tail, -1, "watermark", partition)

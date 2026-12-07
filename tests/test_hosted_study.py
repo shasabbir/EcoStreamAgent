@@ -241,5 +241,6 @@ def test_operating_point_needs_healthy_traces_and_distinct_paired_preferences():
                 ]
             )
     assert not development_issues(cfg, rows, faults)
+    assert development_issues(cfg | {"aligned_progress_markers": True}, rows, faults)
     assert development_issues(cfg | {"rate": 100}, rows, faults)
     assert development_issues(cfg, rows[:-2], faults)

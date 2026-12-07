@@ -3,6 +3,7 @@ model: artifacts/models/development-calibrated.json
 rate: 24
 keys: 128
 partitions: 4
+aligned_progress_markers: true
 delay_ms: 50
 alert_seconds: 150
 provider: deterministic

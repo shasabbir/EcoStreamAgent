@@ -9,5 +9,6 @@ incident_seconds: 60
 rate: 24
 keys: 128
 partitions: 4
+aligned_progress_markers: true
 delay_ms: 50
 profile_action: no-change

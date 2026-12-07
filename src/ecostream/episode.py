@@ -87,6 +87,7 @@ class EpisodeConfig(BaseModel):
     rate: int = Field(default=12, ge=1)
     partitions: int = Field(default=2, ge=1, le=8)
     keys: int = Field(default=16, ge=1)
+    aligned_progress_markers: bool = False
     initial_parallelism: int = Field(default=2, ge=1, le=8)
     delay_ms: int = Field(default=50, ge=0, le=5000)
     slo_ms: int = Field(default=1000, gt=0)
@@ -108,6 +109,8 @@ class EpisodeConfig(BaseModel):
         if self.policy not in POLICIES or (self.ablation and self.ablation not in ABLATIONS):
             raise ValueError("unknown policy or ablation")
         if self.query == "criteo":
+            if self.aligned_progress_markers:
+                raise ValueError("aligned progress markers apply only to generated traces")
             if self.split not in {"external", "transfer"} or not self.criteo_archive:
                 raise ValueError("Criteo requires the pinned archive and a held-out external/transfer split")
             if self.scenario not in {
@@ -149,6 +152,11 @@ class EpisodeConfig(BaseModel):
     @property
     def alert_at(self) -> int:
         return self.warmup_seconds if self.alert_seconds is None else self.alert_seconds
+
+    def saved_config(self) -> dict[str, Any]:
+        # Keep the assignment identifier and JSON schema of existing plans when using old pacing.
+        exclude = None if self.aligned_progress_markers else {"aligned_progress_markers"}
+        return self.model_dump(mode="json", exclude=exclude)
 
 
 def _write(path: Path, contents: str) -> None:
@@ -339,13 +347,13 @@ def run_episode(
     runtime = FlinkEpisode(kube, directory.name, image, prometheus_url)
     private = directory / "private"
     private.mkdir()
-    _json(private / "config.json", config.model_dump(mode="json"))
+    _json(private / "config.json", config.saved_config())
     manifest = RunManifest(
         run_id=runtime.name,
         source_hash=_source_hash(),
         config_hash=sha256_json(
             {
-                "episode": config.model_dump(mode="json"),
+                "episode": config.saved_config(),
                 "image": image,
                 "context": kube.command,
                 "deployment": sha256_file(ROOT / "infrastructure/flink/base-deployment.yaml"),
@@ -409,6 +417,7 @@ def run_episode(
                         config.warmup_seconds,
                         config.warmup_seconds + config.incident_seconds,
                     ),
+                    aligned_progress_markers=config.aligned_progress_markers,
                 )
             )
         counts = Counter(event.partition for event in relative)
