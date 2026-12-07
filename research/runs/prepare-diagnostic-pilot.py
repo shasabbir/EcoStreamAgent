@@ -35,7 +35,11 @@ def sealed_profile(path, scenario, settings):
     if row["scenario"] != scenario or row["action_id"] != "no-change":
         raise ValueError(f"incompatible profile: {path}")
     if scenario != "nominal" and row["has_decision"]:
-        events = json.loads((path / "private/injection-events.json").read_text())
+        injection = path / "private/injection-events.json"
+        if not injection.exists() and row["episode_result"] == "failed":
+            # Account for the attempted calibration assignment. Its intervention label is unconfirmed.
+            return row | {"has_decision": False, "fault_label_verified": False}
+        events = json.loads(injection.read_text())
         control = {"sink_throttling": "sink", "worker_degradation": "worker"}[scenario]
         if not events or events[0]["control"] != control or events[0]["delay_ms"] != 50:
             raise ValueError(f"fault not independently confirmed from runtime record: {path}")

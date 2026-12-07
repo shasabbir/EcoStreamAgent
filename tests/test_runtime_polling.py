@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from ecostream.kubernetes import FlinkEpisode, wait_for
+from ecostream.kubernetes import FlinkEpisode, Kube, KubernetesConnectionError, wait_for
 
 
 def test_wait_for_retries_timed_out_observation(monkeypatch):
@@ -35,3 +35,12 @@ def test_deployment_patch_works_with_native_windows_kubectl():
         "-o",
         "json",
     )
+
+
+def test_local_socket_failure_retries_read(monkeypatch):
+    monkeypatch.setattr("ecostream.kubernetes.time.sleep", lambda _: None)
+    kube = Kube(("kubectl",), "local")
+    mocked = Mock(side_effect=[KubernetesConnectionError("socket full"), '{"items":[]}'])
+    monkeypatch.setattr(kube, "run", mocked)
+    assert kube.get("pods") == {"items": []}
+    assert mocked.call_count == 2

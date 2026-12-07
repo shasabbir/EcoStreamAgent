@@ -23,7 +23,7 @@ from .correctness import OracleResult
 from .decision import QueryBudget
 from .executor import GuardedExecutor
 from .interpretation import INSTRUCTIONS, CompatibleProvider
-from .kubernetes import FlinkEpisode, Kube
+from .kubernetes import FlinkEpisode, Kube, KubernetesConnectionError
 from .measurement import bounded_observation, capture, collect_diagnostic, integrate
 from .models import ActionProposal, CorrectnessStatus, RunManifest, RunStatus, utc_now
 from .provenance import canonical_json, sha256_file, sha256_json, write_manifest
@@ -586,7 +586,7 @@ def _monitor(
             rate = offered_rates[int(elapsed)]
             try:
                 sample = capture(runtime, rate if 0 <= elapsed < config.duration_seconds else 0)
-            except subprocess.TimeoutExpired:
+            except (subprocess.TimeoutExpired, KubernetesConnectionError):
                 missed = utc_now().isoformat()
                 missed_samples.append(missed)
                 zero_backlog_since = None
@@ -595,8 +595,8 @@ def _monitor(
             ack_tracker.observe(sample)
             try:
                 images.update(_image_ids(runtime))
-            except subprocess.TimeoutExpired:
-                sample["errors"].append("image_ids: TimeoutExpired")
+            except (subprocess.TimeoutExpired, KubernetesConnectionError) as error:
+                sample["errors"].append(f"image_ids: {type(error).__name__}")
             samples.append(sample)
             evidence.write(canonical_json(sample) + "\n")
             evidence.flush()

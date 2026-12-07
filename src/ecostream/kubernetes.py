@@ -23,12 +23,16 @@ JAR = "/opt/flink/usrlib/ecostream-workloads-0.1.0.jar"
 NAMESPACE = "ecostream"
 
 
+class KubernetesConnectionError(RuntimeError):
+    """A transient failure to reach the local control plane."""
+
+
 def wait_for(check: Callable[[], Any], timeout: float, label: str) -> Any:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
             result = check()
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, KubernetesConnectionError):
             # Readiness polls may time out while the control plane replaces a job.
             # Retry observation within the existing deadline, without repeating the mutation.
             result = None
@@ -54,14 +58,27 @@ class Kube:
         )
         if result.returncode:
             operation = " ".join(args[:2])
-            raise RuntimeError(f"kubectl {operation} failed: {result.stderr.strip()[-1200:]}")
+            stderr = result.stderr.strip()[-1200:]
+            problem = (
+                KubernetesConnectionError
+                if "unable to connect to the server" in stderr.lower()
+                else RuntimeError
+            )
+            raise problem(f"kubectl {operation} failed: {stderr}")
         return result.stdout
 
     def get(self, *args: str, timeout: float = 20) -> Any:
-        return json.loads(self.run("get", *args, "-o", "json", timeout=timeout))
+        return json.loads(self._read(*args, "-o", "json", timeout=timeout))
 
     def raw(self, path: str, timeout: float = 8) -> str:
-        return self.run("get", "--raw", path, timeout=timeout)
+        return self._read("--raw", path, timeout=timeout)
+
+    def _read(self, *args: str, timeout: float) -> str:
+        try:
+            return self.run("get", *args, timeout=timeout)
+        except KubernetesConnectionError:
+            time.sleep(0.75)
+            return self.run("get", *args, timeout=timeout)
 
     def create(self, resource: Mapping[str, Any]) -> None:
         self.run("create", "-f", "-", input_text=canonical_json(resource))
