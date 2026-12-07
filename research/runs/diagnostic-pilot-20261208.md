@@ -12,3 +12,36 @@ The pilot reports service feasibility, correctness, clearance, allocation covera
 - [Calibration assignments](../../artifacts/raw/pilot24-calibration-20261208/order.json)
 - [Pilot assignments](../../artifacts/raw/pilot24-diagnostic-20261208/order.json)
 - [Earlier rescale checks](pilot-readiness-20261207.md)
+
+## First matched block
+
+Seed 720001 completed all four assignments. Each policy acknowledged the same data trace, emitted 4,849 of 4,849 expected outputs, cleared its backlog and passed the allocation check. The raw evidence passed hash verification.
+
+| Policy | Whole-episode p99 | Extra probes | Valid / attempted hosted calls |
+|---|---:|---:|---:|
+| EcoStream + Flash-Lite | 3,773 ms | 0 | 4 / 4 |
+| Conventional + Flash-Lite | 3,716 ms | 3 | 6 / 7 |
+| Deterministic EcoStream | 3,790 ms | 0 | 0 / 0 |
+| Flink autoscaler | 3,799 ms | 0 | 0 / 0 |
+
+All four exceeded the 1,000 ms latency target under this sink fault. The result is a single paired trace. It shows what each agent did when its fitted safe action was to hold steady.
+
+## Completed 24-run results
+
+All 24 assignments were attempted and sealed. Nine passed the combined correctness, clearance, allocation and 1,000 ms p99 checks. Three attempts ended without a complete latency measurement. Twenty-one had complete source and sink records. Their input acknowledgements, exact join output and p99 were independently recomputed, and all 24 evidence indexes verified. The six workload seeds match across arms wherever the complete trace is available.
+
+| Policy | Sink throttling passes | Worker slowdown passes | Extra probes | Valid / attempted hosted calls | Reported tokens |
+|---|---:|---:|---:|---:|---:|
+| EcoStream + Flash-Lite | 0 / 3 | 2 / 3 | 0 | 21 / 21 | 11,619 |
+| Conventional + Flash-Lite | 0 / 3 | 2 / 3 | 22 | 43 / 47 | 24,075 |
+| Deterministic EcoStream | 0 / 3 | 3 / 3 | 0 | 0 / 0 | 0 |
+| Flink autoscaler | 0 / 3 | 2 / 3 | 0 | 0 / 0 | 0 |
+
+Ten sink runs produced a latency measurement. Every measured sink p99 exceeded 1,000 ms. The hosted EcoStream and conventional arms both passed two worker-slowdown traces, with two jointly passing pairs. EcoStream stopped without collecting probes under its no-change action set. The conventional agent collected 22 probes across recorded decisions. One hosted EcoStream attempt failed during startup, before the agent made a call. Reported token totals cover the successful responses with usage data. Transport retries and failed episodes remain in the dataset.
+
+These results support a descriptive comparison of diagnostic overhead when the supervisory policies hold the configuration steady. With two jointly passing hosted pairs, the pilot provides too little evidence for an efficiency claim. Evidence about intervention selection requires a calibrated mutating action that meets the service constraints.
+
+- [Supervisor results table](../../artifacts/raw/pilot24-diagnostic-20261208/supervisor-results.md)
+- [Assignment ledger and paired analysis](../../artifacts/raw/pilot24-diagnostic-20261208/analysis.json)
+- [Independent check totals](../../artifacts/raw/pilot24-diagnostic-20261208/verified-run-totals.json)
+- [Fitted diagnostic model](../../artifacts/models/pilot-diagnostic-20261208.json)

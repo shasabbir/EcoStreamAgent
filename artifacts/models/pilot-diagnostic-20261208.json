@@ -1,0 +1,612 @@
+{
+  "version": 2,
+  "diagnostic_only": true,
+  "max_checkpoint_age_seconds": 120,
+  "assignment_counts": {
+    "no-change": {
+      "unsupported_or_unknown": {
+        "development": {
+          "no_change": 2
+        },
+        "calibration": {
+          "no_change": 1
+        },
+        "development_observed": {
+          "allocated_cpu_core_seconds": 2,
+          "allocated_memory_gb_seconds": 2,
+          "consumed_cpu_seconds": 2,
+          "p99_eligible_latency_ms": 2,
+          "violation_seconds": 2,
+          "backlog_clearance_seconds": 2,
+          "checkpoint_seconds": 2,
+          "transition_seconds": 2,
+          "recovery_seconds": 2,
+          "rollback_seconds": 2,
+          "failure_probability": 2,
+          "correctness_risk": 2,
+          "local_cpu_seconds": 2
+        }
+      },
+      "sink_throttling": {
+        "development": {
+          "no_change": 2
+        },
+        "calibration": {
+          "no_change": 2
+        },
+        "development_observed": {
+          "allocated_cpu_core_seconds": 2,
+          "allocated_memory_gb_seconds": 2,
+          "consumed_cpu_seconds": 2,
+          "p99_eligible_latency_ms": 2,
+          "violation_seconds": 2,
+          "backlog_clearance_seconds": 2,
+          "checkpoint_seconds": 2,
+          "transition_seconds": 2,
+          "recovery_seconds": 2,
+          "rollback_seconds": 2,
+          "failure_probability": 2,
+          "correctness_risk": 2,
+          "local_cpu_seconds": 2
+        }
+      },
+      "worker_degradation": {
+        "development": {
+          "no_change": 2
+        },
+        "calibration": {
+          "no_change": 2
+        },
+        "development_observed": {
+          "allocated_cpu_core_seconds": 2,
+          "allocated_memory_gb_seconds": 2,
+          "consumed_cpu_seconds": 1,
+          "p99_eligible_latency_ms": 2,
+          "violation_seconds": 2,
+          "backlog_clearance_seconds": 2,
+          "checkpoint_seconds": 2,
+          "transition_seconds": 2,
+          "recovery_seconds": 2,
+          "rollback_seconds": 2,
+          "failure_probability": 2,
+          "correctness_risk": 2,
+          "local_cpu_seconds": 2
+        }
+      }
+    }
+  },
+  "thresholds": {
+    "backpressure_ms_per_second": 200,
+    "backlog": 20,
+    "restart_count": 1,
+    "operator-skew": 250,
+    "sink-responsiveness": 500,
+    "worker-health": 0.3,
+    "checkpoint-history": 500,
+    "runtime-log-summary": 1
+  },
+  "scales": {
+    "allocated_cpu_core_seconds": 1000,
+    "allocated_memory_gb_seconds": 1000,
+    "consumed_cpu_seconds": 100,
+    "p99_eligible_latency_ms": 1000,
+    "violation_seconds": 60,
+    "backlog_clearance_seconds": 60,
+    "checkpoint_seconds": 1,
+    "transition_seconds": 60,
+    "recovery_seconds": 60,
+    "rollback_seconds": 60,
+    "failure_probability": 1,
+    "correctness_risk": 1,
+    "local_cpu_seconds": 5
+  },
+  "weights": {
+    "allocated_cpu_core_seconds": 1,
+    "allocated_memory_gb_seconds": 0.25,
+    "consumed_cpu_seconds": 0.1,
+    "p99_eligible_latency_ms": 0.25,
+    "violation_seconds": 1,
+    "backlog_clearance_seconds": 1,
+    "checkpoint_seconds": 0.1,
+    "transition_seconds": 1,
+    "recovery_seconds": 1,
+    "rollback_seconds": 1,
+    "failure_probability": 2,
+    "correctness_risk": 2,
+    "local_cpu_seconds": 0.25
+  },
+  "priors": {
+    "unsupported_or_unknown": 0.3333333333333333,
+    "sink_throttling": 0.3333333333333333,
+    "worker_degradation": 0.3333333333333333
+  },
+  "cheap_likelihoods": {
+    "backpressure_ms_per_second": {
+      "unsupported_or_unknown": {
+        "low": 0.6,
+        "high": 0.2,
+        "unavailable": 0.2
+      },
+      "sink_throttling": {
+        "low": 0.6,
+        "high": 0.2,
+        "unavailable": 0.2
+      },
+      "worker_degradation": {
+        "low": 0.6,
+        "high": 0.2,
+        "unavailable": 0.2
+      }
+    },
+    "backlog": {
+      "unsupported_or_unknown": {
+        "low": 0.2,
+        "high": 0.6,
+        "unavailable": 0.2
+      },
+      "sink_throttling": {
+        "low": 0.2,
+        "high": 0.6,
+        "unavailable": 0.2
+      },
+      "worker_degradation": {
+        "low": 0.2,
+        "high": 0.6,
+        "unavailable": 0.2
+      }
+    },
+    "restart_count": {
+      "unsupported_or_unknown": {
+        "low": 0.6,
+        "high": 0.2,
+        "unavailable": 0.2
+      },
+      "sink_throttling": {
+        "low": 0.6,
+        "high": 0.2,
+        "unavailable": 0.2
+      },
+      "worker_degradation": {
+        "low": 0.6,
+        "high": 0.2,
+        "unavailable": 0.2
+      }
+    }
+  },
+  "queries": {
+    "operator-skew": {
+      "outcome_likelihoods": {
+        "unsupported_or_unknown": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "sink_throttling": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "worker_degradation": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        }
+      },
+      "collection_cost": 0.0008717288887257585,
+      "expected_delay_seconds": 0.02314400003524497
+    },
+    "sink-responsiveness": {
+      "outcome_likelihoods": {
+        "unsupported_or_unknown": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "sink_throttling": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "worker_degradation": {
+          "low": 0.4,
+          "high": 0.4,
+          "unavailable": 0.2
+        }
+      },
+      "collection_cost": 0.0005944672221731808,
+      "expected_delay_seconds": 0.02881439996417612
+    },
+    "worker-health": {
+      "outcome_likelihoods": {
+        "unsupported_or_unknown": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "sink_throttling": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "worker_degradation": {
+          "low": 0.4,
+          "high": 0.2,
+          "unavailable": 0.4
+        }
+      },
+      "collection_cost": 0.00640491833360607,
+      "expected_delay_seconds": 0.25382470001932234
+    },
+    "checkpoint-history": {
+      "outcome_likelihoods": {
+        "unsupported_or_unknown": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "sink_throttling": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "worker_degradation": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        }
+      },
+      "collection_cost": 0.0031545333337918337,
+      "expected_delay_seconds": 0.11800320004113019
+    },
+    "runtime-log-summary": {
+      "outcome_likelihoods": {
+        "unsupported_or_unknown": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "sink_throttling": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        },
+        "worker_degradation": {
+          "low": 0.6,
+          "high": 0.2,
+          "unavailable": 0.2
+        }
+      },
+      "collection_cost": 0.003231755000564994,
+      "expected_delay_seconds": 0.13955130003159866
+    }
+  },
+  "effects": {
+    "no-change": {
+      "unsupported_or_unknown": {
+        "estimate": {
+          "allocated_cpu_core_seconds": 3820.782794999999,
+          "allocated_memory_gb_seconds": 4202.861074499999,
+          "consumed_cpu_seconds": 53.84585264031681,
+          "p99_eligible_latency_ms": 474,
+          "violation_seconds": 0.0,
+          "backlog_clearance_seconds": 0.00950002670288086,
+          "checkpoint_seconds": 0.006,
+          "transition_seconds": 0.0,
+          "recovery_seconds": 0.0,
+          "rollback_seconds": 0.0,
+          "failure_probability": 0.0,
+          "correctness_risk": 0.0,
+          "local_cpu_seconds": 1.5546875
+        },
+        "state_profiles": [
+          {
+            "x": [
+              10.048885755225484,
+              5.583496308781699
+            ],
+            "transition_seconds": 0.0,
+            "recovery_seconds": 0.0
+          },
+          {
+            "x": [
+              9.833869485655258,
+              4.276666119016055
+            ],
+            "transition_seconds": 0.0,
+            "recovery_seconds": 0.0
+          }
+        ],
+        "development_n": 2,
+        "calibration_n": 1,
+        "pooled_margin": null,
+        "state_margin": null,
+        "recovery_upper_seconds": null,
+        "incomplete_safety": false
+      },
+      "sink_throttling": {
+        "estimate": {
+          "allocated_cpu_core_seconds": 3858.8188150000015,
+          "allocated_memory_gb_seconds": 4244.700696500002,
+          "consumed_cpu_seconds": 54.19918215528064,
+          "p99_eligible_latency_ms": 3672,
+          "violation_seconds": 59.6715,
+          "backlog_clearance_seconds": 0.009499907493591309,
+          "checkpoint_seconds": 0.005,
+          "transition_seconds": 0.0,
+          "recovery_seconds": 0.0,
+          "rollback_seconds": 0.0,
+          "failure_probability": 0.0,
+          "correctness_risk": 0.0,
+          "local_cpu_seconds": 1.359375
+        },
+        "state_profiles": [
+          {
+            "x": [
+              9.80493712880685,
+              5.786897381366708
+            ],
+            "transition_seconds": 0.0,
+            "recovery_seconds": 0.0
+          },
+          {
+            "x": [
+              9.984053200375696,
+              5.645446897643238
+            ],
+            "transition_seconds": 0.0,
+            "recovery_seconds": 0.0
+          }
+        ],
+        "development_n": 2,
+        "calibration_n": 2,
+        "pooled_margin": null,
+        "state_margin": null,
+        "recovery_upper_seconds": null,
+        "incomplete_safety": true
+      },
+      "worker_degradation": {
+        "estimate": {
+          "allocated_cpu_core_seconds": 3839.435789999999,
+          "allocated_memory_gb_seconds": 4223.379368999999,
+          "consumed_cpu_seconds": 47.28201455816106,
+          "p99_eligible_latency_ms": 22136,
+          "violation_seconds": 30.854,
+          "backlog_clearance_seconds": 0.013499975204467773,
+          "checkpoint_seconds": 0.0055,
+          "transition_seconds": 0.0,
+          "recovery_seconds": 0.0,
+          "rollback_seconds": 0.0,
+          "failure_probability": 0.0,
+          "correctness_risk": 0.5,
+          "local_cpu_seconds": 1.484375
+        },
+        "state_profiles": [
+          {
+            "x": [
+              9.795122527858004,
+              5.583496308781699
+            ],
+            "transition_seconds": 0.0,
+            "recovery_seconds": 0.0
+          },
+          {
+            "x": [
+              9.924661787767535,
+              7.732369222284388
+            ],
+            "transition_seconds": 0.0,
+            "recovery_seconds": 0.0
+          }
+        ],
+        "development_n": 2,
+        "calibration_n": 2,
+        "pooled_margin": null,
+        "state_margin": null,
+        "recovery_upper_seconds": null,
+        "incomplete_safety": true
+      }
+    }
+  },
+  "development_episodes": [
+    "ec-59511f527e77e8a7",
+    "ec-3179b4fb592fdca2",
+    "ec-5685a9ac16b9a861-native",
+    "ec-3d3fcf29082eaa6d",
+    "ec-6157e552890b5d01-native",
+    "ec-054145f5a53a57e2-native"
+  ],
+  "calibration_episodes": [
+    "ec-5e51cb1fa1d2da1f",
+    "ec-327dce55ae011ede",
+    "ec-b7ad06b6f719031d",
+    "ec-050ec9fc3872ea21",
+    "ec-7c8d76c5d800bac2"
+  ],
+  "training_seeds": [
+    610001,
+    610002,
+    610003,
+    610004,
+    610005,
+    610006,
+    620001,
+    620002,
+    620003,
+    620004,
+    620005
+  ],
+  "temperature": 0.5,
+  "calibration_diagnostics": {
+    "log_loss": 1.0986122886681098,
+    "brier": 0.6666666666666667,
+    "reliability": [
+      {
+        "bin": 3,
+        "n": 4,
+        "confidence": 0.3333333333333333,
+        "accuracy": 0.25
+      }
+    ]
+  },
+  "development_checks": [
+    {
+      "operating_point": {
+        "query": "join",
+        "rate": 24,
+        "partitions": 4,
+        "keys": 128,
+        "slo_ms": 1000,
+        "delay_ms": 50,
+        "initial_parallelism": 2
+      },
+      "aligned_progress_markers": true,
+      "scenario": "nominal",
+      "hypothesis": "unsupported_or_unknown",
+      "seed": 610001,
+      "action_id": "no-change",
+      "service_pass": true,
+      "disposition": "no_change",
+      "data_events": 8640,
+      "allocated_cpu": 3837.6093299999993
+    },
+    {
+      "operating_point": {
+        "query": "join",
+        "rate": 24,
+        "partitions": 4,
+        "keys": 128,
+        "slo_ms": 1000,
+        "delay_ms": 50,
+        "initial_parallelism": 2
+      },
+      "aligned_progress_markers": true,
+      "scenario": "nominal",
+      "hypothesis": "unsupported_or_unknown",
+      "seed": 610002,
+      "action_id": "no-change",
+      "service_pass": true,
+      "disposition": "no_change",
+      "data_events": 8640,
+      "allocated_cpu": 3803.9562599999995
+    },
+    {
+      "operating_point": {
+        "query": "join",
+        "rate": 24,
+        "partitions": 4,
+        "keys": 128,
+        "slo_ms": 1000,
+        "delay_ms": 50,
+        "initial_parallelism": 2
+      },
+      "aligned_progress_markers": true,
+      "scenario": "sink_throttling",
+      "hypothesis": "sink_throttling",
+      "seed": 610003,
+      "action_id": "no-change",
+      "service_pass": false,
+      "disposition": "no_change",
+      "data_events": 8640,
+      "allocated_cpu": 3873.610240000002
+    },
+    {
+      "operating_point": {
+        "query": "join",
+        "rate": 24,
+        "partitions": 4,
+        "keys": 128,
+        "slo_ms": 1000,
+        "delay_ms": 50,
+        "initial_parallelism": 2
+      },
+      "aligned_progress_markers": true,
+      "scenario": "sink_throttling",
+      "hypothesis": "sink_throttling",
+      "seed": 610004,
+      "action_id": "no-change",
+      "service_pass": false,
+      "disposition": "no_change",
+      "data_events": 8640,
+      "allocated_cpu": 3844.027390000001
+    },
+    {
+      "operating_point": {
+        "query": "join",
+        "rate": 24,
+        "partitions": 4,
+        "keys": 128,
+        "slo_ms": 1000,
+        "delay_ms": 50,
+        "initial_parallelism": 2
+      },
+      "aligned_progress_markers": true,
+      "scenario": "worker_degradation",
+      "hypothesis": "worker_degradation",
+      "seed": 610005,
+      "action_id": "no-change",
+      "service_pass": true,
+      "disposition": "no_change",
+      "data_events": 8640,
+      "allocated_cpu": 3793.4939799999997
+    },
+    {
+      "operating_point": {
+        "query": "join",
+        "rate": 24,
+        "partitions": 4,
+        "keys": 128,
+        "slo_ms": 1000,
+        "delay_ms": 50,
+        "initial_parallelism": 2
+      },
+      "aligned_progress_markers": true,
+      "scenario": "worker_degradation",
+      "hypothesis": "worker_degradation",
+      "seed": 610006,
+      "action_id": "no-change",
+      "service_pass": false,
+      "disposition": "no_change",
+      "data_events": 8640,
+      "allocated_cpu": 3885.3775999999984
+    }
+  ],
+  "provider_identity": [
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "gemini-3.5-flash-lite",
+    "ac00109fa5aa9ff2b3c4879880f8b10d646c1f8fa7e959910b8f759645faaa99"
+  ],
+  "provider_hint_counts": {
+    "unsupported_or_unknown": 2,
+    "sink_throttling": 2,
+    "worker_degradation": 2
+  },
+  "provider_likelihoods": {
+    "unsupported_or_unknown": {
+      "capacity_pressure": 0.1111111111111111,
+      "load_skew": 0.1111111111111111,
+      "sink_throttling": 0.2222222222222222,
+      "checkpoint_pressure": 0.2222222222222222,
+      "worker_degradation": 0.1111111111111111,
+      "transition_recovery": 0.1111111111111111,
+      "unsupported_or_unknown": 0.1111111111111111
+    },
+    "sink_throttling": {
+      "capacity_pressure": 0.1111111111111111,
+      "load_skew": 0.1111111111111111,
+      "sink_throttling": 0.2222222222222222,
+      "checkpoint_pressure": 0.2222222222222222,
+      "worker_degradation": 0.1111111111111111,
+      "transition_recovery": 0.1111111111111111,
+      "unsupported_or_unknown": 0.1111111111111111
+    },
+    "worker_degradation": {
+      "capacity_pressure": 0.1111111111111111,
+      "load_skew": 0.1111111111111111,
+      "sink_throttling": 0.3333333333333333,
+      "checkpoint_pressure": 0.1111111111111111,
+      "worker_degradation": 0.1111111111111111,
+      "transition_recovery": 0.1111111111111111,
+      "unsupported_or_unknown": 0.1111111111111111
+    }
+  }
+}
