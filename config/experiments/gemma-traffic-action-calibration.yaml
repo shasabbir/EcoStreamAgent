@@ -1,0 +1,18 @@
+schema_version: 3
+required_split: calibration
+workloads: [nexmark-join]
+scenarios: [nominal, traffic_burst]
+key_counts: [16, 128]
+policies: [profiling]
+profile_actions_by_scenario:
+  nominal: [no-change, parallelism-4]
+  traffic_burst: [no-change, parallelism-4]
+repetitions_per_condition: 2
+block_seeds:
+  nexmark-join/nominal/16: [640009, 640010]
+  nexmark-join/nominal/128: [640011, 640012]
+  nexmark-join/traffic_burst/16: [640013, 640014]
+  nexmark-join/traffic_burst/128: [640015, 640016]
+episode: {warmup_seconds: 120, incident_seconds: 300, recovery_and_clearance_timeout_seconds: 480}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

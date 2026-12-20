@@ -1,0 +1,1043 @@
+ECOSTREAM-AGENT                                                                                                                       1
+
+
+
+
+     EcoStream-Agent: Selective Investigation for
+   Resource-Aware Control of Stateful Data Streams
+                                                      Author details pending
+
+
+
+
+   Abstract—Stateful stream-processing systems need to adapt          multiple configurations, already take care of significant as-
+resource allocations while preserving result correctness, ser-        pects of this resource-service-quality tradeoff [6], [7]. State-
+vice latency, and recovery requirements. Additional diagnostics       preserving reconfiguration, partitioning, multi-objective tun-
+can reveal the source of a bottleneck, but evidence collection
+takes time and stateful reconfiguration can disrupt a running         ing, heterogeneous-resource selection and predictive scaling
+job. EcoStream-Agent is a supervisory controller that acquires        are all features of more recent controllers [8]–[11].
+evidence according to its expected effect on the intervention            Operating signal that leads up to an SLO violation is usually
+decision. It bounds language-model interpretation and uses            not clear. Insufficient capacity, load skew, communication
+numerical profiles of checkpoint size and backlog to estimate         overhead, slow worker, checkpoint interference, state transfer
+reconfiguration costs. In a 24-episode Kafka–Flink diagnostic
+feasibility pilot with local Gemma, nine episodes met the joint       and recovering backlog can all cause the latency to increase.
+service checks. With hold steady as the only eligible supervisory     These causes may need different intervention, some may not
+action, EcoStream collected zero additional probes and the            be remediable with merely additional resources. Communica-
+conventional agent collected 51. In separate development checks,      tion and skew are already handled by stream schedulers and
+both retained checkpoint-interval changes exceeded the one-           partitioners [12]–[14], and research on recovery and check-
+second whole-episode p99 target. These observations characterize
+diagnostic overhead and transition feasibility in the testbed.        pointing shows that the extent of disruption of an intervention
+The planned held-out evaluation compares the complete policy          is based on state size, protocol and recovery scope [15]–
+against numerical, diagnostic-agent, and deterministic baselines      [18]. A controller that doesn’t recognize these differences
+on matched stateful workloads and measures correctness, output        can overprovision, perform an inappropriate reconfiguration
+latency, clearance, and allocated resources.                          or waste time investigating an incident where there is no
+   Index Terms—Agentic AI, diagnostic evidence acquisition,           supported action.
+resource efficiency, stateful stream processing, systems optimiza-       Modern observability systems provide metrics, logs, traces,
+tion.
+                                                                      topology, configuration history and job level diagnostics tools.
+                                                                      Agentic root-cause-analysis systems can determine which
+                       I. I NTRODUCTION                               tools to invoke, as well as integrate multiple modalities and
+      ISTRIBUTED stream-processing systems continuously               make diagnostic conclusions [19]–[22]. But the collection and
+D     ingest high-rate event sequences and transform them
+under low-latency requirements. Many streaming operators
+                                                                      analysis of additional evidence comes with a cost. Queries can
+                                                                      use up API or compute capacity, a longer diagnostic sequence
+provide stateful processing for windows, joins, aggregations,         can slow down intervention and adding more context can
+and event-time coordination that is not provided by stateless         result in higher costs for the language-model without altering
+request processing. This state has consequences for adaptation:       the action taken. On the other hand, premature termination
+changing parallelism or placement may necessitate a state             may lead to the choice of inappropriate repair. Diagnostic
+move or checkpoint restore, record reordering, or replay.             confidence in itself is therefore an incomplete control objective
+Elasticity, scheduling, state consistency and fault tolerance are     as the value of evidence is related to the ability to change a
+not independent concerns, but are interrelated when it comes to       feasible intervention and the operational outcome.
+stream-processing architecture and resource management [1]–              EcoStream-Agent is proposed for the study of this deci-
+[3]. Studies of transactional and fault-tolerance also reveal that    sion boundary. A diagnostic observation gathers information
+correctness is dependent on the interplay between processing          about the job’s current operating state and an intervention
+semantics, state management, checkpointing and recovery pro-          alters the job or resources assigned to it. The study also
+tocol [4], [5].                                                       distinguishes between the choice of the intervention and the
+   The operator is required to provide sufficient capacity to         implementation of the intervention. The proposed controller
+support the offered load, meet latency goals and bounce               would employ language-model reasoning only to interpret the
+back from disturbances without infinite accumulation of input.        bounded diagnostic evidence and to formulate the supported
+Backlog is received input that has not been processed and a           hypotheses, estimates of action effects, SLO risk, resource use
+service level objective (SLO) is an operational requirement,          and transition cost would be done by a numerical decision-
+like a latency, availability, or recovery limit. Therefore, restor-   layer and a guard would restrict the execution to a predefined
+ing a job is not the same as restoring service: if post-recovery      action catalogue. An unsupported incident would result in no
+processing capacity only matches the input arrival rate, the          change or escalation not a made up repair.
+recovered job may remain permanently behind. Recovery-                   The crux of the issue is whether the potential benefit of
+aware controllers, as well as controllers and optimizers for          intervening based on another observation is more than an
+ECOSTREAM-AGENT                                                                                                                        2
+
+
+
+observation that will cost and the cost of delay. The planned                           II. L ITERATURE R EVIEW
+decision rule is going to use correctness and declared SLOs as           The relevant literature relates to stream-processing founda-
+constraints, and compare feasible actions using time-integrated       tions, numerical resource optimization, stateful reconfigura-
+resource use and measured transition/recovery overhead. The           tion, fault recovery, performance evaluation, cost-aware infor-
+evidence-collection latency, the use of tools and the agent/API       mation acquisition and agentic operational diagnosis. These
+cost will be charged to the same operational episode and will         strands already offer plenty of mechanisms needed by an
+be reported separately; if a scalar trade-off is used by the          adaptive streaming controller. This review is not meant to view
+controller, it will be declared, and sensitivity-tested. This fram-   the two capabilities in combination as automatically novel,
+ing is not the same as maximizing diagnostic accuracy alone:          but to differentiate between the capabilities that are inherited
+if two hypotheses predict the same safe action, there might           and the proposed evidence-acquisition question. The 10 most
+be no need to distinguish between them; a low-probability             similar technical precedents are listed in Table I, while the rest
+hypothesis can matter when taking the wrong action under              of the basic and cross-cutting studies are included thematically
+that hypothesis would be expensive. This distinction will be          below. The comparisons are not controlled reruns of published
+tested under matched evidence tools and action spaces, instead        systems, but are comparisons of mechanisms that are inspected
+of assuming an agentic architecture to be beneficial.                 and the evaluation scope.
+                                                                         There are a number of surveys that give supporting bases.
+                                                                      Liu and Buyya structure resource management around the
+A. Research Questions                                                 concepts of provisioning, operator parallelization and schedul-
+   Three questions connect the agents’ choices to measured            ing with service and cost constraints [1]. Fragkoulis et al.
+streaming outcomes.                                                   relate stream-processing evolution to state, ordering, fault
+   RQ1 (decision value). Given the same alert, interpreter,           tolerance, elasticity, and reconfiguration and Cardellini et al.
+tools and action selector, when does selective investigation          categorize the adaptation strategies and open issues at run-
+change an intervention and improve its measured outcome               time [3] [2]. Fault-tolerance mechanisms in stream-processing
+relative to conventional diagnosis or cheap telemetry alone?          systems are surveyed by Wang et al., while Zhang et al.
+   RQ2 (state dependence). Do checkpoint size and backlog             survey transactional stream processing, and the consistency
+at decision time help the agent choose a better intervention          implications of the combination of transactions and continuous
+than pooled estimates of reconfiguration cost?                        execution [4] [5]. These sources all drive the need to think
+                                                                      of adaptation as a standard systems problem with boundaries
+   RQ3 (operational performance). Across workloads and
+                                                                      of semantics, state, recovery, scheduling and service quality.
+incident types, how do the complete agent, a tuned fixed
+                                                                      They are surveys, which are used to define the terminology
+configuration and the Flink autoscaler compare in correctness,
+                                                                      and coverage, but do not represent a controller baseline that
+tail latency, clearance and allocated CPU per correct event?
+                                                                      is ready to be executed.
+
+B. Planned Contributions                                              A. Numerical Autoscaling and Configuration Optimization
+   Subject to implementation and empirical validation, the               Phoebe is a workload forecasting, parallel profiling and
+study aims to make the following contributions:                       quality of service (QoS) tool to tune streaming workloads
+                                                                      for latency and recovery [6]. Its recovery discussion shows
+  • a stateful-stream-control formulation for cost-aware ac-          that capacity sufficient to match normal input may still be
+    quisition and stopping, where evidence is valued by its           inadequate to clear the backlog following a failure. Instead
+    expected effect on a feasible intervention, rather than           Daedalus constructs processing-capacity models based on ob-
+    solely by confidence;                                             servations at runtime and proactively horizontally scales based
+  • a guarded EcoStream-Agent architecture which produces
+                                                                      on the forecasted capacity [8]. It shows via comparisons that
+    a separation of bounded language interpretation, numer-           reduction of resources can be a latency tradeoff, not all service
+    ical action scoring, transition-cost estimation, and sup-         metrics can be enhanced at the same time.
+    ported execution;                                                    Demeter takes into account multiple objectives: forecasting
+  • a reproducible evaluation protocol with controlled stateful
+                                                                      and multi-objective Bayesian optimization; it extends the set
+    workloads, a held-out replay of real advertising events,          of options to worker count, CPU, memory, processing slots,
+    correctness and backlog oracles, matched action spaces,           and checkpoint interval [7]. Already retrieves extra profiling
+    strong numerical and diagnostic-agent baselines, and ex-          runs, based on information gain, and skips profiling that
+    plicit accounting for controller, evidence, and reconfigu-        is not necessary. Thus, the field of selective acquisition of
+    ration overhead;                                                  information in general is not an untouched research field. The
+  • an empirical characterization of conditions under which
+                                                                      candidate distinction for EcoStream is related with operational
+    agentic investigation improves operational decisions and          diagnostic observations to differentiate among the conflicting
+    conditions under which cheap telemetry, deterministic             bottleneck explanations, not extra executions to learn the
+    logic, or direct numerical control is sufficient.                 performance of a configuration.
+  The literature review and methodology are followed by                  More recent work expands upon the idea of adaptation and
+preliminary measurements from the streaming testbed.                  takes it away from single job parameters. Workload prediction,
+ECOSTREAM-AGENT                                                                                                                                           3
+
+
+
+                                                              TABLE I
+  C LOSEST TECHNICAL PRECEDENTS FOR THE PLANNED E CO S TREAM STUDY. T HE FINAL COLUMN RECORDS THE COMPARISON OBLIGATION ; IT DOES
+                                  NOT ASSERT THAT A CITED SYSTEM LACKS ALL OTHER CAPABILITIES .
+
+
+Work               Primary decision                     Evidence strategy                          Comparison obligation
+Phoebe [6]         Resource configuration under la-     Profiling, workload forecasting, and an-   Recovery-aware numerical baseline
+                   tency and recovery constraints       alytical models
+Demeter [7]        Multi-configuration resource op-     Forecasting plus selective profiling       Numerical and information-acquisition comparator
+                   timization                           when model knowledge is insufficient
+Scarf [11]         Multi-objective Flink configura-     Runtime state and transferable learned     Learning-based tuning comparator
+                   tion tuning                          models
+STREAMLINE [10]    Ensemble-wide tuning, schedul-       Workload prediction and evolutionary       Holistic adaptation precedent
+                   ing, and updates                     search
+CAOM [23]          Operator migration timing            Runtime bottleneck metrics and inter-      Transition- and backlog-aware decision precedent
+                                                        ruption cost
+DRRS [18]          Execution of fine-grained stateful   Routing, ordering, and state-migration     Transition-cost evidence, not a diagnosis baseline
+                   scaling                              information
+RCAgent [19]       Root-cause diagnosis for cloud       Agent-selected diagnostic tools and ex-    Conventional agentic acquisition and stopping
+                   and Flink incidents                  plicit finalization                        comparator
+ORACL [24]         Root-cause reasoning and re-         Aggregated telemetry, forecasting, and     Closest diagnosis-to-allocation overlap
+                   source recommendations               guarded execution
+TAMO [22]          Tool-assisted multimodal diagno-     Metrics, logs, traces, and specialized     Multimodal agentic comparator
+                   sis                                  tools
+CausalRCA [25]     Fine-grained root-cause ranking      Learned causal graph over operational      Non-LLM diagnostic comparator; action effects remain
+                                                        metrics                                    separate
+
+
+
+evolutionary configuration tuning and operator scheduling are                 "micro-batch" execution cannot be treated as interchangeable
+coordinated across pipeline ensembles by STREAMLINE,                          with the proposed Flink setting, but the separation of demand
+which provides a state-preserving update mechanism, as de-                    prediction from placement cost is relevant.
+tailed in its publisher abstract [10]. MUDAP makes elasticity
+parameters of services and resources available and the RASK                      ProOSStream integrates offline scheduling optimization,
+agent coordinates competing services by using structural                      federated reinforcement learning for online adaptation and
+knowledge, regression and a constrained solver [26]. Several                  workload forecasting in the edge-cloud setting [29]. It expands
+MUDAP actions affect the quality of the model or service.                     upon the comparison to a centralized scaling approach, and
+This flexibility is helpful in its context, but cannot be equated             importing its distributed approach to a single-host study would
+to changing resources while maintaining an exact streaming                    not provide an equivalent deployment evidence. The works
+query. EcoStream is then required to compare controllers with                 are useful for testing to find out if diagnostic acquisition adds
+the same actions and semantics - with a strong low overhead                   value on top of accurate prediction and competent numerical
+numerical alternative.                                                        scheduling and includes learning and controller overhead.
+   Scarf offers a very timely Flink comparator. It is a com-                     Vogel et al. show that there is a well known alternative
+bination of workload-sensitivity based knob selection, multi-                 to agent based runtime adjustment: online and transparent
+objective reinforcement learning, and transferable graph-based                self-adaptation of parallel stream patterns [30]. Li et al. both
+models to tune throughput and resource usage [11]. According                  take scheduling cost and topology of networks into account
+to its publisher deposited abstract, it is an offline learning                in distributed stream computing [31]. These studies limit the
+of configuration trade-offs and online selection. So, learning                potential claim of novelty: EcoStream is not the first to think of
+resource performance trade-offs or transferring configuration                 adapting parallelism, or to take topology into account. Instead,
+knowledge is nothing new. Adapted Scarf baseline shall state                  the comparison should determine if diagnostic evidence alters
+the differences in knobs, training effort and workloads avail-                action selection beyond the ability of a capable numerical con-
+able.                                                                         troller to make inferences based on the controller’s monitored
+   There are also strong precedents for prediction and hetero-                state.
+geneous resource choice numerically. MMP-SPS is a method
+that performs monitoring, predictor selection and adaptation                     Evaluation methodology is also included in the comparison.
+in separate control windows in Apache Storm and compares                      ShuffleBench separates the activity of shuffling large amounts
+prediction-error and bandit-based selection [27]. Its evaluation              of data, and compares distributed stream-processing frame-
+also distinguishes resource savings from service degradation.                 works in controlled workloads [32]. It’s not an autoscaler,
+A controller that coordinates application and operator level                  but it does show why throughput / latency of one engine
+controllers for heterogeneous nodes is proposed by Russo                      and topology shouldn’t be considered as a universal feature.
+Russo et al. using the techniques of Bayesian optimization and                For experiments run on EcoStream, the following parame-
+reinforcement learning [9]. In Li et al., they offer a CEBFD                  ters should be reported: framework, serialization, partitioning,
+approach to pair resource-demand prediction and cost-aware                    state, offered load and network conditions, and engine-specific
+executor placement for Spark Streaming [28]. The latter’s                     effects should not be blamed on the controller.
+ECOSTREAM-AGENT                                                                                                                     4
+
+
+
+B. Partitioning, Scheduling, and Stateful Reconfiguration            fault-tolerant stream processing, and shows an example of a
+                                                                     recovery design whose assumptions are different than those
+   Performance degradation may not be due to inadequate
+                                                                     of distributed Flink recovery [15]. These works warn against
+CPU allocation alone but also may be caused by problems
+                                                                     the simple imposition of a ’generic’ transition penalty on all
+in data distribution or communication or by problems in
+                                                                     interventions. The cost model of EcoStream should be tailored
+the mechanics of adaptation. Ra-Stream is a combination of
+                                                                     to the protocol and deployment of each experiment and the
+resource scaling, communication-aware subgraph partitioning
+                                                                     results cannot be extrapolated to other recovery architectures
+and fine-grained task scheduling [13]. When the input changes,
+                                                                     that were not evaluated.
+SAP-DPO dynamically partitions, adapts its update cycles and
+adjusts the sliding window [14]. These methods encourage             C. Agentic Diagnosis and Tool-Oriented Reasoning
+separating capacity pressure from distribution-related issues
+                                                                        Interestingly, RCAgent is a pretty close precedent since
+when interpreting streaming telemetry. They also limit any
+                                                                     autonomous operational diagnosis has been used with Alibaba
+broad novelty claim about adaptive monitoring or update
+                                                                     Cloud Flink jobs [19]. It provides its controller with tools for
+frequency.
+                                                                     collecting information and takes control of long observations
+   CAOM identifies the bottleneck operators from runtime
+                                                                     via snapshot keys, corrects malformed output and can conclude
+data and determines the time of migration, taking into ac-
+                                                                     a diagnosis. So the presence of an autonomous tool selection,
+count the accumulation of data in case of interruption [23].
+                                                                     efficient context management or a stopping action is not
+Therefore there are already direct precedents of the streaming
+                                                                     enough to characterize EcoStream. The proposed difference
+of bottleneck-sensitive interventions and the migration costs
+                                                                     relates to the criteria for acquiring evidence and stopping, and
+depending on time. DRRS deals with the problem of stateful
+                                                                     how that will impact executed interventions.
+scaling, which involves re-routing, record re-ordering and              ORACL is a combination of language-model root-cause
+state subdivision of migrating state [18]. Unlike picking a          reasoning and resource-allocation recommendations [24]. Its
+configuration, this is something to lessen the disruption when       inspected manuscript delegates numerical forecasting to an-
+a configuration has already been picked (scaling operation).         other component and mediates actions through a verification
+   It is important for the transition model of EcoStream. All        interface. Diagnosis before allocation, as well as separa-
+stateful adjustments do not need to be costed as full restarts;      tion of numerical prediction from language interpretation are
+the model should show the true path of execution of the              therefore design features that were inherited. The planned
+chosen engine and configuration. Similarly, identifying skew         comparison by EcoStream should not be about an agent being
+or an impaired worker is not effective remediation unless the        able to come up with an allocation recommendation, but
+common action catalogue has an intervention that can address         about whether another observation changes the preference for
+the incident. If no such action exists, a no-change or escalation    feasible action enough to make it worth the effort.
+outcome must be stated rather than claiming a repair.                   Evidence of streaming-control performance isn’t provided
+   Further scheduling and recovery efforts further solidify this     by scientific tool agents. SciToolAgent is a knowledge-graph
+boundary. To reduce task- and node-level stragglers, Ms-             assisted tool for retrieving and selecting scientific tools and
+Stream coordinates grouping, partitioning and placement [12].        executing scientific tasks, along with safety checks [35].
+Whereas Ns-Stream is focused on near source processing in            BioMedAgent breaks up the planning, coding and execution,
+the form of dynamic grouping, having published its implemen-         allowing interactive exploration and retrieval of successful
+tation in Storm [33]. Both give information about capacity and       experiences to build biomedical workflows [36]. They are
+distribution bottlenecks, but are not directly available in an un-   relevant only in context of the tool contracts, feedback and
+touched Flink executor. Any incident that cannot be distributed      experience organization. If a large tool graph or other agent
+(without assistance) is out of scope for a remediation claim or      roles are added to a small operational catalogue, they should
+should be explicitly escalated.                                      not be added unless there is evidence that the added complexity
+   The scope of recovery is one of the design variables. Takdir      of the tools helps to make decisions. It is a hypothesis
+et al. introduce partial snapshots and local recovery in Flink,      that success in biomedical or scientific workflows can be
+which recover a subset of operators instead of the whole Flink       transferred to latency sensitive streaming control.
+job [17]. A-FP4S parallelly distributes state fragments across          The need for a precise comparison is enhanced by more re-
+a peer-to-peer overlay network and parallel recovery adapts          cent diagnosis work. The scope published by TAMO explicitly
+to hardware heterogeneity [34]. These are mechanisms that            merges LLM diagnosis and multimodal observations in cloud-
+set up alternatives to global restoration. Nothing would be          native systems by using tools [22]. LocaleXpert translates
+invented by EcoStream, these are just ways of recovering             metrics, logs and traces into language-based descriptions and
+that are supported by the system, and the measurements can           leverages the local presence and expertise of specialist agents
+only be based on real restart, replay and backlog costs of the       to localize and interpret failures [37]. MA-RCA distinguishes
+deployed configuration.                                              diagnostic tasks and adds retrieval grounding and runtime
+   Those costs are further impacted by checkpoint protocol           validation of hypotheses [38]. This means that the use of tools,
+and execution architecture. CheckMate provides a comparison          multimodal evidence, specialist agents and hypothesis check-
+of coordinated, uncoordinated and communication-induced              ing are not “sufficient contribution statements” in themselves,
+checkpointing for streaming dataflows under various work-            but existing capabilities. Reconcile in detail with TAMO’s
+load conditions [16]. Scabbard is an example of single-node          inaccessible final method is still required.
+ECOSTREAM-AGENT                                                                                                                     5
+
+
+
+   CausalRCA offers a solution that is not based on LLMs,           E. Comparative Gap and Proposed Study Question
+teaching a weighted causal graph from metrics and ranking              The reviewed systems already cover proactive adaptation,
+fine-grained causal candidates [25]. This kind of diagnostic        constrained optimization, selective profiling, autonomous di-
+ranking alone does not assess the benefit of a repair performed,    agnosis, and recovery- or migration-aware execution. Their
+and the assumptions of an observational causal model need           strengths inspire a particular unanswered question for this
+to be verified. The diagnosis quality, the selection of the         study: under what conditions does an extra operational ob-
+action, the overhead of the investigation and the service           servation improve a stateful intervention enough to outweigh
+recovery after the intervention should be measured separately       collection and waiting costs? It is not a statement that all
+for the proposed study. It should not take a more convincing        previous controllers don’t have decision-sensitive acquisition,
+explanation as an indication of a better operational result.        but rather a research question.
+   Multimodal diagnosis is earlier than the latest LLM agents.         EcoStream would explore an acquisition and stopping policy
+Nezha conducts fine-grained root cause analysis on multi-           based on expected ’intervention loss’. The proposals for its
+modal observability data that is interpretable [21]. DiagFusion     evaluation should distinguish between this policy and the
+is the fusion of metrics, logs, traces, deployment information,     contribution of language interpretation and the transition-
+event representations, and graph learning, to help localize         cost modelling with matched diagnostic tools and actions. A
+faulty instances, and classification of failure type [20]. These    conventional diagnostic agent and deterministic processing of
+systems are based on the idea that different modalities might       the same evidence are necessary controls. The proposed benefit
+offer complementary evidence, but also offer strong non-            would be weakened if cheap telemetry already determines
+agentic comparators. Thus, for EcoStream, it is important to        the best action, if deterministic rules match the agent, or if
+evaluate the utility of sequential, action-sensitive acquisition,   investigation delays erase resource savings. These are potential
+not just a single-metric threshold, versus fixed multimodal         outcomes for the study and not exceptions that are cut from the
+fusion.                                                             study post testing. Priority for the specific mechanism remains
+   Cost-aware sequential observation is also a well-known           provisional until the closest final versions and implementations
+problem outside the field of operational diagnosis. The active-     are reconciled.
+feature-acquisition literature formalizes the selection of the
+next observation to be acquired and the decision on when
+                                                                    F. Scope of the Current Literature Evidence
+to stop, using model-based, model-free, and hybrid policies
+to balance predictive loss with acquisition cost [39]. So,             This is a specific comparison and not a systematic re-
+EcoStream can’t claim novelty for cost-aware acquisition            view. The bibliography focuses on recent papers dealing
+or stopping in general. Its smaller question is whether an          with methods and includes older published work when it
+operational observation is worth collecting when its possible       provides a foundation in the areas of resource-management,
+outcomes could change the preferred feasible intervention after     fault-tolerance, self-adaptation, benchmarking, multimodal-
+state-transition and recovery costs are considered.                 diagnosis, or evidence-acquisition. Several records were ex-
+                                                                    amined using abstracts from the publishers and published
+                                                                    manuscripts of the authors. TAMO is included with its pub-
+D. Sustainability and Measurement Boundaries                        lished identity and scope. Published versions are referenced
+   Flink also has implemented energy-aware scheduling. Li et        in the bibliography. Mechanism descriptions are limited to
+al. suggest an SLA-based scheduling strategy along with an          inspected support, and reported results from the literature are
+inter-node and intra-node load balancing approach [40]. The         distinguished from the proposed EcoStream framework.
+motivation for the scheduling of the abstract has been reviewed
+and found to be suitable but the instrumentation details are not                         III. M ETHODOLOGY
+sufficient to allow for an independent physical-energy assess-        The experiment begins when the runner signals an alert.
+ment. So resource allocation and energy consumption should          The alert tells each supervisory policy that it may act. It
+therefore always be differentiated quantities in comparisons.       carries no fault label, start time, or duration. Policies receive
+   Colangelo et al. show how to orchestrate AI workloads with       the same bounded observation and may select a diagnostic
+a grid-oriented approach with power control, pausing and re-        tool, propose a feasible intervention, keep the configuration,
+source reallocation, while adhering to performance-flexibility      or escalate. After an intervention, a common verifier checks
+tiers [41]. This is a precedent for physical-measurement, not       the live job and can restore the previous configuration. Alert
+a direct streaming-controller baseline – some AI-job service        detection itself lies outside this comparison. The native Flink
+promises allow for some level of throughput reduction, while        autoscaler operates under its own control loop.
+EcoStream’s proposed exact-query evaluation maintains se-
+mantics along with offered load. Each of the metrics (allo-
+cated core-seconds, consumed CPU, instantaneous power, total        A. Design Rationale and Problem Formulation
+energy and carbon emissions) responds to various questions.           EcoStream supervises a stateful streaming job during a finite
+Without suitable physical instrumentation, the present study        episode. Let E be the evidence available at a decision point
+will aim at resource efficiency and service quality; sustainabil-   and h ∈ H a bottleneck hypothesis. The set Af (E) contains
+ity remains a motivation rather than a measured energy-saving       actions a that pass feasibility checks and have cost estimates.
+claim.                                                              Correctness, host capacity, recovery, and rollback requirements
+ECOSTREAM-AGENT                                                                                                                        6
+
+
+
+are checked before scoring. Let q ∈ Qf (E) be a supported             again when the result arrives. Otherwise it stops and proceeds
+diagnostic query and z ∈ Zq one of its possible outcomes.             to action selection or escalation. The executor still revalidates
+   Demeter treats CPU and memory as optimization objec-               the chosen action against live preconditions.
+tives subject to latency and recovery constraints [7, Sec. 2].           For example, suppose capacity pressure and sink throt-
+EcoStream defines a dimensionless operational cost for each           tling are equally likely. Under the two hypotheses, scaling
+feasible action and hypothesis by grouping its weighted effect        has normalized costs (2, 8), and holding the configuration
+estimates as follows.                                                 has costs (8, 2). Either action costs 5 in expectation before
+          J(a, h) = Jalloc + Jservice + Jtransition                   querying. Suppose a query has two equally likely outcomes,
+                                                                      each assigning probability 0.8 to its indicated hypothesis. The
+                    + Jrecovery + Jbacklog + Jfailure
+                                                               (1)    controller can scale after the capacity outcome and hold after
+                    X       xk (a, h)                                 the sink outcome, for an expected cost of 3.2 in each case. If
+                  =    wk             .
+                               sk                                     C(q) = 0.5, Eq. (3) gives a net value of 5 − 3.2 − 0.5 = 1.3.
+                      k∈K
+                                                                      These values are illustrative.
+Here K indexes predicted effects, xk (a, h) is the estimate in its
+                                                                         The primary outcome is allocated CPU core-seconds per
+original units, sk > 0 is a reference scale in the same units, and
+                                                                      correctly processed event over a common episode plus
+wk ≥ 0 sets the relative importance of that effect. For example,
+                                                                      backlog-clearance interval, or a common timeout. It is inter-
+dividing allocated CPU core-seconds by its reference scale
+                                                                      preted only with the correctness, latency-SLO, and clearance
+gives a dimensionless CPU contribution before weighting. The
+                                                                      outcomes. Consumed CPU, allocated memory, query-valid
+six groups cover resource allocation and use, tail latency and
+                                                                      p99 output latency, violations, recovery and clearance time,
+SLO violations, action execution, checkpoint/restoration and
+                                                                      ineffective changes, rollbacks, controller time, diagnostic calls,
+rollback, backlog clearance, and failure risk. The full effect
+                                                                      and hosted-model tokens and latency are secondary outcomes.
+vector and the choice of scales and weights are described in
+Section III-F.
+   Rothery et al. formulate Bayesian action selection as maxi-        B. System Architecture and Execution Environment
+mizing expected utility under uncertainty [42, Eq. (1)]. Setting         Figure 1 shows the policy-independent architecture. An
+utility to −J and restricting the choice to screened actions          episode runner fixes the workload seed, scenario, policy order,
+gives EcoStream’s action rule with the current evidence.              and manifest. A bounded observation adapter presents cheap
+                                  X                                   telemetry and approved diagnostic results. The evidence inter-
+          a∗ (E) = arg min             p(h | E)J(a, h).         (2)
+                        a∈Af (E)                                      preter forms supported explanations, while numerical models
+                                   h∈H
+                                                                      estimate calibrated posteriors, query outcomes, and action
+The posterior p(h | E) weights each hypothesis by its proba-          effects. The decision engine applies Eqs. (2) and (3). Supervi-
+bility given E. The sum is the expected cost of committing to         sory interventions share a guarded executor and verifier. The
+a now, so a low-probability hypothesis can still influence the        native autoscaler changes parallelism through the Flink opera-
+decision if an action is costly under that hypothesis.                tor. All policies share the runtime and episode measurements.
+   Rothery et al. define the expected value of sample in-                The experimental testbed is a single physical host with
+formation as the gain obtained by choosing after observing            an Intel Core i9-14900KF (24 physical cores, 32 logical
+new data, averaged over the possible data. Subtracting the            processors), 64 GiB of system memory, and an RTX 4090 with
+cost of obtaining the data gives the expected net benefit of          24 GiB of VRAM. The GPU is outside the local controller-
+sampling [42, Eq. (10) and p. 280]. EcoStream applies this            compute boundary when a hosted language model is used. The
+principle to one diagnostic query at a time using expected            software stack comprises Windows 11, WSL2, a Linux Docker
+cost.                                                                 Engine, a single-node k3d Kubernetes cluster, Flink 1.20.5,
+    V (q | E) = min E[J(a, h) | E]                                    Java 17, Flink Kubernetes Operator 1.16.1, one Kafka broker
+                 a∈Af (E)
+                                                                    in KRaft mode, and Prometheus-compatible monitoring. The
+                 − Ez|E,q min E[J(a, h) | E, q, z]         (3)        resulting evidence is limited to single-host operation and does
+                            a∈Af (E)                                  not establish multi-host scalability.
+                 − C(q).                                                 Cheap metrics are sampled every 5 s and summarized over
+                                                                      a trailing 60-s window. Kubernetes requests and limits are
+The first term is the cost of acting now. The second averages
+                                                                      recorded for the instrumented runtime components. A memory
+the best attainable cost after each hypothetical result, weighted
+                                                                      pilot increases the tested working set in prespecified steps,
+by its predictive probability p(z | E, q). The minimum
+                                                                      checks for host paging, container eviction, missed checkpoints,
+inside this average allows the preferred action to vary by
+                                                                      and measurement distortion, and selects the largest stable
+outcome. During this lookahead, EcoStream holds Af (E) and
+                                                                      ceiling while retaining at least 24 GiB for Windows and
+the action-cost table fixed and updates only the hypothesis
+                                                                      development tools.
+probabilities. The final term, C(q), is the expected incremental
+collection and delay cost in the same normalized units. If
+one action minimizes cost under every possible outcome, the           C. Observation and Diagnostic-Tool Model
+first two terms cancel by the law of total expectation and the           An Observation contains its timestamp, metric-window
+query has no positive net value. EcoStream selects the budget-        bounds, topology, active configuration, scalar metrics, and
+feasible query with the largest positive V (q | E) and scores         references to raw evidence. Cheap telemetry includes offered
+ECOSTREAM-AGENT                                                                                                                                           7
+
+
+
+       controller and experiment harness
+                                                                                                                  data plane and controlled disturbance
+
+                                         Bounded              Evidence                                  Shared guarded
+            Episode runner                                                       Decision engine
+                                    observation adapter      interpreter                                    executor              Stateful runtime
+          common alert, seed                                                       query value,
+                                       5-s samples,       deterministic or                               catalogue and           Kafka, Flink, sink
+           and policy order                                                      stopping, action
+                                       60-s window        provider-backed                                preconditions
+
+                                                                                      Action-                                        Immutable
+                                      Diagnostic tools       Calibrated                                   Verifier and             evidence store
+                                        skew, sink,                                effect model
+                                                          query/posterior                                   rollback                raw records
+                                     worker, checkpoint                          checkpoint size,
+                                                              model                                       correctness,             and outcomes
+                                                                                backlog, transition
+                                                            p(h | E),                                    SLO, backlog
+                                                           p(z | E, q)
+                                                                                                                                  Private incident
+                                                                                                                                      injector
+                                                                                                                                   schedule and
+                                                                                                                                   labels hidden
+
+
+
+Fig. 1. EcoStream-Agent experimental architecture. Solid arrows carry observations or commands. Dashed arrows carry measured feedback. Incident schedules
+and labels remain private to the runner. The hosted supervisors share the guarded execution path. Native autoscaling uses the Flink operator on the same
+runtime.
+
+
+and completed rates, busy/backpressured/idle time, CPU and                       •  transition recovery: current degradation is dominated by
+memory allocation and consumption, checkpoint state, restart                        an ongoing/recent transition or backlog clearance; and
+count, watermarks, output eligibility, and backlog. The adapter                   • unsupported or unknown: present evidence and actions
+rejects a window whose timestamps are inconsistent or whose                         cannot safely resolve the incident.
+topology/configuration snapshot is incomplete.                                Each retained explanation cites supporting and contradicting
+   Every diagnostic tool has a stable identifier, supported                   evidence identifiers. The posterior p(h | E) is produced by a
+hypotheses, result schema, timeout, maximum input age,                        calibrated numerical model or a frozen deterministic likelihood
+and declared collection scope. A ToolResult records                           table. The hosted interpreter returns ranked hypotheses, evi-
+the requested observation, measured facts, start and finish                   dence identifiers and a proposed next query. Its first-ranked
+times, duration, local CPU/memory accounting when avail-                      hypothesis updates the posterior through a likelihood table
+able, API/token accounting where applicable, status, error,                   fitted from labeled development observations. Invalid replies
+and immutable evidence references. Failure, timeout, staleness,               end investigation.
+and schema violation become explicit outcomes; they are not
+interpreted as evidence that the system is healthy.
+                                                                              E. Action Catalogue and Feasibility Constraints
+   The bounded tool set examines: (i) operator/subtask back-
+pressure and skew; (ii) sink responsiveness and throttling;                      The shared catalogue contains operator parallelism from a
+(iii) worker health and resource saturation; (iv) checkpoint                  frozen tested set, TaskManager CPU/memory profiles within
+duration, failures, age, and state size; and (v) a limited log                the host-safe region, checkpoint intervals satisfying the fixed
+summary over the declared time window. A candidate query                      recovery requirement, no change, and escalation. It deliber-
+is unsupported if its adapter, schema, query-outcome model,                   ately excludes arbitrary shell, Kubernetes, or Flink commands.
+or cost model is absent. Unsupported queries are removed                      Each supervisory controller proposes an action identifier and
+before calculating Eq. (3). The provider abstraction permits                  settings from the same versioned catalogue.
+either deterministic parsing or a hosted language model; a                       Immediately before scoring and again before execution,
+provider failure invokes the deterministic path using only                    the guard checks catalogue membership, host CPU/memory
+already collected evidence.                                                   capacity, tested bounds, job health, evidence freshness,
+                                                                              cooldown, active transition state, Flink/operator support, re-
+D. Competing Bottleneck Hypotheses                                            covery limit, savepoint or other rollback availability, and
+                                                                              action-specific preconditions. A setting equal to the active
+   The finite hypothesis space contains the following opera-
+                                                                              setting is not counted as a resource change. Allocation sav-
+tional causes so that their evidence and action consequences
+                                                                              ings begin only when the runtime reports that the corre-
+can be calibrated and audited:
+                                                                              sponding capacity was released. Each injected incident must
+   • capacity pressure: processing capacity is insufficient for
+                                                                              have at least one supported shared action or an explicit no-
+     offered load;
+                                                                              change/escalation outcome; detecting a cause is not credited
+   • load skew: a minority of partitions/subtasks dominates
+                                                                              as remediation when the catalogue cannot address it.
+     while aggregate capacity is not the sole cause;
+   • sink throttling: downstream service limits output and
+     propagates backpressure;                                                 F. Action-Effect and Transition-Cost Models
+   • checkpoint pressure: checkpoint or storage behavior in-                     For each intervention and hypothesis, the development table
+     terferes with processing;                                                estimates episode resource allocation and use, output latency,
+   • worker degradation: a worker is slow, unstable, or                       violation duration, clearance, transition time, rollback, and
+     resource-constrained;                                                    failure risk. The assignment record survives a rejected action,
+ECOSTREAM-AGENT                                                                                                                                                8
+
+
+
+a failed restore, and missing telemetry. Each field has its own                                     Current bounded
+                                                                                                      evidence E
+observed count. A timeout leaves the recovery endpoint un-                                     and feasible sets Af , Qf
+resolved. The analysis reports the number assigned, executed,
+rolled back, and measurable alongside estimates. Measurement                                         Minimize expected
+gaps clustered around restarts can bias conditional means even                                          action cost
+                                                                                                          Eq. (2)
+when recorded explicitly.
+   Reference scales and weights in Eq. (1) are fixed before                                            Score unused
+held-out evaluation. The sensitivity analysis varies the weights                                     supported queries
+                                                                                                          Eq. (3)
+to test how the trade-off among effects changes the decisions.
+Hard correctness and recovery requirements remain feasibility
+checks. Hosted-model tokens and latency are reported sepa-
+                                                                                                     Positive net value               Acquire q ∗ ; validate
+rately because remote compute is outside the host boundary.              invalid/failed tool            and within
+                                                                                                                               yes
+                                                                                                                                        result z; charge
+Elapsed query time contributes to the delay cost in Eq. (3).                                              budget?                    measured cost and delay
+
+   For transition and recovery estimates, the agent uses the
+latest completed checkpoint size reported by Flink and the                                                    no
+
+backlog observed before the decision. Checkpoint bytes are                                        Commit a∗ (E), no
+                                                                                                 change, or escalation;
+a proxy for restoration work. Recovery in the fitted table                                      revalidate preconditions
+measures elapsed time from executor entry to verification,
+excluding the measured configuration transition and rollback                                        Execute through
+                                                                                                 shared adapter; verify
+intervals. It includes savepoint preparation and verification                                      correctness, SLO,
+overhead. Within each action–hypothesis cell the estimator                                      backlog, and allocation
+takes the mean of the three closest development observations
+(including distance ties), using log-transformed checkpoint
+bytes and backlog scaled by their development ranges. With                                              Verification
+                                                                                                          passes?
+fewer than four usable observations, constant features, an out-
+                                                                                               yes                        no
+of-range value, or a missing or stale checkpoint (over 120 s),
+                                                                                Retain action                              Rollback if safe;
+it uses the pooled cell mean. The bounds for the pooled and                     and evidence                              otherwise escalate
+state-dependent estimators use separate residuals from disjoint
+calibration episodes. Unobserved calibration recoveries have        Fig. 2. Action-sensitive evidence acquisition and guarded execution.
+an unbounded upper residual. Changing actions require a             EcoStream repeats diagnosis only when the best supported query has positive
+                                                                    estimated intervention value after collection and delay cost. Dashed flow is the
+supported bound and complete safety evidence. The study             deterministic fallback; it cannot bypass the shared guard, verifier, or rollback
+compares these estimators with the same executor and reports        path.
+how often the local estimator was applicable.
+                                                                    malized posteriors, stale evidence, impossible outcomes, and
+G. Action-Sensitive Evidence Acquisition and Stopping               tool/API failure.
+   The initial posterior p(h | E) is calibrated on dedicated           Investigation stops when the best supported query has
+episodes. For query lookahead, the scorer uses a discrete           V (q | E) ≤ 0, no supported query remains, the count or delay
+likelihood p(z | h, q) fitted on development episodes with          budget is exhausted, all plausible hypotheses induce the same
+smoothing. This approximates the outcome distribution as            feasible action, an urgent safety constraint requires immedi-
+independent of earlier evidence once the hypothesis and query       ate handling, or invalid state invokes deterministic fallback.
+are given. ForPeach possible result, the scorer computes            Queries with equal value are ordered by lower collection cost
+p(z | E, q) = h p(z | h, q)p(h | E) and uses Bayes’ rule            and then by stable query identifier.
+to obtain p(h | E, q, z) = p(z | h, q)p(h | E)/p(z | E, q)             Figure 2 makes the central distinction explicit: a diagnostic
+when the denominator is positive. Continuous observations           step is justified by its expected effect on the feasible inter-
+are discretized with frozen thresholds. The likelihood table        vention, not by uncertainty reduction alone. Every exit from
+pools missing or unusable observations into an unavailable          the acquisition loop reaches the same guard and post-action
+category, while tool records retain detailed status. The profiled   verification path, so tool or provider failure cannot silently
+query cost C(q) is the mean of normalized elapsed time plus         create a less constrained controller.
+normalized local CPU time. The longest profiled duration for
+the query is used to check the remaining time budget.               H. Guarded Execution, Verification, and Rollback
+   Calibration is checked at the episode decision level using          The executor revalidates the proposal schema, observation
+Brier score, log loss, calibration plots/bins, and coverage of      identifier, catalogue version, requested settings, feasibility,
+action-effect intervals. Decision quality is checked separately:    preconditions, cooldown, and rollback point immediately be-
+calibration alone does not establish operational benefit. Unit      fore mutation. A stale proposal is rejected and triggers re-
+and simulation cases cover identical actions under all query        observation. Requested and applied settings, action times-
+outcomes, an outcome-dependent action switch, a collection          tamps, runtime responses, and failures are stored even when
+cost that reverses query selection, exhausted budgets, unnor-       the action is ineffective.
+ECOSTREAM-AGENT                                                                                                                               9
+
+
+
+   Verification uses a fixed post-action window and the same                  times. Flink will compute event-time counts of impressions
+measurement code for every policy. It checks job running                      per campaign and total conversions per window from records
+state, output correctness, input/output accounting, eligible-                 delivered through Kafka. Matched policies will receive iden-
+output latency, backlog direction and clearance, checkpoint                   tical traces, pacing, partitioning, and incident schedules. The
+health, observed allocation, and the common scenario timeout.                 controller models, prompts, and action bounds will be frozen
+An action is ineffective if it completes but misses its declared              before replay, and outcomes will be reported separately from
+operational criterion; it is unsafe if correctness or another hard            the controlled synthetic study.
+requirement fails.                                                               The replay operationalizes three big-data dimensions. Vol-
+   Unsafe actions trigger rollback if the rollback point remains              ume is the number of events and serialized bytes replayed
+valid. Rollback is checked with the same correctness and                      per slice. Velocity is assessed using the offered, broker-
+health oracles. A failed rollback is retained as a failed outcome             acknowledged, and processed event rates under recorded and
+and escalated. If an executor call fails after a mutation may                 accelerated pacing, together with latency and backlog. Variety
+have occurred, the verifier first determines actual state and                 is represented by the two event types from the same source,
+then attempts rollback; it does not assume that an exception                  with different fields, timestamp semantics, and windowed
+implies no change. A provider failure or unavailable diagnostic               aggregates. Veracity is assessed within the released sample.
+ends investigation. The numerical selector uses the evidence                  Preprocessing checks timestamps and identifiers, excludes
+accumulated so far, including any earlier valid interpretation.               malformed or conflicting records with logged reasons, and
+The audit retains the failure reason.                                         reconciles source and replay counts, including repeated con-
+                                                                              version references. An independent batch calculation over the
+                                                                              exact emitted events will check Flink output. The source’s sub-
+I. Workloads, Scenarios, and Incident Injection
+                                                                              sampling and anonymization limit what these checks establish
+   1) Controlled synthetic workloads: The primary workload                    about the original advertising traffic.
+family uses generated impression and click events in three                       3) Shared instrumentation and incidents: Workload man-
+controlled queries spanning a windowed join, keyed aggre-                     ifests freeze query semantics, event-time rules, allowed late-
+gation, and stateful/windowed processing. Their query struc-                  ness, serialization, partitioning, and state backend. Synthetic
+tures are inspired by Nexmark’s continuous auction-stream                     sources use controlled seeds. For both generated and re-
+pipelines [43]. The Yahoo Streaming Benchmark (YSB) con-                      played traces, sources persist emitted identifiers, event times,
+tributes a separate synthetic campaign-count workload. The                    partitions, and offered-rate schedules. Sinks persist output
+selected upstream revision and its Apache-2.0 notices are                     identifiers, values, event/window identity, eligibility time, and
+recorded [44]. The local Flink 1.20.5 adaptation uses a deter-                arrival time. Each query uses an independent reference oracle
+ministic campaign lookup and a file audit sink. Any external                  over the exact trace. Source and sink capacity are provisioned
+benchmark claim about YSB requires a comparison against                       and measured separately, and a capacity check must confirm
+the upstream query semantics.                                                 that both can sustain the tested offered load without becoming
+   2) Held-out replay of real advertising events: The planned                 unintended bottlenecks.
+external evaluation uses Criteo AI Lab’s Criteo Attribution                      Six scenarios are defined: nominal operation, sustained
+Modeling for Bidding Dataset.1 Criteo describes the archive                   traffic burst, load skew, sink throttling, checkpoint/storage
+as an anonymized, subsampled record of 30 days of historical                  pressure, and worker degradation. Each injector has a private
+display-ad traffic and reports approximately 16.5 million im-                 schedule and labels. The runner can apply them to the data
+pressions and 45,000 conversions. Each source row records an                  plane, but controller adapters expose only genuine runtime
+impression. Preprocessing will assign each impression a stable                consequences. Static tests verify that injector fields are absent
+identifier based on its source row and emit it with its recorded              from controller-facing schemas, and live contamination checks
+timestamp and anonymized campaign key. It will construct                      search controller evidence, prompts, logs, and environment
+a separate conversion event from the recorded conversion                      variables for labels or future schedule information.
+timestamp and identifier, collapsing repeated references to the
+same conversion. The replay uses only the fields needed for
+these two event types. Click and attribution labels attached to               J. Comparison Policies and Ablations
+impression rows are excluded from the stream.
+   Disjoint chronological slices within the impression times-                    All policies in a matched block receive the same offered
+tamp range will be declared before model fitting. Events are                  traffic and incident schedule. The two hosted supervisors share
+included by their own timestamps, and conversions outside the                 the initial telemetry, diagnostic tools, action selector, guard
+selected interval are excluded even if they are referenced by                 and verifier. The native autoscaler receives its own operator
+an in-slice impression. The producer will preserve event-time                 metrics.
+intervals and timestamp order with deterministic tie-breaking.                  1) Tuned fixed configuration selects one development-set
+A declared pacing multiplier controls wall-clock interarrival                      configuration per workload family and never investigates
+                                                                                   or changes it within an episode.
+   1 Criteo AI Lab provides the dataset documentation and a revision-pinned
+                                                                                2) Flink autoscaler uses the operator’s documented utiliza-
+archive under CC BY-NC-SA 4.0. The release accompanies Diemert et al.,
+Attribution Modeling Increases Efficiency of Bidding in Display Advertising        tion, stabilization, restart-time, catch-up, and effective-
+(2017).                                                                            ness settings; the exact version and values are frozen.
+ECOSTREAM-AGENT                                                                                                                     10
+
+
+
+  3) Constrained numerical optimization chooses the feasible        The integrals give CPU core-seconds and memory GiB-
+     action with minimum predicted cost from cheap teleme-          seconds. The measurement code multiplies each sampled
+     try, without agentic diagnostic queries.                       request by the elapsed time until the next sample, clipping
+  4) Conventional agentic diagnosis lets the hosted inter-          sample intervals to [t0 , t1 ], and sums these contributions.
+     preter select a probe or stop. After a probe it supplies       The allocation sum covers the source, broker, Flink job and
+     the observed value when another probe fits the budget.         workers, operator and monitoring pods. An opening snapshot
+     The numerical selector chooses the intervention.               anchors the interval. The runner checks component presence,
+  5) EcoStream selects further evidence only by positive            scheduled worker counts against operator-reported replicas,
+     intervention value in Eq. (3) and then uses the same           and gaps between samples. An episode with incomplete cov-
+     numerical action selector.                                     erage is ineligible for the CPU comparison. Limits, consump-
+   The Demeter-informed numerical policy is described as an         tion, controller CPU time and hosted inference overhead are
+adaptation unless its published mechanism and implementation        reported separately.
+are reproduced without material omission [7]. The conven-              For an episode that passes the correctness, service, and
+tional agent baseline is informed by bounded tool selection         accounting checks, the primary outcome is Rcpu /Ncorrect .
+and finalization in RCAgent, but uses this study’s tools and        The denominator is the count of non-marker input events
+executor [19]. These labels therefore do not imply reproduced       acknowledged by the broker and verified through the query’s
+results from either source.                                         correctness oracle. Joins and aggregations can produce a
+   The main agent comparison holds the interpreter, evidence        different number of output rows from the same input count.
+interface, numerical action selector, action catalogue, and            For a windowed result, latency begins when that result
+verifier constant. At each query the audit records its esti-        becomes semantically eligible, not when the window was
+mated value and collection time, as well as the preferred           created. Unavoidable window duration is reported separately.
+action before and after the observation. Paired operational         Backlog is emitted input minus terminally processed input
+outcomes determine whether changing the action paid for             under the query’s exact semantics. Clearance occurs when
+the investigation. Two matched ablations compare language-          backlog returns to the declared tolerance and stays there for
+model and deterministic interpretation, and state-conditioned       the stability window.
+and pooled transition estimates. The planned matrix retains            Correctness compares deterministic keyed/windowed sum-
+three seeds and five core policies across all workload, scenario,   maries and event identifiers with the reference oracle. Missing,
+and state-size cells. The two ablations use two scenario strata     duplicate, or semantically shifted output fails the episode.
+selected from development evidence before protocol freeze.          Exactly-once claims are not inferred from a configured check-
+Matched blocks vary the working set under the same offered          point mode; they are checked at the output. Incomplete runs,
+rate and incident and report the measured checkpoint sizes          timeouts, and correctness failures retain raw evidence and are
+and backlogs. Both language-model arms request an initial in-       analyzed as failures. Resource efficiency is not reported as
+terpretation. EcoStream values subsequent probes numerically.       favorable when it was achieved by dropping output or violating
+The conventional agent can ask the interpreter which probe to       a hard constraint.
+take next. Both have at most two probes and 30 seconds per
+decision. We record attempted calls, elapsed time and reported      L. Development, Calibration, and Held-Out Protocol
+tokens. The completed local pilot used the same Gemma 4
+12B Instruct, quantized to Q4_0, for both arms on an RTX                Figure 3 summarizes the separation between model selec-
+4090. Sampling used temperature zero and disabled reasoning         tion and final comparison and the invariants held within each
+mode. The earlier hosted pilot used Gemini 3.5 Flash-Lite and       paired block. After protocol freeze, evidence from a held-out
+a separately fitted diagnostic model.                               episode may affect that episode’s online decision, but it cannot
+                                                                    update shared thresholds, models, prompts, or action bounds
+                                                                    used by later policies.
+K. Outcomes, Measurement Boundaries, and Correctness                    The unit for paired inference is the workload, incident, state
+                                                                    size and traffic trace shared by the policies. Each block re-
+   Demeter reports cumulative CPU and memory use for the
+                                                                    ceives a distinct generator seed. Before fitting, generator seeds,
+target job and its profiling jobs [7, Sec. 3.5.3 and Fig. 6].
+                                                                    scenario parameters, state sizes, and workload variants are par-
+EcoStream defines cumulative requested allocation over its
+                                                                    titioned into development, calibration, and held-out manifests.
+own measurement boundary. The episode starts at t0 before
+                                                                    Development episodes select action bounds, diagnostic thresh-
+the disturbance and ends at t1 after backlog clearance and
+                                                                    olds, cost weights, and policy hyperparameters. Calibration
+its stability window, or at the common timeout. For each
+                                                                    episodes fit posterior and prediction-interval calibration. The
+instrumented component i, ci (t) is requested CPU in cores
+                                                                    Criteo slices, external benchmark cases, unfamiliar scenario
+and mi (t) is requested memory in GiB.
+                                                                    combinations, and hardware-transfer outcomes are reserved for
+                           X Z t1                                   held-out evaluation after protocol freeze.
+                   Rcpu =          ci (t) dt,                           Policy state, prompts with mutable memory, job state, Kafka
+                             i   t0
+                                                             (4)    topics, savepoints, and derived artifacts are reset or uniquely
+                            X Z t1                                  namespaced between independent episodes. Within each
+                  Rmem =              mi (t) dt.
+                             i   t0                                 matched block, policies use the same workload/scenario/seed
+ECOSTREAM-AGENT                                                                                                                                                             11
+
+
+
+   model-selection boundary                                                                           matched-comparison boundary
+
+
+                                                                                                                                           Failure-aware analysis
+             Development                         Calibration                Protocol freeze               Paired held-out blocks            validity gate, paired
+       fit query/action models;             calibrate p(h | E),         hash prompts, models,                 same workload,                   differences and
+      choose action bounds, cost          query outcomes, intervals,     catalogue, manifests,             incident, trace, initial         intervals, sensitivity,
+      scales, and policy settings          and decision thresholds     metrics, and stopping rules        conditions and timeout            advance/revise/no-go
+
+
+
+            Episode-level partitions;                                                                     Randomized policy order within    Injector schedules and labels
+          no held-out rows leak into                                                                         each matched block; job,       remain private; only genuine
+         fitting or threshold selection                                                                     Kafka, policy memory, and        runtime consequences cross
+                                                                                                           outputs reset or namespaced        the observation boundary
+
+
+
+
+Fig. 3. Development and calibration use disjoint trace seeds. Before held-out evaluation the protocol freezes model settings, assignments and analysis rules.
+Each block shares an incident trace, workload and measurement procedure. Unstarted assignments and interrupted attempts remain visible in the analysis.
+
+
+
+and are run in randomized order. A pre-run isolation check                           before freeze. The protocol fixes the matrix and resource
+rejects reused episode identifiers, nonempty output locations,                       budget before held-out evaluation.
+or surviving state not explicitly declared by the protocol. Lim-
+ited compatibility checks may exercise held-out infrastructure
+                                                                                     N. Reproducibility and Run Provenance
+but cannot reveal incident outcomes and must be common to
+all policies.                                                                           Each run writes a versioned RunManifest containing
+                                                                                     source and configuration hashes, container image digests,
+                                                                                     workload/scenario/seed, policy and ablation, model provider
+M. Repetitions, Paired Uncertainty, and Analysis                                     and version, prompt hashes, hardware/environment manifest,
+                                                                                     action-catalogue version, calibration snapshot, timestamps, ev-
+   Each feasibility pilot scheduled 24 join episodes. Sink
+                                                                                     idence locations, deviations, and terminal status. For real-data
+throttling and worker degradation each had three indepen-
+                                                                                     replay it also records the archive revision and verified check-
+dent traces. Each trace was replayed under language-model
+                                                                                     sum, preprocessing version, slice boundaries, replay pacing
+EcoStream, conventional language-model diagnosis, determin-
+                                                                                     and ordering rules, and source and emitted counts by event
+istic EcoStream, and the native autoscaler. The common su-
+                                                                                     type. Git revision alone is insufficient when the tree is dirty,
+pervisory alert occurred at 150 s, 30 s after disturbance onset.
+                                                                                     so relevant content hashes are also stored. A provider cannot
+The supervised action catalogue admitted hold steady in these
+                                                                                     be changed without producing a different manifest.
+diagnostic pilots. Development checks evaluated changing
+                                                                                        Raw source/sink records, telemetry, tool responses,
+actions separately. A follow-up diagnostic comparison assigns
+                                                                                     prompts/responses where policy permits retention, executor
+both language-model policies to twelve new traces across join,
+                                                                                     logs, and manifests are immutable after run completion. De-
+aggregation and stateful-window workloads, with two traces
+                                                                                     rived data, tables, and figures are regenerated by versioned
+per workload and disturbance. It keeps the fitted diagnostic
+                                                                                     scripts into separate locations. Secrets are read only from local
+model and reports additional probe counts for traces on which
+                                                                                     environment variables or secret stores and are never serialized.
+both agents reached a decision. All assignments contribute to
+                                                                                     Failed and incomplete runs are retained. A dated deviation log
+the reported service outcomes.
+                                                                                     records the rationale, affected runs and claims, and whether
+   The assignment ledger distinguishes unstarted, interrupted                        reruns are required.
+and completed episodes. Interrupted attempts count as un-                               Protocol freeze requires functioning streaming jobs and
+successful. We report attempted and paired denominators                              correctness oracles, reconciled allocation and consumption
+and compare CPU efficiency only when both policies pass                              accounting, passed leakage tests, operational comparison poli-
+correctness, latency, clearance and accounting checks. Primary                       cies, and a completed pilot from which the repetition count
+comparisons use paired episode-level differences, standard-                          and resource budgets can be set. Pilot outcomes are reported
+ized or ratio effect sizes where appropriate, and confidence                         regardless of direction and are not pooled with held-out
+intervals. For the small pilot, raw paired differences and                           main-study results. Any change to the mechanism, thresholds,
+exact/randomization or bootstrap intervals receive more weight                       prompts, action bounds, or analysis after the pilot defines a
+than asymptotic p-values. The main study declares its family of                      new study version and requires new development and calibra-
+primary contrasts and multiplicity correction before execution.                      tion evidence. An unfavorable or inconclusive pilot may lead
+   The current main-study draft assigns three traces per cell                        to a documented no-go decision, but it is retained as part of
+across three workloads, six scenarios and two candidate state                        the study record.
+sizes. The 108 matched blocks contain five core policies,
+yielding 540 assignments. Deterministic interpretation and
+pooled transition estimates add 72 ablation assignments in                                           IV. P RELIMINARY T ESTBED R ESULTS
+two candidate scenarios, for 612 assignments in two parts of                           A live development rehearsal exercised the join workload
+306. Development measurements must confirm the state-size                            and the post-alert observation path. Kafka acknowledged
+contrast, the intervention calibration and the ablation scope                        260 input events over 65 s. Flink emitted all 585 expected
+ECOSTREAM-AGENT                                                                                                                   12
+
+
+
+impression–click pairs, with no missing or duplicate pairs, and                                 TABLE III
+the backlog cleared. During the episode the runner injected a       L OCAL G EMMA FEASIBILITY PILOT. E ACH POLICY WAS ASSIGNED THREE
+                                                                        RUNS PER DISTURBANCE . P ROBE COUNTS INCLUDE ADDITIONAL
+50-ms sink delay for 25 s. The prescribed policy held the                  DIAGNOSTIC TOOL CALLS ACROSS BOTH DISTURBANCES .
+configuration fixed. At the decision point the agent interface
+reported a backlog of 67 inputs and a completed checkpoint                  Policy                     Sink    Worker   Probes
+of 8,771 bytes. Four of five profiling probes returned a value                                        passes   passes
+in 0.58 s of total collection time. The worker-health probe                 EcoStream + Gemma           0/3       3/3       0
+                                                                            Conventional + Gemma        0/3       2/3      51
+requires two workers and the job had one. Whole-episode                     Deterministic EcoStream     0/3       2/3       0
+p99 eligible-output latency reached 5,711 ms against the                    Flink autoscaler            0/3       2/3       0
+1,000-ms target. This single development episode measures
+the observation path and service outcome under an assigned
+policy. It supplies no paired estimate of diagnostic benefit.       comparison of investigation overhead under hold steady. They
+   We checked whether the executor could detect a service           leave the value of evidence for choosing a changing action
+violation and restore the previous configuration while events       unestimated.
+continued to arrive. Two paced aggregation runs on the local
+Kafka–Flink testbed used the same seed and offered two events       B. Nominal coverage and intervention feasibility
+per second. Each run prescribed a change from a 30-s to a 60-s
+                                                                       Eleven of twelve nominal episodes passed across join,
+checkpoint interval. The independent batch oracle recalculated
+                                                                    aggregation, and stateful-window workloads at 24 events per
+the expected outputs from the acknowledged inputs. Table II
+                                                                    second. Their whole-episode p99 latency ranged from 346
+includes both runs.
+                                                                    to 468 ms. The remaining stateful-window episode lacked
+                           TABLE II                                 a latency measurement after a Kubernetes query failed. The
+ PACED CHECKPOINT CHECKS WITH A 1,000- MS P 99 LATENCY TARGET.      checkpoint measurements varied across traces at the same key
+       O UTPUT COUNTS GIVE OBSERVED / EXPECTED RECORDS .            count. For the join, the observed checkpoint sizes overlapped
+          Offered traffic duration          100 s     165 s         between the 16-key and 128-key settings, which motivates
+          Input events                        200       330         validating the measured state-size contrast before the held-out
+          Final outputs                     40/40     68/68         runs.
+          Post-change p99 (ms)              1,211     1,240
+          Rollback-window p99 (ms)     unavailable      816            Four hold-steady assignments and four changing-action as-
+          Whole-episode p99 (ms)           14,770    11,921         signments were run as paired development checks. All four
+          Backlog clearance verified           no       yes         hold-steady assignments passed. The two checkpoint-interval
+                                                                    changes retained exact output and attained post-change p99
+   Both changes exceeded the latency target. In the shorter run     values of 301 and 352 ms. Their whole-episode p99 values
+the verification window lacked fresh outputs after restoration.     reached 13,245 and 5,409 ms after transitions of approximately
+Extending the offered period kept traffic active during rollback.   39 and 31 s, respectively. One assigned rescale had a startup
+The longer run restored the 30-s interval and matched all           failure. The other failed rollback verification and the whole-
+52 expected outputs at the rollback verification horizon. Both      episode correctness check. These development outcomes iden-
+episodes missed the whole-run latency target. The second run        tify transition latency and startup stability as priorities for
+used a revised verifier and a longer traffic period, so the         intervention validation.
+latency difference between columns cannot be attributed to an
+intervention. These checks establish a functioning execution        C. Adaptive rescaling and output replay
+and rollback path. Measuring the value of agent-selected
+                                                                       Two fresh matched join traces were replayed under worker
+evidence requires the matched policy experiments described
+                                                                    degradation with the Adaptive Scheduler. Each trace was
+in Section III-M.
+                                                                    assigned hold steady and an adaptive rescale. With the append-
+                                                                    only audit sink, both rescale assignments reached the requested
+A. Local diagnostic feasibility pilot                               parallelism in under two seconds and failed exact output
+   All 24 Gemma assignments reached a recorded terminal             verification due to replayed results. Repeating the matched
+outcome. Independent replay reproduced the output counts            checks with an atomic first-publication sink preserved exact
+and latency measurements for 21 episodes. Nine assignments          output in both rescale episodes. Whole-episode p99 latency
+passed the correctness, whole-episode p99 latency, backlog          was 479 and 458 ms, and both episodes passed the backlog and
+clearance, and allocation-accounting checks. The three assign-      allocation checks. The sink logged 101 repeated publication
+ments with missing latency measurements remain in the de-           attempts across the two rescale episodes and delivered each
+nominator. Table III reports results by policy and disturbance.     logical output once. The two hold-steady runs on the same
+   Gemma returned 81 valid interpretations across 82 model          sink also passed and had p99 values of 468 and 492 ms.
+calls. Successful calls had a median elapsed time of 1.39 s.           At 80 ms of injected worker delay, the rescale reached
+With hold steady as the only eligible supervisory action,           388 ms p99 after the intervention and 1,153 ms over the
+EcoStream stopped before acquiring additional diagnostic            whole episode, while the matched hold-steady episode passed
+evidence. Two worker-degradation traces passed under both           at 550 ms. At 90 ms, all four assignments preserved exact
+language-model policies. The trace pairs support a descriptive      output and exceeded the whole-episode latency target. The two
+ECOSTREAM-AGENT                                                                                                                                           13
+
+
+
+hold-steady episodes reached 27.3 and 27.5 s p99, and the two                   [13] Y. Fan, D. Sun, M. Wu, S. Gao, and R. Buyya, “A fine-grained
+rescale episodes reached 51.2 and 19.2 s. At 85 ms, a Kafka                          task scheduling strategy for resource auto-scaling over fluctuating data
+                                                                                     streams,” Future Generation Computer Systems, vol. 175, 2026, art.
+acknowledgement mismatch and a topic-creation timeout left                           no. 108119. [Online]. Available: https://doi.org/10.1016/j.future.2025.
+both assignments without a measured episode p99. Four                                108119
+follow-up assignments also timed out during topic creation.                     [14] Y. Ren and H. Li, “Stream-aware and parameter self-adaptive data
+                                                                                     partitioning algorithm for fluctuating data stream processing,” Future
+These infrastructure failures remain in the development ledger.                      Generation Computer Systems, vol. 182, 2026, art. no. 108520.
+   In a separate six-scenario join sweep at the original 50-                         [Online]. Available: https://doi.org/10.1016/j.future.2026.108520
+ms delay setting, eight of twelve matched assignments met                       [15] G. Theodorakis, F. Kounelis, P. Pietzuch, and H. Pirk, “Scabbard:
+                                                                                     Single-Node Fault-Tolerant Stream Processing,” Proceedings of the
+all service criteria. All twelve nominal baseline tuning as-                         VLDB Endowment, vol. 15, no. 2, pp. 361–374, 2022. [Online].
+signments passed across the three workloads. The baseline                            Available: https://doi.org/10.14778/3489496.3489515
+selection rule gave fixed parallelism four for join and two                     [16] G. Siachamis, K. Psarakis, M. Fragkoulis, A. van Deursen, P. Carbone,
+                                                                                     and A. Katsifodimos, “CheckMate: Evaluating Checkpointing Protocols
+for aggregation and stateful window. The stronger-pressure                           for Streaming Dataflows,” in 2024 IEEE 40th International Conference
+checks leave intervention calibration open. The held-out policy                      on Data Engineering (ICDE), 2024, pp. 4030–4043. [Online]. Available:
+comparison is pending.                                                               https://doi.org/10.1109/icde60146.2024.00309
+                                                                                [17] Takdir, H. Kitagawa, and T. Amagasa, “Local recovery and partial
+                                                                                     snapshot in distributed stateful stream processing,” Knowledge and
+                                                                                     Information Systems, vol. 67, no. 10, pp. 9407–9435, 2025. [Online].
+                             R EFERENCES                                             Available: https://doi.org/10.1007/s10115-025-02509-z
+                                                                                [18] Y. Qing and W. Zheng, “Towards Fine-Grained Scalability for
+ [1] X. Liu and R. Buyya, “Resource Management and Scheduling in                     Stateful Stream Processing Systems,” in 2025 IEEE 41st International
+     Distributed Stream Processing Systems: A Taxonomy, Review, and                  Conference on Data Engineering (ICDE), 2025, pp. 3835–3848.
+     Future Directions,” ACM Computing Surveys, vol. 53, no. 3, pp. 1–41,            [Online]. Available: https://doi.org/10.1109/icde65448.2025.00286
+     2020. [Online]. Available: https://doi.org/10.1145/3355399                 [19] Z. Wang, Z. Liu, Y. Zhang, A. Zhong, J. Wang, F. Yin, L. Fan, L. Wu,
+ [2] V. Cardellini, F. Lo Presti, M. Nardelli, and G. R. Russo, “Runtime             and Q. Wen, “RCAgent: Cloud Root Cause Analysis by Autonomous
+     Adaptation of Data Stream Processing Systems: The State of the Art,”            Agents with Tool-Augmented Large Language Models,” in Proceedings
+     ACM Computing Surveys, vol. 54, no. 11s, pp. 1–36, 2022. [Online].              of the 33rd ACM International Conference on Information and
+     Available: https://doi.org/10.1145/3514496                                      Knowledge Management, 2024, pp. 4966–4974. [Online]. Available:
+ [3] M. Fragkoulis, P. Carbone, V. Kalavri, and A. Katsifodimos, “A                  https://doi.org/10.1145/3627673.3680016
+     survey on the evolution of stream processing systems,” The VLDB            [20] S. Zhang, P. Jin, Z. Lin, Y. Sun, B. Zhang, S. Xia, Z. Li, Z. Zhong,
+     Journal, vol. 33, no. 2, pp. 507–541, 2024. [Online]. Available:                M. Ma, W. Jin, D. Zhang, Z. Zhu, and D. Pei, “Robust Failure
+     https://doi.org/10.1007/s00778-023-00819-8                                      Diagnosis of Microservice System Through Multimodal Data,” IEEE
+ [4] X. Wang, C. Zhang, J. Fang, R. Zhang, W. Qian, and A. Zhou,                     Transactions on Services Computing, vol. 16, no. 6, pp. 3851–3864,
+     “A Comprehensive Study on Fault Tolerance in Stream Processing                  2023. [Online]. Available: https://doi.org/10.1109/tsc.2023.3290018
+     Systems,” Frontiers of Computer Science, vol. 16, no. 2, 2022, art. no.    [21] G. Yu, P. Chen, Y. Li, H. Chen, X. Li, and Z. Zheng, “Nezha:
+     162603. [Online]. Available: https://doi.org/10.1007/s11704-020-0248-x          Interpretable Fine-Grained Root Causes Analysis for Microservices on
+ [5] S. Zhang, J. Soto, and V. Markl, “A Survey on Transactional Stream              Multi-Modal Observability Data,” in Proceedings of the 31st ACM
+     Processing,” The VLDB Journal, vol. 33, no. 2, pp. 451–479, 2024.               Joint European Software Engineering Conference and Symposium on
+     [Online]. Available: https://doi.org/10.1007/s00778-023-00814-z                 the Foundations of Software Engineering, 2023, pp. 553–565. [Online].
+ [6] M. K. Geldenhuys, D. Scheinert, O. Kao, and L. Thamsen, “Phoebe:                Available: https://doi.org/10.1145/3611643.3616249
+     QoS-Aware Distributed Stream Processing through Anticipating               [22] X. Zhang, Q. Wang, M. Li, Y. Yuan, M. Xiao, F. Zhuang,
+     Dynamic Workloads,” in 2022 IEEE International Conference on                    and D. Yu, “TAMO: Fine-Grained Root Cause Analysis via Tool-
+     Web Services (ICWS), 2022, pp. 198–207. [Online]. Available:                    Assisted LLM Agent With Multi-Modality Observation Data in
+     https://doi.org/10.1109/icws55610.2022.00041                                    Cloud-Native Systems,” IEEE Transactions on Services Computing,
+ [7] ——, “Demeter: Resource-Efficient Distributed Stream Processing                  vol. 18, no. 6, pp. 4221–4233, 2025. [Online]. Available: https:
+     under Dynamic Loads with Multi-Configuration Optimization,” in                  //doi.org/10.1109/tsc.2025.3629066
+     Proceedings of the 15th ACM/SPEC International Conference on               [23] J. Tan, Z. Tang, W. Cai, W. J. Tan, X. Xiao, J. Zhang, Y. Gao,
+     Performance Engineering, 2024, pp. 142–153. [Online]. Available:                and K. Li, “A Cost-Aware Operator Migration Approach for
+     https://doi.org/10.1145/3629526.3645048                                         Distributed Stream Processing System,” IEEE Transactions on Cloud
+ [8] B. J. J. Pfister, D. Scheinert, M. K. Geldenhuys, and                           Computing, vol. 13, no. 1, pp. 441–454, 2025. [Online]. Available:
+     O. Kao, “Daedalus: Self-Adaptive Horizontal Autoscaling for                     https://doi.org/10.1109/tcc.2025.3538512
+     Resource Efficiency of Distributed Stream Processing Systems,”             [24] H. Bai, M. T. Islam, M. Xu, and R. Buyya, “ORACL: Optimized
+     in Proceedings of the 15th ACM/SPEC International Conference on                 Reasoning for Autoscaling via Chain of Thought With LLMs
+     Performance Engineering, 2024, pp. 130–141. [Online]. Available:                for Microservices,” IEEE Transactions on Services Computing,
+     https://doi.org/10.1145/3629526.3645042                                         vol. 19, no. 5, pp. 3540–3553, 2026. [Online]. Available: https:
+ [9] G. Russo Russo, V. Cardellini, and F. Lo Presti, “Hierarchical                  //doi.org/10.1109/tsc.2026.3707982
+     Auto-scaling Policies for Data Stream Processing on Heterogeneous          [25] R. Xin, P. Chen, and Z. Zhao, “CausalRCA: Causal inference
+     Resources,” ACM Transactions on Autonomous and Adaptive Systems,                based precise fine-grained root cause localization for microservice
+     vol. 18, no. 4, pp. 1–44, 2023. [Online]. Available: https://doi.org/10.        applications,” Journal of Systems and Software, vol. 203, 2023, art. no.
+     1145/3597435                                                                    111724. [Online]. Available: https://doi.org/10.1016/j.jss.2023.111724
+[10] S. Pedratscher, Z. N. Samani, J. A. Poveda, T. Fahringer, M. Etheredge,    [26] B. Sedlak, P. Raith, A. Morichetta, V. C. Pujol, and S. Dustdar,
+     A. Younesi, J. J. D. Barrionuevo, and P. Thoman, “STREAMLINE:                   “Multi-Dimensional Autoscaling of Stream Processing Services on
+     Dynamic and Resource-Efficient Auto-Tuning of Stream Processing                 Edge Devices,” IEEE Transactions on Services Computing, vol. 19,
+     Data Pipeline Ensembles,” Internet of Things, vol. 34, 2025, art. no.           no. 5, pp. 3510–3523, 2026. [Online]. Available: https://doi.org/10.
+     101731. [Online]. Available: https://doi.org/10.1016/j.iot.2025.101731          1109/tsc.2026.3711142
+[11] L. Liu, S. Gong, Z. Fang, and Y. Gao, “Scarf: Self-Adaptive                [27] D. Wladdimiro, N. Hidalgo, A. Pagliari, L. Arantes, P. Sens, E. Rosas,
+     Tuning via Multi-Objective Reinforcement Learning for Apache Flink,”            and V. Reyes, “A Multi-Model predictive framework for adaptive
+     Proceedings of the VLDB Endowment, vol. 19, no. 7, pp. 1516–1529,               resource management in stream processing systems,” Future Generation
+     2026. [Online]. Available: https://doi.org/10.14778/3801059.3801066             Computer Systems, vol. 182, 2026, art. no. 108461. [Online]. Available:
+[12] M. Wu, D. Sun, S. Gao, and R. Buyya, “Straggler mitigation via                  https://doi.org/10.1016/j.future.2026.108461
+     hierarchical scheduling in elastic stream computing systems,” Future       [28] H. Li, W. Luo, W. Xie, H. Ye, and X. Duan, “Adaptive
+     Generation Computer Systems, vol. 166, 2025, art. no. 107673.                   Scheduling Framework of Streaming Applications based on Resource
+     [Online]. Available: https://doi.org/10.1016/j.future.2024.107673               Demand Prediction with Hybrid Algorithms,” Journal of Grid
+ECOSTREAM-AGENT                                                                                                                           14
+
+
+
+     Computing, vol. 22, no. 1, 2024, art. no. 39. [Online]. Available:         2.0 license; accessed 24 November 2026. [Online]. Available:
+     https://doi.org/10.1007/s10723-024-09756-4                                 https://github.com/yahoo/streaming-benchmarks
+[29] S. Lajili, Z. Brahmi, M. N. Omri, and R. Perez De Prado,
+     “Federated reinforcement learning-based adaptive stream applications
+     scheduling in edge and cloud computing,” Future Generation Computer
+     Systems, vol. 177, 2026, art. no. 108235. [Online]. Available:
+     https://doi.org/10.1016/j.future.2025.108235
+[30] A. Vogel, G. Mencagli, D. Griebler, M. Danelutto, and L. G. Fernandes,
+     “Online and Transparent Self-Adaptation of Stream Parallel Patterns,”
+     Computing, vol. 105, no. 5, pp. 1039–1057, 2023. [Online]. Available:
+     https://doi.org/10.1007/s00607-021-00998-8
+[31] H. Li, S. Wang, G. Tan, and X. Duan, “Cost-Efficient and Topology-
+     Aware Scheduling Algorithms in Distributed Stream Computing
+     Systems,” Future Generation Computer Systems, vol. 179, 2026, art.
+     no. 108340. [Online]. Available: https://doi.org/10.1016/j.future.2025.
+     108340
+[32] S. Henning, A. Vogel, M. Leichtfried, O. Ertl, and R. Rabiser,
+     “ShuffleBench: A Benchmark for Large-Scale Data Shuffling Operations
+     with Distributed Stream Processing Frameworks,” in Proceedings of the
+     15th ACM/SPEC International Conference on Performance Engineering,
+     2024, pp. 2–13. [Online]. Available: https://doi.org/10.1145/3629526.
+     3645036
+[33] M. Wu, D. Sun, S. Gao, and R. Buyya, “A Hierarchical Near-Source
+     Grouping Strategy for Elastic Stream Computing Systems,” IEEE
+     Transactions on Services Computing, vol. 18, no. 6, pp. 3378–3391,
+     2025. [Online]. Available: https://doi.org/10.1109/tsc.2025.3611995
+[34] H. Xu, P. Liu, S. T. Ahmed, D. Da Silva, and L. Hu, “Adaptive
+     Fragment-Based Parallel State Recovery for Stream Processing
+     Systems,” IEEE Transactions on Parallel and Distributed Systems,
+     vol. 34, no. 8, pp. 2464–2478, 2023. [Online]. Available: https:
+     //doi.org/10.1109/tpds.2023.3251997
+[35] K. Ding, J. Yu, J. Huang, Y. Yang, Q. Zhang, and H. Chen,
+     “SciToolAgent: a knowledge-graph-driven scientific agent for multitool
+     integration,” Nature Computational Science, vol. 5, no. 10, pp. 962–972,
+     2025. [Online]. Available: https://doi.org/10.1038/s43588-025-00849-y
+[36] D. Bu, J. Sun, K. Li, Z. He, W. Huang, J. Hu, S. Zhang, S. Lei, P. Huo,
+     Z. Wang, S. Wang, T. Wang, K. Gao, Y. Wu, L. Zhao, K. Wang, G. Li,
+     H. Song, Y. Jin, K. Zhang, R. Chen, and Y. Zhao, “Empowering AI
+     data scientists using a multi-agent LLM framework with self-evolving
+     capabilities for autonomous, tool-aware biomedical data analyses,”
+     Nature Biomedical Engineering, 2026, published online Mar. 30, 2026.
+     [Online]. Available: https://doi.org/10.1038/s41551-026-01634-6
+[37] Z. Zhong, R. Fu, M. Ma, S. Zhang, Y. Sun, C. Bansal, and D. Pei,
+     “LLM-Enhanced Failure Localization in Microservices: Integrating
+     Multi-Modal Data and Expert Interpretation,” IEEE Transactions on
+     Services Computing, vol. 19, no. 3, pp. 2275–2288, 2026. [Online].
+     Available: https://doi.org/10.1109/tsc.2026.3676262
+[38] F. Fu, H. Ding, Y. Qin, J. Yu, and D. Xu, “Leveraging multi-
+     agent framework for root cause analysis,” Complex & Intelligent
+     Systems, vol. 12, no. 1, 2026, art. no. 4. [Online]. Available:
+     https://doi.org/10.1007/s40747-025-02096-0
+[39] L. Aronsson, A. Rahbar, and M. Haghir Chehreghani, “A Survey
+     on Active Feature Acquisition Strategies,” in Proceedings of the
+     Thirty-Fifth International Joint Conference on Artificial Intelligence,
+     2026, pp. 7740–7748, survey Track. [Online]. Available: https:
+     //doi.org/10.24963/ijcai.2026/860
+[40] H. Li, J. Li, X. Duan, and J. Xia, “Energy-aware scheduling and two-tier
+     coordinated load balancing for streaming applications in apache flink,”
+     Future Generation Computer Systems, vol. 166, 2025, art. no. 107681.
+     [Online]. Available: https://doi.org/10.1016/j.future.2024.107681
+[41] P. Colangelo, A. K. Coskun, J. Megrue, C. Roberts, S. Sengupta,
+     V. Sivaram, E. Tiao, A. Vijaykar, C. Williams, D. C. Wilson,
+     B. Records, Z. MacFarland, D. Dreiling, N. Morey, A. Ratnayake,
+     and B. Vairamohan, “AI data centres as grid-interactive assets,” Nature
+     Energy, vol. 11, no. 2, pp. 254–261, 2026. [Online]. Available:
+     https://doi.org/10.1038/s41560-025-01927-1
+[42] C. Rothery, M. Strong, H. E. Koffijberg, A. Basu, S. Ghabri, S. Knies,
+     J. F. Murray, G. D. Sanders Schmidler, L. Steuten, and E. Fenwick,
+     “Value of Information Analytical Methods: Report 2 of the ISPOR
+     Value of Information Analysis Emerging Good Practices Task Force,”
+     Value in Health, vol. 23, no. 3, pp. 277–286, 2020. [Online]. Available:
+     https://doi.org/10.1016/j.jval.2020.01.004
+[43] Apache Beam Project, “Nexmark Benchmark Suite,” Apache Beam
+     documentation, 2026, accessed 24 November 2026. [Online]. Available:
+     https://beam.apache.org/documentation/sdks/java/testing/nexmark/
+[44] Yahoo, “Yahoo Streaming Benchmarks,” GitHub repository,
+     revision d1aaf6bb28e97acb64625e125b447f495cf0776e, 2026, apache-
+

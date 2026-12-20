@@ -1,0 +1,196 @@
+ablation_scenarios:
+  average_transition_cost:
+  - checkpoint_pressure
+  - worker_degradation
+  deterministic_interpretation:
+  - checkpoint_pressure
+  - worker_degradation
+ablations:
+- deterministic_interpretation
+- average_transition_cost
+block_seeds:
+  nexmark-aggregation/checkpoint_pressure/128:
+  - 910064
+  - 910065
+  - 910066
+  nexmark-aggregation/checkpoint_pressure/16:
+  - 910061
+  - 910062
+  - 910063
+  nexmark-aggregation/load_skew/128:
+  - 910052
+  - 910053
+  - 910054
+  nexmark-aggregation/load_skew/16:
+  - 910049
+  - 910050
+  - 910051
+  nexmark-aggregation/nominal/128:
+  - 910040
+  - 910041
+  - 910042
+  nexmark-aggregation/nominal/16:
+  - 910037
+  - 910038
+  - 910039
+  nexmark-aggregation/sink_throttling/128:
+  - 910058
+  - 910059
+  - 910060
+  nexmark-aggregation/sink_throttling/16:
+  - 910055
+  - 910056
+  - 910057
+  nexmark-aggregation/traffic_burst/128:
+  - 910046
+  - 910047
+  - 910048
+  nexmark-aggregation/traffic_burst/16:
+  - 910043
+  - 910044
+  - 910045
+  nexmark-aggregation/worker_degradation/128:
+  - 910070
+  - 910071
+  - 910072
+  nexmark-aggregation/worker_degradation/16:
+  - 910067
+  - 910068
+  - 910069
+  nexmark-join/checkpoint_pressure/128:
+  - 910028
+  - 910029
+  - 910030
+  nexmark-join/checkpoint_pressure/16:
+  - 910025
+  - 910026
+  - 910027
+  nexmark-join/load_skew/128:
+  - 910016
+  - 910017
+  - 910018
+  nexmark-join/load_skew/16:
+  - 910013
+  - 910014
+  - 910015
+  nexmark-join/nominal/128:
+  - 910004
+  - 910005
+  - 910006
+  nexmark-join/nominal/16:
+  - 910001
+  - 910002
+  - 910003
+  nexmark-join/sink_throttling/128:
+  - 910022
+  - 910023
+  - 910024
+  nexmark-join/sink_throttling/16:
+  - 910019
+  - 910020
+  - 910021
+  nexmark-join/traffic_burst/128:
+  - 910010
+  - 910011
+  - 910012
+  nexmark-join/traffic_burst/16:
+  - 910007
+  - 910008
+  - 910009
+  nexmark-join/worker_degradation/128:
+  - 910034
+  - 910035
+  - 910036
+  nexmark-join/worker_degradation/16:
+  - 910031
+  - 910032
+  - 910033
+  nexmark-stateful-window/checkpoint_pressure/128:
+  - 910100
+  - 910101
+  - 910102
+  nexmark-stateful-window/checkpoint_pressure/16:
+  - 910097
+  - 910098
+  - 910099
+  nexmark-stateful-window/load_skew/128:
+  - 910088
+  - 910089
+  - 910090
+  nexmark-stateful-window/load_skew/16:
+  - 910085
+  - 910086
+  - 910087
+  nexmark-stateful-window/nominal/128:
+  - 910076
+  - 910077
+  - 910078
+  nexmark-stateful-window/nominal/16:
+  - 910073
+  - 910074
+  - 910075
+  nexmark-stateful-window/sink_throttling/128:
+  - 910094
+  - 910095
+  - 910096
+  nexmark-stateful-window/sink_throttling/16:
+  - 910091
+  - 910092
+  - 910093
+  nexmark-stateful-window/traffic_burst/128:
+  - 910082
+  - 910083
+  - 910084
+  nexmark-stateful-window/traffic_burst/16:
+  - 910079
+  - 910080
+  - 910081
+  nexmark-stateful-window/worker_degradation/128:
+  - 910106
+  - 910107
+  - 910108
+  nexmark-stateful-window/worker_degradation/16:
+  - 910103
+  - 910104
+  - 910105
+constraints:
+  p99_eligible_latency_slo_ms: 1000
+episode:
+  incident_seconds: 300
+  recovery_and_clearance_timeout_seconds: 480
+  warmup_seconds: 120
+execution_parts: 2
+key_counts:
+- 16
+- 128
+policies:
+- fixed
+- flink-autoscaler
+- numerical
+- conventional-diagnostic
+- ecostream
+query_budget:
+  max_delay_seconds: 30
+  max_queries: 2
+randomize_policy_order_within_block: true
+repetitions_per_condition: 3
+required_split: held-out
+scenarios:
+- nominal
+- traffic_burst
+- load_skew
+- sink_throttling
+- checkpoint_pressure
+- worker_degradation
+schema_version: 3
+shared_hosted_interpreter: true
+sink_delay_ms_by_keys:
+  16: 1
+  128: 8
+status: frozen
+warning: Set the held-out repetition schedule from pilot variability before freezing
+  this draft.
+workloads:
+- nexmark-join
+- nexmark-aggregation
+- nexmark-stateful-window

@@ -1,0 +1,204 @@
+\section{Methodology}
+\label{sec:methodology}
+
+The experiment begins when the runner signals an alert. The alert tells each supervisory policy that it may act. It carries no fault label, start time, or duration. Policies receive the same bounded observation and may select a diagnostic tool, propose a feasible intervention, keep the configuration, or escalate. After an intervention, a common verifier checks the live job and can restore the previous configuration. Alert detection itself lies outside this comparison. The native Flink autoscaler operates under its own control loop.
+
+\subsection{Design Rationale and Problem Formulation}
+\label{subsec:problem}
+
+EcoStream supervises a stateful streaming job during a finite episode. Let $E$ be the evidence available at a decision point and $h\in\mathcal{H}$ a bottleneck hypothesis. The set $\mathcal{A}_{f}(E)$ contains actions $a$ that pass feasibility checks and have cost estimates. Correctness, host capacity, recovery, and rollback requirements are checked before scoring. Let $q\in\mathcal{Q}_{f}(E)$ be a supported diagnostic query and $z\in\mathcal{Z}_{q}$ one of its possible outcomes.
+
+Demeter treats CPU and memory as optimization objectives subject to latency and recovery constraints~\cite[Sec.~2]{geldenhuys2024demeter}. EcoStream defines a dimensionless operational cost for each feasible action and hypothesis by grouping its weighted effect estimates as follows.
+\begin{equation}
+\begin{split}
+J(a,h) ={}& J_{\mathrm{alloc}} + J_{\mathrm{service}}
+ + J_{\mathrm{transition}} \\
+&+ J_{\mathrm{recovery}} + J_{\mathrm{backlog}}
+ + J_{\mathrm{failure}} \\
+={}& \sum_{k\in\mathcal{K}} w_k\,\frac{x_k(a,h)}{s_k}.
+\end{split}
+\label{eq:action-cost}
+\end{equation}
+Here $\mathcal{K}$ indexes predicted effects, $x_k(a,h)$ is the estimate in its original units, $s_k>0$ is a reference scale in the same units, and $w_k\geq0$ sets the relative importance of that effect. For example, dividing allocated CPU core-seconds by its reference scale gives a dimensionless CPU contribution before weighting. The six groups cover resource allocation and use, tail latency and SLO violations, action execution, checkpoint/restoration and rollback, backlog clearance, and failure risk. The full effect vector and the choice of scales and weights are described in Section~\ref{subsec:effects}.
+
+Rothery et al. formulate Bayesian action selection as maximizing expected utility under uncertainty~\cite[Eq.~(1)]{rothery2020voi}. Setting utility to $-J$ and restricting the choice to screened actions gives EcoStream's action rule with the current evidence.
+\begin{equation}
+a^{*}(E)=\arg\min_{a\in\mathcal{A}_{f}(E)}
+\sum_{h\in\mathcal{H}}p(h\mid E)J(a,h).
+\label{eq:current-action}
+\end{equation}
+The posterior $p(h\mid E)$ weights each hypothesis by its probability given $E$. The sum is the expected cost of committing to $a$ now, so a low-probability hypothesis can still influence the decision if an action is costly under that hypothesis.
+
+Rothery et al. define the expected value of sample information as the gain obtained by choosing after observing new data, averaged over the possible data. Subtracting the cost of obtaining the data gives the expected net benefit of sampling~\cite[Eq.~(10) and p.~280]{rothery2020voi}. EcoStream applies this principle to one diagnostic query at a time using expected cost.
+\begin{equation}
+\begin{split}
+V(q\mid E)={}&\min_{a\in\mathcal{A}_{f}(E)}\mathbb{E}[J(a,h)\mid E] \\
+&-\mathbb{E}_{z\mid E,q}\!\left[
+\min_{a\in\mathcal{A}_{f}(E)}\mathbb{E}[J(a,h)\mid E,q,z]\right] \\
+&-C(q).
+\end{split}
+\label{eq:query-value}
+\end{equation}
+The first term is the cost of acting now. The second averages the best attainable cost after each hypothetical result, weighted by its predictive probability $p(z\mid E,q)$. The minimum inside this average allows the preferred action to vary by outcome. During this lookahead, EcoStream holds $\mathcal{A}_{f}(E)$ and the action-cost table fixed and updates only the hypothesis probabilities. The final term, $C(q)$, is the expected incremental collection and delay cost in the same normalized units. If one action minimizes cost under every possible outcome, the first two terms cancel by the law of total expectation and the query has no positive net value. EcoStream selects the budget-feasible query with the largest positive $V(q\mid E)$ and scores again when the result arrives. Otherwise it stops and proceeds to action selection or escalation. The executor still revalidates the chosen action against live preconditions.
+
+For example, suppose capacity pressure and sink throttling are equally likely. Under the two hypotheses, scaling has normalized costs $(2,8)$, and holding the configuration has costs $(8,2)$. Either action costs $5$ in expectation before querying. Suppose a query has two equally likely outcomes, each assigning probability $0.8$ to its indicated hypothesis. The controller can scale after the capacity outcome and hold after the sink outcome, for an expected cost of $3.2$ in each case. If $C(q)=0.5$, Eq.~\eqref{eq:query-value} gives a net value of $5-3.2-0.5=1.3$. These values are illustrative.
+
+The primary outcome is allocated CPU core-seconds per correctly processed event over a common episode plus backlog-clearance interval, or a common timeout. It is interpreted only with the correctness, latency-SLO, and clearance outcomes. Consumed CPU, allocated memory, query-valid p99 output latency, violations, recovery and clearance time, ineffective changes, rollbacks, controller time, diagnostic calls, and hosted-model tokens and latency are secondary outcomes.
+
+\subsection{System Architecture and Execution Environment}
+\label{subsec:architecture}
+
+Figure~\ref{fig:architecture} shows the policy-independent architecture. An episode runner fixes the workload seed, scenario, policy order, and manifest. A bounded observation adapter presents cheap telemetry and approved diagnostic results. The evidence interpreter forms supported explanations, while numerical models estimate calibrated posteriors, query outcomes, and action effects. The decision engine applies Eqs.~\eqref{eq:current-action} and~\eqref{eq:query-value}. Supervisory interventions share a guarded executor and verifier. The native autoscaler changes parallelism through the Flink operator. All policies share the runtime and episode measurements.
+
+\input{figures/architecture}
+
+The experimental testbed is a single physical host with an Intel Core i9-14900KF (24 physical cores, 32 logical processors), 64~GiB of system memory, and an RTX~4090 with 24~GiB of VRAM. The GPU is outside the local controller-compute boundary when a hosted language model is used. The software stack comprises Windows~11, WSL2, a Linux Docker Engine, a single-node k3d Kubernetes cluster, Flink~1.20.5, Java~17, Flink Kubernetes Operator~1.16.1, one Kafka broker in KRaft mode, and Prometheus-compatible monitoring. The resulting evidence is limited to single-host operation and does not establish multi-host scalability.
+
+Cheap metrics are sampled every 5~s and summarized over a trailing 60-s window. Kubernetes requests and limits are recorded for the instrumented runtime components. A memory pilot increases the tested working set in prespecified steps, checks for host paging, container eviction, missed checkpoints, and measurement distortion, and selects the largest stable ceiling while retaining at least 24~GiB for Windows and development tools.
+
+\subsection{Observation and Diagnostic-Tool Model}
+\label{subsec:observations}
+
+An \texttt{Observation} contains its timestamp, metric-window bounds, topology, active configuration, scalar metrics, and references to raw evidence. Cheap telemetry includes offered and completed rates, busy/backpressured/idle time, CPU and memory allocation and consumption, checkpoint state, restart count, watermarks, output eligibility, and backlog. The adapter rejects a window whose timestamps are inconsistent or whose topology/configuration snapshot is incomplete.
+
+Every diagnostic tool has a stable identifier, supported hypotheses, result schema, timeout, maximum input age, and declared collection scope. A \texttt{ToolResult} records the requested observation, measured facts, start and finish times, duration, local CPU/memory accounting when available, API/token accounting where applicable, status, error, and immutable evidence references. Failure, timeout, staleness, and schema violation become explicit outcomes; they are not interpreted as evidence that the system is healthy.
+
+The bounded tool set examines: (i) operator/subtask backpressure and skew; (ii) sink responsiveness and throttling; (iii) worker health and resource saturation; (iv) checkpoint duration, failures, age, and state size; and (v) a limited log summary over the declared time window. A candidate query is unsupported if its adapter, schema, query-outcome model, or cost model is absent. Unsupported queries are removed before calculating Eq.~\eqref{eq:query-value}. The provider abstraction permits either deterministic parsing or a hosted language model; a provider failure invokes the deterministic path using only already collected evidence.
+
+\subsection{Competing Bottleneck Hypotheses}
+\label{subsec:hypotheses}
+
+The finite hypothesis space contains the following operational causes so that their evidence and action consequences can be calibrated and audited:
+\begin{itemize}
+    \item \emph{capacity pressure}: processing capacity is insufficient for offered load;
+    \item \emph{load skew}: a minority of partitions/subtasks dominates while aggregate capacity is not the sole cause;
+    \item \emph{sink throttling}: downstream service limits output and propagates backpressure;
+    \item \emph{checkpoint pressure}: checkpoint or storage behavior interferes with processing;
+    \item \emph{worker degradation}: a worker is slow, unstable, or resource-constrained;
+    \item \emph{transition recovery}: current degradation is dominated by an ongoing/recent transition or backlog clearance; and
+    \item \emph{unsupported or unknown}: present evidence and actions cannot safely resolve the incident.
+\end{itemize}
+Each retained explanation cites supporting and contradicting evidence identifiers. The posterior $p(h\mid E)$ is produced by a calibrated numerical model or a frozen deterministic likelihood table. The hosted interpreter returns ranked hypotheses, evidence identifiers and a proposed next query. Its first-ranked hypothesis updates the posterior through a likelihood table fitted from labeled development observations. Invalid replies end investigation.
+
+\subsection{Action Catalogue and Feasibility Constraints}
+\label{subsec:actions}
+
+The shared catalogue contains operator parallelism from a frozen tested set, TaskManager CPU/memory profiles within the host-safe region, checkpoint intervals satisfying the fixed recovery requirement, no change, and escalation. It deliberately excludes arbitrary shell, Kubernetes, or Flink commands. Each supervisory controller proposes an action identifier and settings from the same versioned catalogue.
+
+Immediately before scoring and again before execution, the guard checks catalogue membership, host CPU/memory capacity, tested bounds, job health, evidence freshness, cooldown, active transition state, Flink/operator support, recovery limit, savepoint or other rollback availability, and action-specific preconditions. A setting equal to the active setting is not counted as a resource change. Allocation savings begin only when the runtime reports that the corresponding capacity was released. Each injected incident must have at least one supported shared action or an explicit no-change/escalation outcome; detecting a cause is not credited as remediation when the catalogue cannot address it.
+
+\subsection{Action-Effect and Transition-Cost Models}
+\label{subsec:effects}
+
+For each intervention and hypothesis, the development table estimates episode resource allocation and use, output latency, violation duration, clearance, transition time, rollback, and failure risk. The assignment record survives a rejected action, a failed restore, and missing telemetry. Each field has its own observed count. A timeout leaves the recovery endpoint unresolved. The analysis reports the number assigned, executed, rolled back, and measurable alongside estimates. Measurement gaps clustered around restarts can bias conditional means even when recorded explicitly.
+
+Reference scales and weights in Eq.~\eqref{eq:action-cost} are fixed before held-out evaluation. The sensitivity analysis varies the weights to test how the trade-off among effects changes the decisions. Hard correctness and recovery requirements remain feasibility checks. Hosted-model tokens and latency are reported separately because remote compute is outside the host boundary. Elapsed query time contributes to the delay cost in Eq.~\eqref{eq:query-value}.
+
+For transition and recovery estimates, the agent uses the latest completed checkpoint size reported by Flink and the backlog observed before the decision. Checkpoint bytes are a proxy for restoration work. Recovery in the fitted table measures elapsed time from executor entry to verification, excluding the measured configuration transition and rollback intervals. It includes savepoint preparation and verification overhead. Within each action--hypothesis cell the estimator takes the mean of the three closest development observations (including distance ties), using log-transformed checkpoint bytes and backlog scaled by their development ranges. With fewer than four usable observations, constant features, an out-of-range value, or a missing or stale checkpoint (over 120~s), it uses the pooled cell mean. The bounds for the pooled and state-dependent estimators use separate residuals from disjoint calibration episodes. Unobserved calibration recoveries have an unbounded upper residual. Changing actions require a supported bound and complete safety evidence. The study compares these estimators with the same executor and reports how often the local estimator was applicable.
+
+\subsection{Action-Sensitive Evidence Acquisition and Stopping}
+\label{subsec:acquisition}
+
+The initial posterior $p(h\mid E)$ is calibrated on dedicated episodes. For query lookahead, the scorer uses a discrete likelihood $p(z\mid h,q)$ fitted on development episodes with smoothing. This approximates the outcome distribution as independent of earlier evidence once the hypothesis and query are given. For each possible result, the scorer computes $p(z\mid E,q)=\sum_h p(z\mid h,q)p(h\mid E)$ and uses Bayes' rule to obtain $p(h\mid E,q,z)=p(z\mid h,q)p(h\mid E)/p(z\mid E,q)$ when the denominator is positive. Continuous observations are discretized with frozen thresholds. The likelihood table pools missing or unusable observations into an unavailable category, while tool records retain detailed status. The profiled query cost $C(q)$ is the mean of normalized elapsed time plus normalized local CPU time. The longest profiled duration for the query is used to check the remaining time budget.
+
+Calibration is checked at the episode decision level using Brier score, log loss, calibration plots/bins, and coverage of action-effect intervals. Decision quality is checked separately: calibration alone does not establish operational benefit. Unit and simulation cases cover identical actions under all query outcomes, an outcome-dependent action switch, a collection cost that reverses query selection, exhausted budgets, unnormalized posteriors, stale evidence, impossible outcomes, and tool/API failure.
+
+Investigation stops when the best supported query has $V(q\mid E)\leq0$, no supported query remains, the count or delay budget is exhausted, all plausible hypotheses induce the same feasible action, an urgent safety constraint requires immediate handling, or invalid state invokes deterministic fallback. Queries with equal value are ordered by lower collection cost and then by stable query identifier.
+
+Figure~\ref{fig:decision-mechanism} makes the central distinction explicit: a diagnostic step is justified by its expected effect on the feasible intervention, not by uncertainty reduction alone. Every exit from the acquisition loop reaches the same guard and post-action verification path, so tool or provider failure cannot silently create a less constrained controller.
+
+\input{figures/decision-mechanism}
+
+\subsection{Guarded Execution, Verification, and Rollback}
+\label{subsec:execution}
+
+The executor revalidates the proposal schema, observation identifier, catalogue version, requested settings, feasibility, preconditions, cooldown, and rollback point immediately before mutation. A stale proposal is rejected and triggers re-observation. Requested and applied settings, action timestamps, runtime responses, and failures are stored even when the action is ineffective.
+
+Verification uses a fixed post-action window and the same measurement code for every policy. It checks job running state, output correctness, input/output accounting, eligible-output latency, backlog direction and clearance, checkpoint health, observed allocation, and the common scenario timeout. An action is \emph{ineffective} if it completes but misses its declared operational criterion; it is \emph{unsafe} if correctness or another hard requirement fails.
+
+Unsafe actions trigger rollback if the rollback point remains valid. Rollback is checked with the same correctness and health oracles. A failed rollback is retained as a failed outcome and escalated. If an executor call fails after a mutation may have occurred, the verifier first determines actual state and then attempts rollback; it does not assume that an exception implies no change. A provider failure or unavailable diagnostic ends investigation. The numerical selector uses the evidence accumulated so far, including any earlier valid interpretation. The audit retains the failure reason.
+
+\subsection{Workloads, Scenarios, and Incident Injection}
+\label{subsec:workloads}
+
+\subsubsection{Controlled synthetic workloads}
+
+The primary workload family uses generated impression and click events in three controlled queries spanning a windowed join, keyed aggregation, and stateful/windowed processing. Their query structures are inspired by Nexmark's continuous auction-stream pipelines~\cite{apachebeamNexmark}. The Yahoo Streaming Benchmark (YSB) contributes a separate synthetic campaign-count workload. The selected upstream revision and its Apache-2.0 notices are recorded~\cite{yahooStreamingBenchmark}. The local Flink~1.20.5 adaptation uses a deterministic campaign lookup and a file audit sink. Any external benchmark claim about YSB requires a comparison against the upstream query semantics.
+
+\subsubsection{Held-out replay of real advertising events}
+
+The planned external evaluation uses Criteo AI Lab's \emph{Criteo Attribution Modeling for Bidding Dataset}.\footnote{Criteo AI Lab provides the \href{https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/}{dataset documentation} and a \href{https://huggingface.co/datasets/criteo/criteo-attribution-dataset/blob/904188a63cbad78bee43cd26ff5ee4ac77903986/criteo_attribution_dataset.tsv.gz}{revision-pinned archive} under CC BY-NC-SA~4.0. The release accompanies \href{https://arxiv.org/abs/1707.06409}{Diemert et al., \emph{Attribution Modeling Increases Efficiency of Bidding in Display Advertising} (2017)}.} Criteo describes the archive as an anonymized, subsampled record of 30~days of historical display-ad traffic and reports approximately 16.5~million impressions and 45{,}000 conversions. Each source row records an impression. Preprocessing will assign each impression a stable identifier based on its source row and emit it with its recorded timestamp and anonymized campaign key. It will construct a separate conversion event from the recorded conversion timestamp and identifier, collapsing repeated references to the same conversion. The replay uses only the fields needed for these two event types. Click and attribution labels attached to impression rows are excluded from the stream.
+
+Disjoint chronological slices within the impression timestamp range will be declared before model fitting. Events are included by their own timestamps, and conversions outside the selected interval are excluded even if they are referenced by an in-slice impression. The producer will preserve event-time intervals and timestamp order with deterministic tie-breaking. A declared pacing multiplier controls wall-clock interarrival times. Flink will compute event-time counts of impressions per campaign and total conversions per window from records delivered through Kafka. Matched policies will receive identical traces, pacing, partitioning, and incident schedules. The controller models, prompts, and action bounds will be frozen before replay, and outcomes will be reported separately from the controlled synthetic study.
+
+The replay operationalizes three big-data dimensions. \emph{Volume} is the number of events and serialized bytes replayed per slice. \emph{Velocity} is assessed using the offered, broker-acknowledged, and processed event rates under recorded and accelerated pacing, together with latency and backlog. \emph{Variety} is represented by the two event types from the same source, with different fields, timestamp semantics, and windowed aggregates. \emph{Veracity} is assessed within the released sample. Preprocessing checks timestamps and identifiers, excludes malformed or conflicting records with logged reasons, and reconciles source and replay counts, including repeated conversion references. An independent batch calculation over the exact emitted events will check Flink output. The source's subsampling and anonymization limit what these checks establish about the original advertising traffic.
+
+\subsubsection{Shared instrumentation and incidents}
+
+Workload manifests freeze query semantics, event-time rules, allowed lateness, serialization, partitioning, and state backend. Synthetic sources use controlled seeds. For both generated and replayed traces, sources persist emitted identifiers, event times, partitions, and offered-rate schedules. Sinks persist output identifiers, values, event/window identity, eligibility time, and arrival time. Each query uses an independent reference oracle over the exact trace. Source and sink capacity are provisioned and measured separately, and a capacity check must confirm that both can sustain the tested offered load without becoming unintended bottlenecks.
+
+Six scenarios are defined: nominal operation, sustained traffic burst, load skew, sink throttling, checkpoint/storage pressure, and worker degradation. Each injector has a private schedule and labels. The runner can apply them to the data plane, but controller adapters expose only genuine runtime consequences. Static tests verify that injector fields are absent from controller-facing schemas, and live contamination checks search controller evidence, prompts, logs, and environment variables for labels or future schedule information.
+
+\subsection{Comparison Policies and Ablations}
+\label{subsec:policies}
+
+All policies in a matched block receive the same offered traffic and incident schedule. The two hosted supervisors share the initial telemetry, diagnostic tools, action selector, guard and verifier. The native autoscaler receives its own operator metrics.
+\begin{enumerate}
+    \item \emph{Tuned fixed configuration} selects one development-set configuration per workload family and never investigates or changes it within an episode.
+    \item \emph{Flink autoscaler} uses the operator's documented utilization, stabilization, restart-time, catch-up, and effectiveness settings; the exact version and values are frozen.
+    \item \emph{Constrained numerical optimization} chooses the feasible action with minimum predicted cost from cheap telemetry, without agentic diagnostic queries.
+    \item \emph{Conventional agentic diagnosis} lets the hosted interpreter select a probe or stop. After a probe it supplies the observed value when another probe fits the budget. The numerical selector chooses the intervention.
+    \item \emph{EcoStream} selects further evidence only by positive intervention value in Eq.~\eqref{eq:query-value} and then uses the same numerical action selector.
+\end{enumerate}
+
+The Demeter-informed numerical policy is described as an adaptation unless its published mechanism and implementation are reproduced without material omission~\cite{geldenhuys2024demeter}. The conventional agent baseline is informed by bounded tool selection and finalization in RCAgent, but uses this study's tools and executor~\cite{wang2024rcagent}. These labels therefore do not imply reproduced results from either source.
+
+The main agent comparison holds the interpreter, evidence interface, numerical action selector, action catalogue, and verifier constant. At each query the audit records its estimated value and collection time, as well as the preferred action before and after the observation. Paired operational outcomes determine whether changing the action paid for the investigation. Two matched ablations compare language-model and deterministic interpretation, and state-conditioned and pooled transition estimates. The planned matrix retains three seeds and five core policies across all workload, scenario, and state-size cells. The two ablations use two scenario strata selected from development evidence before protocol freeze. Matched blocks vary the working set under the same offered rate and incident and report the measured checkpoint sizes and backlogs. Both language-model arms request an initial interpretation. EcoStream values subsequent probes numerically. The conventional agent can ask the interpreter which probe to take next. Both have at most two probes and 30 seconds per decision. We record attempted calls, elapsed time and reported tokens. The completed local pilot used the same Gemma 4 12B Instruct, quantized to Q4\_0, for both arms on an RTX 4090. Sampling used temperature zero and disabled reasoning mode. The earlier hosted pilot used Gemini 3.5 Flash-Lite and a separately fitted diagnostic model.
+
+\subsection{Outcomes, Measurement Boundaries, and Correctness}
+\label{subsec:outcomes}
+
+Demeter reports cumulative CPU and memory use for the target job and its profiling jobs~\cite[Sec.~3.5.3 and Fig.~6]{geldenhuys2024demeter}. EcoStream defines cumulative requested allocation over its own measurement boundary. The episode starts at $t_0$ before the disturbance and ends at $t_1$ after backlog clearance and its stability window, or at the common timeout. For each instrumented component $i$, $c_i(t)$ is requested CPU in cores and $m_i(t)$ is requested memory in GiB.
+\begin{equation}
+\begin{aligned}
+R_{\mathrm{cpu}} &= \sum_i\int_{t_0}^{t_1} c_i(t)\,dt, \\
+R_{\mathrm{mem}} &= \sum_i\int_{t_0}^{t_1} m_i(t)\,dt.
+\end{aligned}
+\label{eq:resource-integrals}
+\end{equation}
+The integrals give CPU core-seconds and memory GiB-seconds. The measurement code multiplies each sampled request by the elapsed time until the next sample, clipping sample intervals to $[t_0,t_1]$, and sums these contributions. The allocation sum covers the source, broker, Flink job and workers, operator and monitoring pods. An opening snapshot anchors the interval. The runner checks component presence, scheduled worker counts against operator-reported replicas, and gaps between samples. An episode with incomplete coverage is ineligible for the CPU comparison. Limits, consumption, controller CPU time and hosted inference overhead are reported separately.
+
+For an episode that passes the correctness, service, and accounting checks, the primary outcome is $R_{\mathrm{cpu}}/N_{\mathrm{correct}}$. The denominator is the count of non-marker input events acknowledged by the broker and verified through the query's correctness oracle. Joins and aggregations can produce a different number of output rows from the same input count.
+
+For a windowed result, latency begins when that result becomes semantically eligible, not when the window was created. Unavoidable window duration is reported separately. Backlog is emitted input minus terminally processed input under the query's exact semantics. Clearance occurs when backlog returns to the declared tolerance and stays there for the stability window.
+
+Correctness compares deterministic keyed/windowed summaries and event identifiers with the reference oracle. Missing, duplicate, or semantically shifted output fails the episode. Exactly-once claims are not inferred from a configured checkpoint mode; they are checked at the output. Incomplete runs, timeouts, and correctness failures retain raw evidence and are analyzed as failures. Resource efficiency is not reported as favorable when it was achieved by dropping output or violating a hard constraint.
+
+\subsection{Development, Calibration, and Held-Out Protocol}
+\label{subsec:splits}
+
+Figure~\ref{fig:evaluation-protocol} summarizes the separation between model selection and final comparison and the invariants held within each paired block. After protocol freeze, evidence from a held-out episode may affect that episode's online decision, but it cannot update shared thresholds, models, prompts, or action bounds used by later policies.
+
+\input{figures/evaluation-protocol}
+
+The unit for paired inference is the workload, incident, state size and traffic trace shared by the policies. Each block receives a distinct generator seed. Before fitting, generator seeds, scenario parameters, state sizes, and workload variants are partitioned into development, calibration, and held-out manifests. Development episodes select action bounds, diagnostic thresholds, cost weights, and policy hyperparameters. Calibration episodes fit posterior and prediction-interval calibration. The Criteo slices, external benchmark cases, unfamiliar scenario combinations, and hardware-transfer outcomes are reserved for held-out evaluation after protocol freeze.
+
+Policy state, prompts with mutable memory, job state, Kafka topics, savepoints, and derived artifacts are reset or uniquely namespaced between independent episodes. Within each matched block, policies use the same workload/scenario/seed and are run in randomized order. A pre-run isolation check rejects reused episode identifiers, nonempty output locations, or surviving state not explicitly declared by the protocol. Limited compatibility checks may exercise held-out infrastructure but cannot reveal incident outcomes and must be common to all policies.
+
+\subsection{Repetitions, Paired Uncertainty, and Analysis}
+\label{subsec:statistics}
+
+Each feasibility pilot scheduled 24 join episodes. Sink throttling and worker degradation each had three independent traces. Each trace was replayed under language-model EcoStream, conventional language-model diagnosis, deterministic EcoStream, and the native autoscaler. The common supervisory alert occurred at 150~s, 30~s after disturbance onset. The supervised action catalogue admitted hold steady in these diagnostic pilots. Development checks evaluated changing actions separately. A follow-up diagnostic comparison assigns both language-model policies to twelve new traces across join, aggregation and stateful-window workloads, with two traces per workload and disturbance. It keeps the fitted diagnostic model and reports additional probe counts for traces on which both agents reached a decision. All assignments contribute to the reported service outcomes.
+
+The assignment ledger distinguishes unstarted, interrupted and completed episodes. Interrupted attempts count as unsuccessful. We report attempted and paired denominators and compare CPU efficiency only when both policies pass correctness, latency, clearance and accounting checks. Primary comparisons use paired episode-level differences, standardized or ratio effect sizes where appropriate, and confidence intervals. For the small pilot, raw paired differences and exact/randomization or bootstrap intervals receive more weight than asymptotic $p$-values. The main study declares its family of primary contrasts and multiplicity correction before execution.
+
+The current main-study draft assigns three traces per cell across three workloads, six scenarios and two candidate state sizes. The 108 matched blocks contain five core policies, yielding 540 assignments. Deterministic interpretation and pooled transition estimates add 72 ablation assignments in two candidate scenarios, for 612 assignments in two parts of 306. Development measurements must confirm the state-size contrast, the intervention calibration and the ablation scope before freeze. The protocol fixes the matrix and resource budget before held-out evaluation.
+
+\subsection{Reproducibility and Run Provenance}
+\label{subsec:provenance}
+
+Each run writes a versioned \texttt{RunManifest} containing source and configuration hashes, container image digests, workload/scenario/seed, policy and ablation, model provider and version, prompt hashes, hardware/environment manifest, action-catalogue version, calibration snapshot, timestamps, evidence locations, deviations, and terminal status. For real-data replay it also records the archive revision and verified checksum, preprocessing version, slice boundaries, replay pacing and ordering rules, and source and emitted counts by event type. Git revision alone is insufficient when the tree is dirty, so relevant content hashes are also stored. A provider cannot be changed without producing a different manifest.
+
+Raw source/sink records, telemetry, tool responses, prompts/responses where policy permits retention, executor logs, and manifests are immutable after run completion. Derived data, tables, and figures are regenerated by versioned scripts into separate locations. Secrets are read only from local environment variables or secret stores and are never serialized. Failed and incomplete runs are retained. A dated deviation log records the rationale, affected runs and claims, and whether reruns are required.
+
+Protocol freeze requires functioning streaming jobs and correctness oracles, reconciled allocation and consumption accounting, passed leakage tests, operational comparison policies, and a completed pilot from which the repetition count and resource budgets can be set. Pilot outcomes are reported regardless of direction and are not pooled with held-out main-study results. Any change to the mechanism, thresholds, prompts, action bounds, or analysis after the pilot defines a new study version and requires new development and calibration evidence. An unfavorable or inconclusive pilot may lead to a documented no-go decision, but it is retained as part of the study record.

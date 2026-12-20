@@ -1,0 +1,9 @@
+split: calibration
+rate: 24
+partitions: 4
+aligned_progress_markers: true
+delay_ms: 50
+alert_seconds: 150
+provider: deterministic
+adaptive_rescale: true
+checkpoint_before_rescale: true

@@ -3,6 +3,7 @@ shared_hosted_interpreter: true
 required_split: held-out
 status: blocked_until_protocol_freeze
 warning: Set the held-out repetition schedule from pilot variability before freezing this draft.
+execution_parts: 2
 workloads: [nexmark-join, nexmark-aggregation, nexmark-stateful-window]
 repetitions_per_condition: 3  # provisional until pilot sizing
 block_seeds:
@@ -55,3 +56,7 @@ ablations:
   - fixed_query_budget
   - no_transition_cost
   - average_transition_cost
+# Candidate scopes. Confirm the mechanism opportunities using development traces before freeze.
+ablation_scenarios:
+  fixed_query_budget: [nominal, load_skew]
+  no_transition_cost: [checkpoint_pressure, worker_degradation]

@@ -1,0 +1,5 @@
+# Both contrasts require qualification on the development scenarios before freeze.
+ablations: [deterministic_interpretation, average_transition_cost]
+ablation_scenarios:
+  deterministic_interpretation: [checkpoint_pressure, worker_degradation]
+  average_transition_cost: [checkpoint_pressure, worker_degradation]

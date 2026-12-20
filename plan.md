@@ -3,7 +3,7 @@
 **Working title:** EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams
 **Created:** 2026-10-13  
 **Last updated:** 2026-12-07
-**Stage:** All 24 diagnostic feasibility pilot assignments were attempted and verified on December 8. Nine passed the complete service gate. Hosted EcoStream and the conventional diagnosis each passed two worker cases, with zero and 22 additional probes across the pilot respectively. The intervention comparison remains gated by measured reconfiguration failures. [Diagnostic feasibility pilot](research/runs/diagnostic-pilot-20261208.md) · [Earlier pilot readiness results](research/runs/pilot-readiness-20261207.md).
+**Stage:** The 24-run local Gemma pilot and 12-run nominal development check are complete. Adaptive rescale checks and the follow-on output-replay validation are in the execution queue. The December 20 target uses 612 assignments in two parts. [Local execution plan](research/runs/gemma-study-plan-20261211.md) · [Hosted feasibility pilot](research/runs/diagnostic-pilot-20261208.md).
 **Publication goal:** A defensible original study for a suitable JCR-Q1 systems journal. The current IEEEtran format does not select a final journal or guarantee acceptance.
 
 ## 1. Purpose and project boundaries
@@ -248,16 +248,18 @@ Count local collection, profiling, controller, and transition overhead. Report t
 
 ### Repetitions and uncertainty
 
+The [local Gemma execution plan](research/runs/gemma-study-plan-20261211.md) records the fresh pilot, two-part main run, and interruption recovery procedure.
+
 - Pilot at least three paired repetitions to measure variability and runtime.
-- The user selected the larger matrix on 2026-12-07. Use [the main matrix draft](config/experiments/full-matrix-draft.yaml) as the starting design: three workloads, six scenarios, two measured state sizes, five core policies, and five ablations. Three paired seeds give 108 matched blocks and 1,080 episodes. The earlier 450-run estimate covered an earlier factor design.
+- The [deadline matrix](config/experiments/gemma-deadline-ablations.yaml) keeps all 540 core policy episodes across three workloads, six scenarios, two measured state sizes, five policies, and three paired seeds. Two targeted ablations add 72 episodes. Both parts contain 54 matched core blocks and 306 total assignments.
 - Treat three seeds as the resource estimate. Use pilot variability to choose the final repetition count and freeze the decision before inspecting held-out outcomes. Review the time budget if the evidence calls for more repeats.
-- The user selected Gemini 4 Hydrogen (`gemini-4-hydrogen`) as the shared hosted interpreter for EcoStream and conventional diagnosis. Start with low thinking for development validation, then freeze identical model and inference settings for both arms. Give both matched access to any frozen docs that earn inclusion in development checks. Report the exact backend, prompts and tool budget in the experimental settings.
+- Both model-backed policies use local Gemma 4 12B Instruct in the official Q4_0 GGUF on the RTX 4090. Freeze identical inference settings and prompts for both arms. Record the exact checkpoint and server version, model latency, resource overhead, and the shared tool budget.
 - Randomize policy execution order within matched experimental blocks.
 - Use episode-level paired uncertainty estimates; events and metric samples are not independent experimental repetitions.
 - Correct families of inferential comparisons for multiplicity; report effect size and uncertainty, not only p-values.
 - Preserve all raw records, crashes, incomplete executions, and reasoned exclusions.
 
-At an assumed 10–16 minutes per episode, 1,080 episodes require 180–288 hours (7.5–12 days) of sequential execution. That budget covers the synthetic main matrix. Setup, development profiling, calibration, the pilot, external replay and reruns need separate time. Before launching the main matrix, report the pilot evidence, measured runtime and resource estimates, remaining validity risks, and proposed frozen protocol to the user.
+At an assumed 10–12 minutes per episode, 612 episodes require 102–122.4 hours of sequential execution. That budget covers the synthetic main matrix. Setup, development profiling, calibration, the pilot, external replay and reruns need separate time. Report pilot evidence, measured runtime and resource estimates, remaining validity risks, and the frozen protocol before launching the main matrix.
 
 ## 5. Claim-test map and advancement criteria
 

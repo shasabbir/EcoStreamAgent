@@ -1,0 +1,6480 @@
+{
+  "phase": "held-out",
+  "attempted": 612,
+  "contrasts": [
+    {
+      "blocks_outside_contrast_scope": 0,
+      "bootstrap_95": [
+        -0.0009212480985921713,
+        0.0012689225533255336
+      ],
+      "contrast": [
+        "ecostream",
+        "conventional-diagnostic"
+      ],
+      "holm_p": 1,
+      "matched_blocks": 108,
+      "mean_difference": 0.00016508145402174528,
+      "paired_success_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "randomization_p": 0.7801099450274862,
+      "success_difference_bootstrap_95": [
+        -0.027777777777777776,
+        0.027777777777777776
+      ],
+      "success_rate_difference": 0,
+      "unmatched_blocks": 0,
+      "valid_pair_differences": [
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910061,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.00412373115079312,
+          "ratio": 0.9907889090977495
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910062,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.009542172619047773,
+          "ratio": 0.9788178487207979
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910063,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.010615934523809822,
+          "ratio": 0.9761742841727296
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910064,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0043078224206348215,
+          "ratio": 0.9902209168786326
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910065,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0005378065476190352,
+          "ratio": 0.9987862350756831
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910066,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003291680555555232,
+          "ratio": 0.9926346279499128
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910049,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.000368829365078982,
+          "ratio": 1.0008385412920804
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910050,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0019990406746039358,
+          "ratio": 1.0045091204182952
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910051,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.009934655753967903,
+          "ratio": 0.9779959126687179
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910052,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0022062609126984323,
+          "ratio": 0.9950733135239085
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910053,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00269574603174616,
+          "ratio": 1.0059961453603445
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910054,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.001122015873015525,
+          "ratio": 1.0025555007164664
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910037,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.010914967261904995,
+          "ratio": 1.024841214154222
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910038,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0015526378968251375,
+          "ratio": 0.9965107485938117
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910039,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.002222771825396763,
+          "ratio": 0.9949652571680725
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910040,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0003480654761903734,
+          "ratio": 1.0007767742768738
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910041,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006560923611111269,
+          "ratio": 1.0151067801151215
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910042,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.012422822420635082,
+          "ratio": 1.0284912851666141
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910055,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0014087718253968373,
+          "ratio": 0.9968399002862254
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910056,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0030548234126983598,
+          "ratio": 0.9930891990020217
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910057,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.002568095238095147,
+          "ratio": 1.0058394364889647
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910058,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.004090285714285602,
+          "ratio": 1.0093135056959983
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910059,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.009365056547618822,
+          "ratio": 1.0213425767354032
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910060,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0006712589285713944,
+          "ratio": 1.001526258806949
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910043,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00010984354575147015,
+          "ratio": 1.0005993809246554
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910044,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0032838047385619906,
+          "ratio": 0.9821803870886395
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910045,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0010491045751633843,
+          "ratio": 0.9942423558830712
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910046,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003757230800653738,
+          "ratio": 0.9796367755255425
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910047,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00199632516339876,
+          "ratio": 0.9891562389929505
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910048,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00039881127450994147,
+          "ratio": 1.0021978890917467
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910067,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0007263204365076659,
+          "ratio": 1.0016337421352397
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910068,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004076117063492202,
+          "ratio": 0.9908237794407423
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910069,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.011122728174603136,
+          "ratio": 1.0251166264779419
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910070,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.007380939484127214,
+          "ratio": 0.983485641268275
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910071,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0036123422619047663,
+          "ratio": 1.00821304347983
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910072,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0023407569444445775,
+          "ratio": 1.005255784619598
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910025,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001110366071428337,
+          "ratio": 0.9975026518826179
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910026,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.002568433531746017,
+          "ratio": 0.9941374947809678
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910027,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.002397362103174594,
+          "ratio": 1.0053548333464644
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910028,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0003516577380953123,
+          "ratio": 1.000790398861005
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910029,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.008458583333333158,
+          "ratio": 1.0191138888185343
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910030,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0032383442460316436,
+          "ratio": 1.0073675124792598
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910015,
+            16,
+            0,
+            1
+          ],
+          "difference": -7.777083333321277e-05,
+          "ratio": 0.9998310337946595
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910017,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005691125992063395,
+          "ratio": 1.0124581155096897
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910001,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004014380952380825,
+          "ratio": 0.9909237711831044
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910002,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0015354315476190372,
+          "ratio": 0.9965849271597641
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910003,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004824398809523789,
+          "ratio": 0.989178703287956
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910004,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0006967152777777041,
+          "ratio": 0.9984044746546922
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910005,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0018251230158728426,
+          "ratio": 1.0041164548478405
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910006,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008771563492063705,
+          "ratio": 0.9803288102173239
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910019,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.013157440476190663,
+          "ratio": 0.9706359924289756
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910020,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.003048235119047671,
+          "ratio": 0.9931559406069608
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910021,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.012372254960317686,
+          "ratio": 1.0284181924103648
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910022,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.011346550595238147,
+          "ratio": 1.0260756607349806
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910023,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0007042023809524234,
+          "ratio": 0.9984085100762199
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910024,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0036717906746031037,
+          "ratio": 1.0083017177260218
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910007,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006655490196078251,
+          "ratio": 0.9652284806817159
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910008,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.003157048202614504,
+          "ratio": 1.0169182303665198
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910010,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0018584166666667512,
+          "ratio": 0.9899355328906653
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910011,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.004984924019607706,
+          "ratio": 0.9729549622741924
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910012,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0010027001633985955,
+          "ratio": 0.9945490963760587
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910031,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0031552718253970435,
+          "ratio": 1.0071133088369102
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910032,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.007085584325396577,
+          "ratio": 0.9841879555767807
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910033,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0032330307539679692,
+          "ratio": 1.0074040606335442
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910034,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008759121031746142,
+          "ratio": 0.9805914229102012
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910035,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0060534166666667555,
+          "ratio": 1.0136794696496787
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910036,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00535944444444425,
+          "ratio": 1.0122211462831292
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910097,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005844579365079039,
+          "ratio": 0.9870704100983075
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910098,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0005710813492060263,
+          "ratio": 0.998700591926709
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910099,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004942255952381014,
+          "ratio": 0.9889024606581029
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910100,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.001882609126984569,
+          "ratio": 1.0042055669009762
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910101,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005247254960317416,
+          "ratio": 1.0120629487042772
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910102,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0030338730158729343,
+          "ratio": 0.9931508715729273
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910085,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.007079701388889248,
+          "ratio": 0.9843054264368353
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910086,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0038940753968251807,
+          "ratio": 0.9913123495077865
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910087,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0052728492063495724,
+          "ratio": 1.0120469782631898
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910088,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006111138888889034,
+          "ratio": 1.0136859764793302
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910089,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0047603978174604045,
+          "ratio": 1.0106351883585203
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910090,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.010497340277778044,
+          "ratio": 1.0238695151037396
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910073,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006619283730158687,
+          "ratio": 0.9851469846887749
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910074,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0033854910714283815,
+          "ratio": 0.9924325583130585
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910075,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005313837301587188,
+          "ratio": 0.9882219346453958
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910076,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006483794642857255,
+          "ratio": 0.9856143310054926
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910077,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00751954365079377,
+          "ratio": 0.9830504783374513
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910078,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.008353278769841432,
+          "ratio": 1.0188019209437453
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910091,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0014357916666665749,
+          "ratio": 0.9967681809783283
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910092,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.010140365079365055,
+          "ratio": 1.0229975878952235
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910093,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005264090277777911,
+          "ratio": 0.9882527398284869
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910094,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.007992601190475623,
+          "ratio": 1.0181640195993618
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910095,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.008969858134920294,
+          "ratio": 1.0203866017645387
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910096,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008238878968254149,
+          "ratio": 0.9816690205593231
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910079,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.001264249591503147,
+          "ratio": 1.006893935485979
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910080,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0006347638888886953,
+          "ratio": 1.0034932894163031
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910081,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0006625277777780325,
+          "ratio": 0.9963905837050032
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910082,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.003589000408496662,
+          "ratio": 1.019733497443417
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910083,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0006236058006535705,
+          "ratio": 0.9966114802481933
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910084,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005238992238562085,
+          "ratio": 1.0291890214956396
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910103,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00011510218253962812,
+          "ratio": 1.000260124240797
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910104,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.003950070436508191,
+          "ratio": 0.991274564063213
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910105,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00894260218253956,
+          "ratio": 1.0202952819412243
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910106,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.008539950396825369,
+          "ratio": 1.0193792786174087
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910107,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005276429563492169,
+          "ratio": 1.0119999952980492
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910108,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.007514060515873167,
+          "ratio": 0.9832376676158433
+        }
+      ]
+    },
+    {
+      "blocks_outside_contrast_scope": 72,
+      "bootstrap_95": [
+        -0.0030066313106261503,
+        0.0007608996913580974
+      ],
+      "contrast": [
+        "ecostream",
+        "ecostream/average_transition_cost"
+      ],
+      "holm_p": 1,
+      "matched_blocks": 36,
+      "mean_difference": -0.0011093575286595981,
+      "paired_success_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "randomization_p": 0.2608695652173913,
+      "success_difference_bootstrap_95": [
+        0,
+        0
+      ],
+      "success_rate_difference": 0,
+      "unmatched_blocks": 0,
+      "valid_pair_differences": [
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910061,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0023764593253965405,
+          "ratio": 0.9946709547220886
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910062,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.009318987103174858,
+          "ratio": 0.9793030320860494
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910063,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.01091345634920643,
+          "ratio": 0.9755228897730671
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910064,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00947625396825369,
+          "ratio": 0.978737651284232
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910065,
+            128,
+            0,
+            1
+          ],
+          "difference": 2.3668650793395862e-05,
+          "ratio": 1.0000534850836087
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910066,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0006184067460320297,
+          "ratio": 1.0013959428287749
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910067,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0013432351190476588,
+          "ratio": 0.9969926063722723
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910068,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.007101810515873053,
+          "ratio": 0.9841204528542835
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910069,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.014082944444444634,
+          "ratio": 1.0320152035369887
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910070,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00019802579365063577,
+          "ratio": 1.0004507123998212
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910071,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0017075654761902759,
+          "ratio": 0.9961640657429179
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910072,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006690966269841225,
+          "ratio": 1.0151716558367783
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910025,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0010762847222228755,
+          "ratio": 1.0024326589464463
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910026,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0010530873015872633,
+          "ratio": 0.9975879626230278
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910027,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.008047128968254158,
+          "ratio": 1.018204080529775
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910028,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0029205396825394137,
+          "ratio": 1.0066024342497655
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910029,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.009693928571428423,
+          "ratio": 1.0219667229599514
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910030,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0026995466269845725,
+          "ratio": 0.9939401622221723
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910031,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0009325823412698053,
+          "ratio": 0.9979167659897236
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910032,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0027611736111109453,
+          "ratio": 0.9937781794676687
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910033,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0009571249999997811,
+          "ratio": 0.9978288932922735
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910034,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0020697996031747157,
+          "ratio": 0.9953447083901349
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910035,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.004643514880952104,
+          "ratio": 1.010460056577046
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910036,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0031634642857142348,
+          "ratio": 1.0071777082877116
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910097,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00021011706349216563,
+          "ratio": 1.0004711392046002
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910098,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.013982791666666161,
+          "ratio": 0.9691264472037437
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910099,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005243543650793603,
+          "ratio": 0.9882338972447985
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910100,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006799235119048119,
+          "ratio": 1.01535750998578
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910101,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008192150793650876,
+          "ratio": 0.9817314354593729
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910102,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006704581349206651,
+          "ratio": 0.9849884517761177
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910103,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0009124751984128099,
+          "ratio": 0.9979426368432697
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910104,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.003883414682539721,
+          "ratio": 0.9914205388505868
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910105,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0026432837301589296,
+          "ratio": 1.005914391973633
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910106,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0036515952380955508,
+          "ratio": 0.9919366957687241
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910107,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.000625256944444208,
+          "ratio": 1.0014071150791082
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910108,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006092001984127127,
+          "ratio": 0.9863667403023605
+        }
+      ]
+    },
+    {
+      "blocks_outside_contrast_scope": 72,
+      "bootstrap_95": [
+        -0.0035393950066137134,
+        0.0002909292052469166
+      ],
+      "contrast": [
+        "ecostream",
+        "ecostream/deterministic_interpretation"
+      ],
+      "holm_p": 0.7106446776611695,
+      "matched_blocks": 36,
+      "mean_difference": -0.0015601738866843412,
+      "paired_success_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "randomization_p": 0.1184407796101949,
+      "success_difference_bootstrap_95": [
+        0,
+        0
+      ],
+      "success_rate_difference": 0,
+      "unmatched_blocks": 0,
+      "valid_pair_differences": [
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910061,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001748240079364638,
+          "ratio": 0.996074162349951
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910062,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0035927757936508042,
+          "ratio": 0.9919178531057252
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910063,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.011731046626984487,
+          "ratio": 0.9737373260068232
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910064,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.01233233035714243,
+          "ratio": 0.9725055222014144
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910065,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0023537519841271837,
+          "ratio": 1.0053470303326946
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910066,
+            128,
+            0,
+            1
+          ],
+          "difference": -4.917261904752168e-05,
+          "ratio": 0.9998891686073846
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910067,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0006513095238097066,
+          "ratio": 0.9985395086761872
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910068,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0050786349206353165,
+          "ratio": 0.9885926401432962
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910069,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.007915453373015968,
+          "ratio": 1.0177456435129169
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910070,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0010161537698413214,
+          "ratio": 0.9976935786172458
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910071,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0002076865079366219,
+          "ratio": 0.9995318685188282
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910072,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.001492111111111194,
+          "ratio": 1.0033439182011936
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910025,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.00222569543650758,
+          "ratio": 0.9950066665478899
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910026,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.012002200396825258,
+          "ratio": 0.9731821795482486
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910027,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0067752549603172785,
+          "ratio": 1.0152828962922977
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910028,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.001429142857142629,
+          "ratio": 0.9968006118195608
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910029,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00369167261904757,
+          "ratio": 1.0082531831925325
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910030,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0007948422619046269,
+          "ratio": 1.0017983374265544
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910031,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0065696944444446626,
+          "ratio": 0.9855068966534986
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910032,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0033549067460318382,
+          "ratio": 1.0076653339460775
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910033,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0046698799603170915,
+          "ratio": 1.0107299397008682
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910034,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.002485231150794187,
+          "ratio": 0.9944155580821545
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910035,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0022762787698414333,
+          "ratio": 0.994951117850751
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910036,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.002900832341269921,
+          "ratio": 0.9935075210379989
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910097,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005039221230158875,
+          "ratio": 1.0114229848463252
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910098,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.009028705357142508,
+          "ratio": 0.9798444390625036
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910099,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.011688573412698466,
+          "ratio": 0.9741456625647157
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910100,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0037410317460319087,
+          "ratio": 1.008391942938082
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910101,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0002992490079363752,
+          "ratio": 1.0006802081294401
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910102,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008371696428571607,
+          "ratio": 0.9813254892098231
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910103,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.00973436210317491,
+          "ratio": 0.9784799275330592
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910104,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0009933293650793429,
+          "ratio": 0.9977913782064601
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910105,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.010696717261904742,
+          "ratio": 1.0243732845873563
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910106,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.004061217261904504,
+          "ratio": 1.009123193129696
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910107,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0049491517857144784,
+          "ratio": 0.9890001302522585
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910108,
+            128,
+            0,
+            1
+          ],
+          "difference": 1.067460317438762e-05,
+          "ratio": 1.0000242194072109
+        }
+      ]
+    },
+    {
+      "blocks_outside_contrast_scope": 0,
+      "bootstrap_95": [
+        -0.0016992213497048928,
+        0.0006630678178229603
+      ],
+      "contrast": [
+        "ecostream",
+        "fixed"
+      ],
+      "holm_p": 1,
+      "matched_blocks": 108,
+      "mean_difference": -0.00048805629379583846,
+      "paired_success_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "randomization_p": 0.42778610694652675,
+      "success_difference_bootstrap_95": [
+        0,
+        0.027777777777777776
+      ],
+      "success_rate_difference": 0.009259259259259259,
+      "unmatched_blocks": 0,
+      "valid_pair_differences": [
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910061,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001013148809523412,
+          "ratio": 0.9977211171965588
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910062,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0005839871031744215,
+          "ratio": 1.0013261716518116
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910063,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0064125982142861915,
+          "ratio": 0.9854709169774601
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910064,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.014572786706348928,
+          "ratio": 0.9676719859413364
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910065,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0036904543650795874,
+          "ratio": 1.0084091591167763
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910066,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003566776785714154,
+          "ratio": 0.9920239899580984
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910049,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004931424603174639,
+          "ratio": 0.9889217977819833
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910050,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005583814484127592,
+          "ratio": 1.0126977610204049
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910051,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0027708700396823494,
+          "ratio": 0.9937639028600415
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910052,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0024066894841267006,
+          "ratio": 0.9946281511674051
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910053,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.013025421626984224,
+          "ratio": 1.029653766532625
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910054,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008004249007936393,
+          "ratio": 0.9821407626471103
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910037,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.006883817460317632,
+          "ratio": 1.0155243521952868
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910038,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0008938531746033873,
+          "ratio": 1.0020198662446032
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910039,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0025310525793653116,
+          "ratio": 0.9942709788787172
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910040,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.009461011904761618,
+          "ratio": 1.0215523628630085
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910041,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00014094841269823855,
+          "ratio": 0.9996803927946373
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910042,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0009534672619045947,
+          "ratio": 0.9978783461457268
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910055,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0005858095238094885,
+          "ratio": 1.0013199698811457
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910056,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005756582341269856,
+          "ratio": 0.9870562345242508
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910057,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.011137013888888991,
+          "ratio": 0.9754415382105913
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910058,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0026716954365078593,
+          "ratio": 1.0060638148485779
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910059,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.002675694444444099,
+          "ratio": 1.0060062333259987
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910060,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.002658333333333207,
+          "ratio": 1.0060717538965602
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910043,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0025064554738562783,
+          "ratio": 0.9865155856550705
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910044,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0020548206699345095,
+          "ratio": 0.9887746233860346
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910045,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0007405649509804324,
+          "ratio": 0.9959287740136191
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910046,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0015735829248366417,
+          "ratio": 0.9913694443323029
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910047,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0006232994281046289,
+          "ratio": 0.9965888836842816
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910048,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0009845624999999247,
+          "ratio": 0.9946150314501705
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910067,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005802332341270089,
+          "ratio": 0.987137466008993
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910068,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006512272817460363,
+          "ratio": 0.985419430673963
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910069,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00838102380952388,
+          "ratio": 1.0188090373563958
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910070,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.001719048611111329,
+          "ratio": 0.9961043936995649
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910071,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0007940128968256244,
+          "ratio": 0.9982126338165268
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910072,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0035971081349209233,
+          "ratio": 1.0080995628230658
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910025,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001367986111110775,
+          "ratio": 0.9969250148367211
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910026,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.011480360119047739,
+          "ratio": 0.9743182389344436
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910027,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.002851059523809485,
+          "ratio": 0.9937055620247955
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910028,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005630938492063475,
+          "ratio": 1.012808286293868
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910029,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.012415469246031652,
+          "ratio": 1.0283083933770545
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910030,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0067965952380950045,
+          "ratio": 1.015589038779793
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910013,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00676287698412692,
+          "ratio": 1.0148448863250636
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910015,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005456815476190147,
+          "ratio": 1.0119998607524237
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910017,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005800628968254173,
+          "ratio": 1.012700866638281
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910001,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004784987103174376,
+          "ratio": 0.9892003018338472
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910002,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.010522733134920748,
+          "ratio": 1.0240494235553894
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910003,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0010579305555555307,
+          "ratio": 0.9976068059733059
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910004,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.017579741071428567,
+          "ratio": 0.9612397945134471
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910005,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0009579126984124997,
+          "ratio": 1.0021562967097104
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910006,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.015015160714285658,
+          "ratio": 0.9667918400450642
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910019,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.016565517857142942,
+          "ratio": 0.9633091132633924
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910020,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001239476190476152,
+          "ratio": 0.9972057142895867
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910021,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0016248670634922413,
+          "ratio": 0.9963840497975532
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910022,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0028711081349206413,
+          "ratio": 1.0064720722996847
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910023,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0007767380952381497,
+          "ratio": 0.9982448678487723
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910024,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00441465277777775,
+          "ratio": 1.009998080759972
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910007,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0030781037581698867,
+          "ratio": 0.9836122000713152
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910008,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.006307693218954219,
+          "ratio": 1.0343826608245956
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910010,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0010839309640520989,
+          "ratio": 1.0059652048470007
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910011,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0035090212418301403,
+          "ratio": 0.9808086036382493
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910012,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0006500449346404091,
+          "ratio": 0.9964594218328039
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910031,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0005196170634919617,
+          "ratio": 1.0011645158472013
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910032,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.003974532738095338,
+          "ratio": 0.9910685069738507
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910033,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.001158200396825071,
+          "ratio": 1.0026398856804624
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910034,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0022882251984127078,
+          "ratio": 0.994855963391009
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910035,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.007695314484126858,
+          "ratio": 1.0174545817246148
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910036,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0021438789682542425,
+          "ratio": 1.0048531040808804
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910097,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0012825496031748096,
+          "ratio": 1.0028827547126944
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910098,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.007077641865079198,
+          "ratio": 0.9841308485421186
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910099,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.013791870039682574,
+          "ratio": 0.9696345825997025
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910100,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.011257033730159072,
+          "ratio": 1.0256850098987014
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910101,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.01310460119047635,
+          "ratio": 0.9710932974348017
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910102,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0011085694444446514,
+          "ratio": 1.002526279232456
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910085,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0018574007936507098,
+          "ratio": 1.0042007891693097
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910086,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005207386904761913,
+          "ratio": 1.0118584265383974
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910087,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004524547619047414,
+          "ratio": 0.9898890079756644
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910088,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0074950000000004735,
+          "ratio": 1.0168373336141439
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910089,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.010027253968254046,
+          "ratio": 1.0226685872098673
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910090,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006191191468253865,
+          "ratio": 1.0139414134128055
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910073,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.008076393849206498,
+          "ratio": 0.9819364351108185
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910074,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.008157386904761865,
+          "ratio": 0.9819585832464011
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910075,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0026161230158727733,
+          "ratio": 0.9941665093255353
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910076,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0022474325396825146,
+          "ratio": 0.9949662825933671
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910077,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.015697826388889058,
+          "ratio": 0.9652565901262098
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910078,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0007380208333331861,
+          "ratio": 1.0016331753411312
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910091,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0017156319444445178,
+          "ratio": 0.9961407202905409
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910092,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0008286259920632366,
+          "ratio": 0.9981663537053841
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910093,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0027808869047619145,
+          "ratio": 1.006319232457224
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910094,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0028609156746030595,
+          "ratio": 1.0064267782260425
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910095,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0016289523809519535,
+          "ratio": 1.0036415101229703
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910096,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003921549603174479,
+          "ratio": 0.9911901773883984
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910079,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0013252512254901538,
+          "ratio": 1.0072289812059523
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910080,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.002503563725490293,
+          "ratio": 0.986456082838831
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910081,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0001491286764707389,
+          "ratio": 0.999185276098132
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910082,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0013249677287582584,
+          "ratio": 1.0071955328752866
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910083,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.001636580065359411,
+          "ratio": 1.0090033441686708
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910084,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.002327591503267945,
+          "ratio": 1.012761168428275
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910103,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006989729166666958,
+          "ratio": 0.9844532450096298
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910104,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.006899679563492078,
+          "ratio": 1.0156151596303136
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910105,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005873882936507591,
+          "ratio": 1.0132386077857676
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910106,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005403135912698642,
+          "ratio": 1.0121744037310385
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910108,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.001972074404762325,
+          "ratio": 0.9955456358203749
+        }
+      ]
+    },
+    {
+      "blocks_outside_contrast_scope": 0,
+      "bootstrap_95": [
+        -0.0019477159763581582,
+        0.00024179472217691415
+      ],
+      "contrast": [
+        "ecostream",
+        "flink-autoscaler"
+      ],
+      "holm_p": 0.7106446776611695,
+      "matched_blocks": 108,
+      "mean_difference": -0.0008645978987063963,
+      "paired_success_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "randomization_p": 0.13793103448275862,
+      "success_difference_bootstrap_95": [
+        -0.027777777777777776,
+        0.027777777777777776
+      ],
+      "success_rate_difference": 0,
+      "unmatched_blocks": 0,
+      "valid_pair_differences": [
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910061,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0015926448412703076,
+          "ratio": 1.0036034680937715
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910062,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0005840317460319988,
+          "ratio": 0.9986772355286679
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910063,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.016799939484127058,
+          "ratio": 0.9628114432340265
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910064,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.011813861111110824,
+          "ratio": 0.9736309501522575
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910065,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0031932529761906636,
+          "ratio": 1.0072679897722367
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910066,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0029285406746033527,
+          "ratio": 1.0066453111617015
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910049,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0024004791666669134,
+          "ratio": 0.9945766064263121
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910050,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006285659722221948,
+          "ratio": 0.9860818930596316
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910051,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.003354298611111528,
+          "ratio": 1.0076546783294391
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910052,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0016836835317458054,
+          "ratio": 0.9962358613639112
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910053,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0054970902777776165,
+          "ratio": 1.012303838282383
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910054,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006226667658730478,
+          "ratio": 0.9860516152866192
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910037,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005631849206348849,
+          "ratio": 1.0126651601512147
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910038,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0007977222222219638,
+          "ratio": 0.9982042280319446
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910039,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0011810753968258259,
+          "ratio": 0.9973184495696531
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910040,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.012844816468254028,
+          "ratio": 1.02948803794806
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910041,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006052139880952323,
+          "ratio": 0.9864580016910326
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910042,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0008052708333332048,
+          "ratio": 1.0017989275713337
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910055,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.003455451388888753,
+          "ratio": 1.0078366354596262
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910056,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0003636845238094155,
+          "ratio": 0.9991722118859292
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910057,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.008591488095237965,
+          "ratio": 0.980947786537621
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910058,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0015637886904762421,
+          "ratio": 0.996484540589613
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910059,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005105900793650642,
+          "ratio": 1.0115242771355029
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910060,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0003239146825393391,
+          "ratio": 1.0007359120028954
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910043,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0028664828431374523,
+          "ratio": 0.9846084956467146
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910044,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0030131711601305844,
+          "ratio": 0.9836249356646124
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910045,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0027955163398693528,
+          "ratio": 0.9848034372899238
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910046,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0014197148692810246,
+          "ratio": 0.992206780364022
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910047,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00043967647058826276,
+          "ratio": 1.0024202868087362
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910048,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0010020334967318911,
+          "ratio": 0.9945199991843156
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910067,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0006385783730157302,
+          "ratio": 0.9985680160274036
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910068,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.00010280357142899987,
+          "ratio": 0.9997664781363597
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910069,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.012069947420635108,
+          "ratio": 1.027313999069657
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910070,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00032758829365076014,
+          "ratio": 1.0007458203083348
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910071,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.007186733134920575,
+          "ratio": 0.9840517738578582
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910072,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0009698134920633761,
+          "ratio": 1.0021708741979274
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910025,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.009259626984126412,
+          "ratio": 0.9795488177117373
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910026,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004375511904761764,
+          "ratio": 0.9900538241650134
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910027,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00047183432539699144,
+          "ratio": 1.0010493925865047
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910028,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.003691886904761965,
+          "ratio": 1.0083607903939953
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910029,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.016564243055555317,
+          "ratio": 1.0381286541353105
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910030,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00248466468254005,
+          "ratio": 0.9944198292499496
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910015,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0008774920634918026,
+          "ratio": 1.001910418765736
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910017,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0015612728174603796,
+          "ratio": 1.0033870716717646
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910001,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0041746874999994965,
+          "ratio": 0.9905647492483892
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910002,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.004855724206349221,
+          "ratio": 1.0109557306776595
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910003,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0016237896825395115,
+          "ratio": 0.9963314456199899
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910004,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0045019285714285595,
+          "ratio": 0.9897793423780168
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910005,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0018867886904762043,
+          "ratio": 0.9957797934825622
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910006,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.009751369047618752,
+          "ratio": 0.978179435959716
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910019,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005178492063492246,
+          "ratio": 0.9882334167393992
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910020,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0026950019841268658,
+          "ratio": 0.993944235589678
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910021,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0008767668650795368,
+          "ratio": 1.0019620643464426
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910022,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.001667765873015925,
+          "ratio": 1.0037493193086429
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910023,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0003669404761904582,
+          "ratio": 1.0008312939632094
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910024,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00814972916666673,
+          "ratio": 1.0186145522248935
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910007,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.004221736519607805,
+          "ratio": 0.9776595325638514
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910008,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005526725898692797,
+          "ratio": 1.0299979782986644
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910010,
+            128,
+            0,
+            1
+          ],
+          "difference": -5.2470179738445255e-05,
+          "ratio": 0.9997130351611524
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910011,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.004393283088235389,
+          "ratio": 0.9760880767867951
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910012,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003468719362744982,
+          "ratio": 0.9813927076229955
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910031,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.010599890873015827,
+          "ratio": 1.0243045191430311
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910032,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.002247511904761579,
+          "ratio": 0.9949297575122181
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910033,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0030422410714286974,
+          "ratio": 0.9931315798942588
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910034,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.009576893849206403,
+          "ratio": 0.9788177738747212
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910035,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.008513801587301695,
+          "ratio": 1.0193469992556201
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910036,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0006688452380950727,
+          "ratio": 1.0015090279058962
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910097,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0017110158730159752,
+          "ratio": 1.0038495149335624
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910098,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005696376984126561,
+          "ratio": 0.9871881765657075
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910099,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0030854057539683177,
+          "ratio": 0.9930428991642053
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910100,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005011239087301833,
+          "ratio": 1.0112734144961852
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910101,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00654440575396853,
+          "ratio": 0.9853520971277693
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910102,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.012860342261905022,
+          "ratio": 0.9715971804173623
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910085,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.004784648809523451,
+          "ratio": 1.0108933157381255
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910086,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0003274533730158735,
+          "ratio": 0.9992635945366194
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910087,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005424462301587496,
+          "ratio": 1.0123976660365857
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910088,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.003097225198412823,
+          "ratio": 1.0068897729544375
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910089,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003274421626984103,
+          "ratio": 0.9928136253936178
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910090,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.002760290674602983,
+          "ratio": 0.9939071520139598
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910073,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005661414682539834,
+          "ratio": 0.9872689841283768
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910074,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00025236408730178184,
+          "ratio": 1.000568723118352
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910075,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0069663650793650445,
+          "ratio": 0.9846154745423237
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910076,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0023793630952382294,
+          "ratio": 0.9946723636289716
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910077,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00227390773809516,
+          "ratio": 0.9948131403639373
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910078,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00908992658730201,
+          "ratio": 1.0204939803277844
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910091,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.00761842460317419,
+          "ratio": 0.9830870797603078
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910092,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00540739484127023,
+          "ratio": 1.0121333267775234
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910093,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006441188492063765,
+          "ratio": 0.9856636049195727
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910094,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003825629960317656,
+          "ratio": 0.9915332581434693
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910095,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.010314867063492161,
+          "ratio": 1.0235154090752623
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910096,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006390996031746532,
+          "ratio": 0.9857217381054205
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910079,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0021415302287580984,
+          "ratio": 0.9885351861094274
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910080,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001114549428104794,
+          "ratio": 0.9939247977207817
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910081,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0035034264705882667,
+          "ratio": 0.9812044183248813
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910082,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.002125472630719022,
+          "ratio": 0.9886694626328473
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910083,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.004064675245097932,
+          "ratio": 0.9783189501443357
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910084,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.002739926879084864,
+          "ratio": 1.015055859449323
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910103,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.008559411706349329,
+          "ratio": 0.9810281493726837
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910104,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00705784722222208,
+          "ratio": 1.0159788399964675
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910105,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0030236726190476793,
+          "ratio": 1.006771281752501
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910106,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.003899468253967975,
+          "ratio": 1.0087566554014276
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910107,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.011540678571428542,
+          "ratio": 0.9747203078905066
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910108,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008340915674603377,
+          "ratio": 0.9814273808761642
+        }
+      ]
+    },
+    {
+      "blocks_outside_contrast_scope": 0,
+      "bootstrap_95": [
+        -0.003345111692208976,
+        0.0006506662261859925
+      ],
+      "contrast": [
+        "ecostream",
+        "numerical"
+      ],
+      "holm_p": 1,
+      "matched_blocks": 108,
+      "mean_difference": -0.0011281528068439112,
+      "paired_success_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "randomization_p": 0.2623688155922039,
+      "success_difference_bootstrap_95": [
+        -0.027777777777777776,
+        0
+      ],
+      "success_rate_difference": -0.009259259259259259,
+      "unmatched_blocks": 0,
+      "valid_pair_differences": [
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910061,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0046909087301588714,
+          "ratio": 1.0106884287120803
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910062,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.05048530972222237,
+          "ratio": 0.8972674953114683
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910063,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.007554028769841403,
+          "ratio": 0.9829289156023748
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910064,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006857029761904887,
+          "ratio": 0.9845235835424591
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910065,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0012040813492065205,
+          "ratio": 1.0027281924596223
+        },
+        {
+          "block": [
+            "aggregation",
+            "checkpoint_pressure",
+            910066,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0017343154761903512,
+          "ratio": 0.9961057740805663
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910049,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001033500992063674,
+          "ratio": 0.9976577813584043
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910050,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006767467261904192,
+          "ratio": 0.9850310138528077
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910051,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.003734331349206088,
+          "ratio": 0.9916137292617588
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910052,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00465990178571446,
+          "ratio": 1.0105678149872201
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910053,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006409681547619117,
+          "ratio": 1.0143758057725314
+        },
+        {
+          "block": [
+            "aggregation",
+            "load_skew",
+            910054,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.005172665674603172,
+          "ratio": 0.9883852663660441
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910037,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.007569730158730248,
+          "ratio": 1.0170976670479746
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910038,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.008813506944444716,
+          "ratio": 0.9805113626417311
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910039,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.00991823710317491,
+          "ratio": 0.9779193417998492
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910040,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.007041706349206367,
+          "ratio": 1.0159532176080834
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910041,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0022620753968257135,
+          "ratio": 1.0051574660420792
+        },
+        {
+          "block": [
+            "aggregation",
+            "nominal",
+            910042,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.002470941468254162,
+          "ratio": 1.0055405540362734
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910055,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.003933949404761938,
+          "ratio": 1.0089315158734016
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910056,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.003961708333333369,
+          "ratio": 0.9910559403616296
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910057,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.003860352182539828,
+          "ratio": 1.0088036900523187
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910058,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0014423849206346984,
+          "ratio": 1.0032646010571344
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910059,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.008319412698412465,
+          "ratio": 1.0189145247111173
+        },
+        {
+          "block": [
+            "aggregation",
+            "sink_throttling",
+            910060,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0013771537698415992,
+          "ratio": 0.9968832461858151
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910043,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0033725588235292148,
+          "ratio": 1.0187365473155767
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910044,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0011434395424838317,
+          "ratio": 1.0063576297684007
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910045,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.001287485294117735,
+          "ratio": 0.9929433185887423
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910046,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003825378676470592,
+          "ratio": 0.9792750861898423
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910047,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00039265482026140663,
+          "ratio": 1.002160887433658
+        },
+        {
+          "block": [
+            "aggregation",
+            "traffic_burst",
+            910048,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0012318827614379024,
+          "ratio": 0.9932714390905549
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910067,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0013033720238095348,
+          "ratio": 1.0029355380556222
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910068,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0006937113095238367,
+          "ratio": 0.9984263230926907
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910069,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0064655644841269955,
+          "ratio": 1.0144481758511505
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910070,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.002568180555555688,
+          "ratio": 0.9941913184740147
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910071,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.06805646944444466,
+          "ratio": 0.86694694406586
+        },
+        {
+          "block": [
+            "aggregation",
+            "worker_degradation",
+            910072,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0017604166666668197,
+          "ratio": 0.9960833405968288
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910025,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.003139527777777762,
+          "ratio": 0.992970900443298
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910026,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005381897817460457,
+          "ratio": 0.987794085413437
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910027,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.004134073412698114,
+          "ratio": 1.0092699734568154
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910028,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.004886285714285565,
+          "ratio": 1.011095684818623
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910029,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0062442410714282914,
+          "ratio": 1.0140398801213395
+        },
+        {
+          "block": [
+            "join",
+            "checkpoint_pressure",
+            910030,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.003943399801587644,
+          "ratio": 0.991172656060155
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910013,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.007683281746031889,
+          "ratio": 1.0168993677678624
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910015,
+            16,
+            0,
+            1
+          ],
+          "difference": -5.005654761924827e-05,
+          "ratio": 0.9998912397637887
+        },
+        {
+          "block": [
+            "join",
+            "load_skew",
+            910017,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0015295168650791835,
+          "ratio": 1.003317950783179
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910001,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006044976190475726,
+          "ratio": 0.9863952003341645
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910002,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.007624014880952323,
+          "ratio": 1.0173098044900244
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910003,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005468706349206431,
+          "ratio": 1.0125564008988202
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910004,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00945399107142847,
+          "ratio": 0.9787753725542209
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910005,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00385404662698402,
+          "ratio": 1.0087325307053714
+        },
+        {
+          "block": [
+            "join",
+            "nominal",
+            910006,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.002877146825396859,
+          "ratio": 0.9934612488736791
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910019,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.011173592261904952,
+          "ratio": 0.9749525329906972
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910020,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005810178571428459,
+          "ratio": 0.987035077353912
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910021,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.00347946924603193,
+          "ratio": 1.0078321146097584
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910022,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.004960376984126824,
+          "ratio": 1.011234628047937
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910023,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.002183583333333017,
+          "ratio": 1.004967293581854
+        },
+        {
+          "block": [
+            "join",
+            "sink_throttling",
+            910024,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00015878174603156658,
+          "ratio": 1.0003561678940893
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910007,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0013402941176470229,
+          "ratio": 1.0073076160397805
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910008,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0032889068627451057,
+          "ratio": 1.0176373073699008
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910010,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0008114566993465411,
+          "ratio": 0.9955804050314137
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910011,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0049960637254903295,
+          "ratio": 0.9728961633657707
+        },
+        {
+          "block": [
+            "join",
+            "traffic_burst",
+            910012,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00030022508169932904,
+          "ratio": 0.9983616523843091
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910031,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.006789335317460288,
+          "ratio": 1.0154324488476327
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910032,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.007932390873015838,
+          "ratio": 0.9823316276883889
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910033,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.013138486111111458,
+          "ratio": 0.9709985091935829
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910034,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.002193201388889232,
+          "ratio": 0.9950685278808651
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910035,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006442434523809881,
+          "ratio": 1.014571379244975
+        },
+        {
+          "block": [
+            "join",
+            "worker_degradation",
+            910036,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0007472301587301278,
+          "ratio": 1.0016861757350848
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910097,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0014840496031744976,
+          "ratio": 1.0033371726576852
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910098,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0048999156746028505,
+          "ratio": 0.9889597351356618
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910099,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.005524019841269934,
+          "ratio": 0.9876123269499563
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910100,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.009087464285714997,
+          "ratio": 1.0206325978645907
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910101,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.006169502976190899,
+          "ratio": 0.9861796198266553
+        },
+        {
+          "block": [
+            "stateful-window",
+            "checkpoint_pressure",
+            910102,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.004483484126984183,
+          "ratio": 0.9899113139627596
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910085,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.006368283730158741,
+          "ratio": 0.985860226560968
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910086,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.008801461309523695,
+          "ratio": 0.9805766647477167
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910087,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.0027463244047616353,
+          "ratio": 0.9938383124275588
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910088,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.014115575396825342,
+          "ratio": 1.0321890401233211
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910089,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.006558938492063682,
+          "ratio": 1.0147124180473617
+        },
+        {
+          "block": [
+            "stateful-window",
+            "load_skew",
+            910090,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.004636347222222503,
+          "ratio": 1.0104037670404244
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910073,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.01457990575396878,
+          "ratio": 0.9678582819927821
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910074,
+            16,
+            0,
+            1
+          ],
+          "difference": 4.665575396828325e-05,
+          "ratio": 1.0001050938393303
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910075,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.003728191468254094,
+          "ratio": 1.0084324982299522
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910076,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.003793436507936565,
+          "ratio": 1.0086129347138688
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910077,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.010023868055555663,
+          "ratio": 0.9775324019385347
+        },
+        {
+          "block": [
+            "stateful-window",
+            "nominal",
+            910078,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0014182876984130677,
+          "ratio": 1.0031432780177498
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910091,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.008234585317460352,
+          "ratio": 0.9817441732970429
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910092,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.005769419642857487,
+          "ratio": 1.0129561770043556
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910093,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0007169146825395378,
+          "ratio": 1.0016214977250664
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910094,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.005162825396825443,
+          "ratio": 1.011658086352167
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910095,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0020570138888886813,
+          "ratio": 1.0046028428172338
+        },
+        {
+          "block": [
+            "stateful-window",
+            "sink_throttling",
+            910096,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.003738278769840897,
+          "ratio": 1.0085451460409973
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910079,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.003799687908496774,
+          "ratio": 1.0210101253590338
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910080,
+            16,
+            0,
+            1
+          ],
+          "difference": -0.00042448733660130356,
+          "ratio": 0.9976774622394757
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910081,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.0033753582516337644,
+          "ratio": 1.01880239182545
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910082,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.00039296732026136705,
+          "ratio": 1.0021233495127821
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910083,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.0027805290032679175,
+          "ratio": 0.985066318351766
+        },
+        {
+          "block": [
+            "stateful-window",
+            "traffic_burst",
+            910084,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.00024733292483655744,
+          "ratio": 0.9986628581925064
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910103,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.006139620039682381,
+          "ratio": 1.0140667033598427
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910104,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.004115936507936568,
+          "ratio": 1.0092567527234946
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910105,
+            16,
+            0,
+            1
+          ],
+          "difference": 0.008175647817460274,
+          "ratio": 1.0185224347620543
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910106,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.0010413561507935376,
+          "ratio": 1.00232355887937
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910107,
+            128,
+            0,
+            1
+          ],
+          "difference": 0.003546515873016076,
+          "ratio": 1.0080341059493783
+        },
+        {
+          "block": [
+            "stateful-window",
+            "worker_degradation",
+            910108,
+            128,
+            0,
+            1
+          ],
+          "difference": -0.008222604166666758,
+          "ratio": 0.9816859990309584
+        }
+      ]
+    }
+  ]
+}

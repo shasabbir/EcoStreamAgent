@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import time
 from collections.abc import Callable, Mapping
@@ -108,7 +109,14 @@ class FlinkEpisode:
         self.owned.append(("lease", name))
 
     def prepare(
-        self, query: str, offsets: list[int], template: Path, autoscaler: bool, parallelism: int
+        self,
+        query: str,
+        offsets: list[int],
+        template: Path,
+        autoscaler: bool,
+        parallelism: int,
+        *,
+        adaptive_rescale: bool = False,
     ) -> None:
         self.source_parallelism = len(offsets)
         self.kube.run(
@@ -198,6 +206,14 @@ class FlinkEpisode:
                 "job.autoscaler.quota.memory": "16g",
             }
         )
+        if adaptive_rescale:
+            spec["flinkConfiguration"].update(
+                {
+                    "jobmanager.scheduler": "adaptive",
+                    "jobmanager.adaptive-scheduler.resource-stabilization-timeout": "1 s",
+                    "jobmanager.adaptive-scheduler.scaling-interval.min": "0 s",
+                }
+            )
         self.kube.create(deployment)
         self.owned.append(("flinkdeployment", self.name))
         self.wait_ready(150)
@@ -244,9 +260,49 @@ class FlinkEpisode:
 
         return wait_for(ready, timeout, "a stable Flink generation")
 
-    def rest(self, path: str) -> Any:
+    def _rest_url(self, path: str) -> str:
         prefix = f"/api/v1/namespaces/{NAMESPACE}/services/http:{self.name}-rest:8081/proxy"
-        return json.loads(self.kube.raw(f"{prefix}/{path}"))
+        return f"{prefix}/{path}"
+
+    def rest(self, path: str) -> Any:
+        return json.loads(self.kube.raw(self._rest_url(path)))
+
+    def trigger_checkpoint(self, job_id: str) -> int:
+        path = f"jobs/{job_id}/checkpoints"
+        response = self.kube.run(
+            "create",
+            "--raw",
+            self._rest_url(path),
+            "-f",
+            "-",
+            input_text='{"checkpointType":"CONFIGURED"}',
+            timeout=8,
+        )
+        trigger = json.loads(response)["request-id"]
+        if not isinstance(trigger, str) or not re.fullmatch(r"[a-f0-9]{32}", trigger):
+            raise RuntimeError("Flink did not return a valid checkpoint trigger ID")
+
+        def completed() -> int | None:
+            result = self.rest(f"{path}/{trigger}")
+            if result["status"]["id"] != "COMPLETED":
+                return None
+            operation = result["operation"]
+            checkpoint = operation.get("checkpointId")
+            if operation.get("failureCause") is not None or type(checkpoint) is not int or checkpoint < 1:
+                raise RuntimeError("Flink failed to complete the pre-rescale checkpoint")
+            return checkpoint
+
+        return wait_for(completed, 20, "a new completed checkpoint")
+
+    def update_job_requirements(self, job_id: str, requirements: dict) -> None:
+        self.kube.run(
+            "replace",
+            "--raw",
+            self._rest_url(f"jobs/{job_id}/resource-requirements"),
+            "-f",
+            "-",
+            input_text=canonical_json(requirements),
+        )
 
     def metrics(self, query: str) -> Any:
         response = requests.get(f"{self.prometheus_url}/api/v1/query", params={"query": query}, timeout=5)
@@ -400,3 +456,80 @@ class SavepointRuntime:
         generation = response["metadata"]["generation"]
         self.episode.wait_ready(180, generation)
         return {"generation": generation, "rollback_seconds": time.monotonic() - started}
+
+
+class AdaptiveRescaleRuntime(SavepointRuntime):
+    """Probe Flink's live resource requirements API with a guarded rollback point."""
+
+    def __init__(self, episode: FlinkEpisode, *, fresh_checkpoint: bool = False) -> None:
+        super().__init__(episode)
+        self.fresh_checkpoint = fresh_checkpoint
+
+    def snapshot(self) -> dict[str, Any]:
+        snapshot = super().snapshot()
+        job_id = self.episode.deployment()["status"]["jobStatus"]["jobId"]
+        vertices = self.episode.rest(f"jobs/{job_id}")["vertices"]
+        parallelism = {vertex["id"]: vertex["parallelism"] for vertex in vertices}
+        sources = {vertex["id"] for vertex in vertices if vertex["name"].startswith("Source: kafka-episode")}
+        original = self.episode.rest(f"jobs/{job_id}/resource-requirements")
+        if not sources or not (parallelism.keys() - sources) or original.keys() != parallelism.keys():
+            raise RuntimeError("cannot identify the complete adaptive job graph and its Kafka source")
+        snapshot.update(
+            job_id=job_id, original_requirements=original, parallelism=parallelism, sources=sources
+        )
+        if self.fresh_checkpoint:
+            snapshot["pre_rescale_checkpoint"] = self.episode.trigger_checkpoint(job_id)
+        return snapshot
+
+    def _wait_parallelism(self, job_id: str, target: dict[str, int], timeout: float) -> None:
+        def ready() -> bool:
+            job = self.episode.rest(f"jobs/{job_id}")
+            if job["state"] in {"FAILED", "CANCELED", "FINISHED"}:
+                raise RuntimeError(f"adaptive rescale ended with job state {job['state']}")
+            active = {v["id"]: v["parallelism"] for v in job["vertices"] if v["status"] == "RUNNING"}
+            return job["state"] == "RUNNING" and active == target
+
+        wait_for(ready, timeout, "adaptive rescale with all vertices running")
+
+    def apply(self, action: ActionSpec) -> Mapping[str, Any]:
+        if self.before is None or action.kind != ActionKind.SET_PARALLELISM:
+            raise RuntimeError("adaptive rescale needs a saved job graph and a parallelism action")
+        current = self.episode.deployment()
+        job = current["status"]["jobStatus"]
+        if (
+            current["spec"] != self.before["spec"]
+            or job["state"] != "RUNNING"
+            or job["jobId"] != self.before["job_id"]
+        ):
+            raise RuntimeError("the running job changed since the rollback point")
+        job_id = self.before["job_id"]
+        original = self.before["parallelism"]
+        desired = {
+            v: p if v in self.before["sources"] else int(action.settings["parallelism"])
+            for v, p in original.items()
+        }
+        if original == desired:
+            raise RuntimeError("adaptive rescale has no target vertex to change")
+        requirements = {v: {"parallelism": {"lowerBound": p, "upperBound": p}} for v, p in desired.items()}
+        started = time.monotonic()
+        self.mutation_attempted = True
+        self.episode.update_job_requirements(job_id, requirements)
+        self._wait_parallelism(job_id, desired, min(action.max_transition_seconds, 60))
+        return {
+            **action.settings,
+            "job_id": job_id,
+            "vertex_parallelism": desired,
+            "transition_seconds": time.monotonic() - started,
+            **(
+                {"pre_rescale_checkpoint": self.before["pre_rescale_checkpoint"]}
+                if self.fresh_checkpoint
+                else {}
+            ),
+        }
+
+    def restore(self, snapshot: Mapping[str, Any]) -> Mapping[str, Any]:
+        started = time.monotonic()
+        job_id = snapshot["job_id"]
+        self.episode.update_job_requirements(job_id, snapshot["original_requirements"])
+        self._wait_parallelism(job_id, snapshot["parallelism"], 60)
+        return {"job_id": job_id, "rollback_seconds": time.monotonic() - started}

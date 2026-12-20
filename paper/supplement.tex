@@ -1,0 +1,89 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage[hmargin=0.95in,vmargin=0.88in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\input{author-details}
+\hypersetup{pdftitle={Supplementary Material for EcoStream-Agent},pdfauthor={Sabbir Hossain, Faiza Binte Zaman, Raihan Parvez, Muhammad Hasibur Rashid Chayon}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Supplementary Material for EcoStream-Agent\par}
+\vspace{0.6em}
+\EcoStreamAuthors
+\end{center}
+
+\section{Evidence files}
+
+The tables in this supplement use recorded results from the completed Kafka--Flink study. The files in the submission package contain derived metrics and the experimental setup identifiers.
+
+\begin{description}
+\item[\texttt{paired-decision-evidence.csv}]\mbox{}\par
+One row per core trace block (108 rows). The conventional startup timeout accounts for the single missing conventional decision audit. Pass flags retain all assignments. Times are seconds. The six rescale-minus-hold columns are normalized fitted costs under the respective hypotheses.
+\item[\texttt{conventional-probe-audit.csv}]\mbox{}\par
+One row per conventional trace with at least one recorded probe (106 traces). The recorded probabilities after the first interpretation and after the final probe outcome give the leading hypotheses and multiclass Brier scores against the scenario proxy. Each Brier score sums squared errors over the six hypotheses. The action flag includes all intermediate actions in the probe log.
+\item[\texttt{held-out-episode-evidence.csv}]\mbox{}\par
+One row per assignment (612 rows). Match on query, scenario, key count, and seed. These are the block identifiers defined in the main paper's held-out protocol. Policy and ablation identify the treatment. Testbed is encoded by \texttt{part}. A joint pass is 1, and a blank metric indicates an unavailable measurement. CPU allocation is in core-seconds per offered event.
+\item[\texttt{paired-resource-analysis.json}]\mbox{}\par
+Six recorded contrasts against EcoStream. The differences subtract the control from EcoStream. Resource estimates use jointly passing pairs. The success differences keep all assigned pairs.
+\item[\texttt{frozen-protocol.yaml}]\mbox{}\par
+The study's frozen configuration matrix. The historical warning field is retained verbatim. The status and actual assignments record the released experiment.
+\item[\texttt{interpreter-prompt.txt}]\mbox{}\par
+The system instruction shared by the conventional and EcoStream language-model policies.
+\end{description}
+
+Using the decision table, retain pairs with both audited decision times and subtract EcoStream from conventional diagnosis. There are 107 such pairs. The median is 1.49~s, with 106 positive differences. The episode table gives 592 joint passes in 612 assignments. The study code and sealed telemetry records are retained in the authors' repository.
+
+\section{Shared interpretation instruction}
+
+\begin{quote}
+Interpret the observed operational metrics. Return one JSON object with hypotheses (an ordered list of supported hypotheses), evidence (IDs taken only from the provided evidence), and next\_query (one available tool ID or null). Use null when no further diagnostic is useful. Do not propose settings or commands. Do not estimate probabilities.
+\end{quote}
+
+Both language-model policies took an initial interpretation. The conventional policy could request another available probe or stop. EcoStream decided whether to probe using the fitted value of the observation. The interpretation prompt fingerprint uses the JSON-encoded instruction recorded in the run manifests.
+
+\section{Calibration pairs}
+
+Each row reports two calibration assignments with the same seed, paired under the same workload and incident. The protocol prescribed one hold and one rescale per pair. All 16 episodes passed the joint checks. The difference subtracts hold from prescribed rescale. Latencies are whole-episode p99 in milliseconds.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Scenario & Seed & Hold & Rescale & Difference \\
+\midrule
+ Worker degradation  &  641001  &  554  &  467  &  -87  \\
+ Worker degradation  &  641002  &  473  &  459  &  -14  \\
+ Worker degradation  &  641003  &  444  &  458  &  +14  \\
+ Worker degradation  &  641004  &  536  &  470  &  -66  \\
+ Load skew  &  641005  &  691  &  733  &  +42  \\
+ Load skew  &  641006  &  717  &  741  &  +24  \\
+ Load skew  &  641007  &  704  &  733  &  +29  \\
+ Load skew  &  641008  &  707  &  903  &  +196  \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Frozen study identifiers}
+
+\begin{description}
+\item[Protocol file SHA-256]\mbox{}\par
+\texttt{6cf426ddfe0e49c5fcb643f20374b459a4df0f91af80d4e71eab1fcc5855a50d}
+\item[Assignment order SHA-256]\mbox{}\par
+\texttt{97fdb72d9cd2bf4a9a05cb9586c98acd4bd3d26bbc2177853cc0e77018a91805}
+\item[Fitted study model SHA-256]\mbox{}\par
+\texttt{5e4ff12faf15b868c3f729fc7f02c78c8e53090dbb91371bb367fde4a774ca70}
+\item[Interpreter build]\mbox{}\par
+\texttt{gemma-4-12b-it-qat-q4\_0-93567e57}
+\item[Interpretation prompt SHA-256]\mbox{}\par
+\texttt{ac00109fa5aa9ff2b3c4879880f8b10d646c1f8fa7e959910b8f759645faaa99}
+\item[Recorded source hash]\mbox{}\par
+\texttt{1e476200cd85093a693456e00bdcd8e4b9c1779d270a274c8e0b2c006891c114}
+\end{description}
+
+\input{sections/supplement-development}
+
+\begingroup
+\small
+\input{sections/supplement-implementation}
+\par
+\endgroup
+\end{document}

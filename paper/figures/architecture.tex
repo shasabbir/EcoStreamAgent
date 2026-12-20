@@ -11,7 +11,6 @@
     runtime/.style={component, fill=purple!7},
     boundary/.style={draw, dashed, rounded corners=2pt, inner sep=3mm},
     flow/.style={-{Latex[length=2mm]}, thick},
-    feedback/.style={-{Latex[length=2mm]}, thick, dashed},
 ]
 \node[component] (runner) {Episode runner\\common alert, seed and policy order};
 \node[component, right=of runner] (observe) {Bounded observation adapter\\5-s samples, 60-s window};
@@ -20,7 +19,7 @@
 \node[guard, right=of decision] (executor) {Shared guarded executor\\catalogue and preconditions};
 \node[runtime, right=of executor] (runtime) {Stateful runtime\\Kafka, Flink, sink};
 
-\node[component, below=of observe] (tools) {Diagnostic tools\\skew, sink, worker, checkpoint};
+\node[component, below=of observe] (tools) {Diagnostic tools\\skew, sink, worker, checkpoint, logs};
 \node[model, below=of interpret] (posterior) {Calibrated query/posterior model\\$p(h\mid E)$, $p(z\mid E,q)$};
 \node[model, below=of decision] (effects) {Action-effect model\\checkpoint size, backlog, transition};
 \node[guard, below=of executor] (verify) {Verifier and rollback\\correctness, SLO, backlog};
@@ -38,8 +37,8 @@
 \draw[flow] (effects) -- (decision);
 \draw[flow] (executor) -- (verify);
 \draw[flow] (verify) -- (runtime);
-\draw[feedback] (runtime) to[bend right=12] (observe);
-\draw[feedback] (verify) -- (decision);
+\draw[flow] (runtime.north) |- ([yshift=1.5mm]observe.north) -- (observe.north);
+\draw[flow] (verify) -- (decision);
 \draw[flow] (runtime) -- (evidence);
 \draw[flow] (injector.east) -- ++(3mm,0) |- (runtime.east);
 
@@ -48,6 +47,6 @@
 \node[boundary, fit=(runtime)(evidence)(injector),
     label={[font=\scriptsize,anchor=south east]north east:data plane and controlled disturbance}] {};
 \end{tikzpicture}
-\caption{EcoStream-Agent experimental architecture. Solid arrows carry observations or commands. Dashed arrows carry measured feedback. Incident schedules and labels remain private to the runner. The hosted supervisors share the guarded execution path. Native autoscaling uses the Flink operator on the same runtime.}
+\caption{EcoStream-Agent experimental architecture. Kafka, Flink, and the sink process the stream. EcoStream supervises that processing through observations, commands, and measured feedback. Incident schedules and labels remain private to the runner. The language-model supervisors share the guarded execution path. Native autoscaling uses the Flink operator on the same runtime.}
 \label{fig:architecture}
 \end{figure*}

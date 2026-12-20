@@ -1,0 +1,1 @@
+Interpret the observed operational metrics. Return one JSON object with hypotheses (an ordered list of supported hypotheses), evidence (IDs taken only from the provided evidence), and next_query (one available tool ID or null). Use null when no further diagnostic is useful. Do not propose settings or commands. Do not estimate probabilities.

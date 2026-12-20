@@ -1,0 +1,163 @@
+\section{Results}
+\subsection{Held-Out Results}
+\label{sec:held-out-results}
+
+The study completed 612 assignments in 108 matched trace blocks. The two testbeds completed the study in 43.16~h of elapsed wall time. The median episode lasted 8.38~min. Assignment counts retain failures and episodes without terminal measurements.
+
+\subsubsection{Diagnostic effort and action selection}
+
+Both language-model agents produced decision logs on 107 of 108 matched traces. A positive time saving means the conventional policy took longer from the start of its decision to recording the selected action. The missing conventional audit followed a startup timeout. On the 107 traces, EcoStream made 107 model calls and took zero additional probes. The conventional agent made 213 calls and took 204 probes. It took two probes on 98 traces, one on eight, and zero on one. Two conventional model calls failed. EcoStream made 49.8\% fewer model attempts on these matched traces and decided sooner in 106 of 107 pairs. The median time saved was 1.49~s (interquartile range 1.28--1.70~s, post hoc 95\% bootstrap interval 1.41--1.59~s). Figure~\ref{fig:paired-results}(a) shows the distribution by workload. Table~\ref{tab:main-agent} gives audit totals over all assigned episodes.
+
+EcoStream's first model call took a median of 0.008~s longer in the paired traces. The conventional policy spent a median of 1.29~s on model calls after the first and 0.21~s on probes, counting zero in either component when absent. These component medians summarize the work behind the difference. Median paired decision savings were 1.46~s and 1.52~s on the two testbeds and 1.53~s in the 103 jointly passing pairs. Across scenarios, median savings ranged from 1.44~s for load skew ($n=17$) to 1.59~s for checkpoint pressure ($n=18$).
+
+\begin{table}[!t]
+\centering
+\caption{Diagnostic effort over all sealed assignments. Model calls include failed attempts. Time is median elapsed time per audited decision.}
+\label{tab:main-agent}
+\small
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Audits & Probes & Calls & Tokens & Time (s)\\
+\midrule
+Conventional & 107 & 204 & 213 & 125{,}407 & 3.00\\
+EcoStream & 108 & 0 & 108 & 62{,}867 & 1.49\\
+Deterministic ablation & 36 & 0 & 0 & 0 & $<0.01$\\
+Pooled-cost ablation & 36 & 0 & 36 & 21{,}014 & 1.48\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+EcoStream and the cheap-telemetry numerical control each chose hold in all 108 decisions. Conventional diagnosis chose hold in all 107 recorded decisions. The supervisory executor made no configuration changes.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/paired-results.pdf}
+\caption{Held-out decision and resource comparisons. (a) Time saved is conventional minus EcoStream over 107 paired traces. Diamonds mark workload medians. (b) Median fitted rescale-minus-hold cost per hypothesis across 108 EcoStream decisions. Positive values favor hold. (c) Brier score changes after probing for the 106 conventional traces with probes. Lower scores indicate closer agreement with the scenario labels. The dashed line marks the mean change. (d) Mean paired requested CPU allocation, EcoStream minus control, with 95\% bootstrap intervals for jointly passing pairs. Table~\ref{tab:main-pairs} gives denominators.}
+\label{fig:paired-results}
+\end{figure*}
+
+\subsubsection{Why the action stayed fixed}
+
+In a post hoc audit of EcoStream, we compared the most probable hypothesis before and after the first language-model update. The leading hypothesis changed in 79 of 108 decisions (73.1\%). We also scored both distributions against the release model's scenario labels (18 observations each). We map nominal operation to unknown because no fault was injected, and we use capacity pressure for bursts because the burst increases offered demand. Other labels name the injected condition. We use these labels as proxies because the active bottleneck may differ from the assigned disturbance.
+
+The telemetry model ranked checkpoint pressure first on all 108 traces, matching 18 labels. After interpretation, capacity pressure led 78 times, checkpoint pressure 29 times, and skew once. The 21 matches comprised 15 bursts and six checkpoint incidents. Although top-rank agreement rose from 16.7\% to 19.4\%, the Brier score worsened from 0.837 to 0.852 and log loss from 1.802 to 1.836. Top-rank agreement increased slightly, while both probability scores worsened against the scenario labels.
+
+We also audited what the conventional agent's 204 probes contributed. For the 106 traces with at least one recorded probe, we compared the hypothesis probabilities after the initial interpretation and after the last probe outcome. The leading hypothesis changed on three traces. Agreement with the scenario labels rose from 22/106 to 25/106, and the mean Brier score fell from 0.842 to 0.815. The selected action remained hold before and after every recorded probe. Figure~\ref{fig:paired-results}(c) shows these score changes across traces. The injected scenario serves as a proxy for the actual bottleneck.
+
+The fitted model could score both hold and rescale at each of the 108 EcoStream decisions. For each decision $i$ and each of the six hypotheses $h$, we reconstructed the predicted cost gap
+\begin{equation}
+D_{ih}=J_i(\mathrm{rescale},h)-J_i(\mathrm{hold},h).
+\label{eq:cost-gap}
+\end{equation}
+All 648 differences were positive, ranging from 0.509 to 0.994 in normalized cost units (Fig.~\ref{fig:paired-results}(b)). These are fitted comparisons between alternatives at the observed decisions. Since hold has lower cost under every hypothesis, changing their probabilities cannot change the preferred action. The expected improvement is zero, and Eq.~\eqref{eq:query-value} leaves only the collection cost, $V(q\mid E)=-C(q)$. All 540 logged query values agreed with this prediction. All 108 decisions exited at the common-action check. The held-out data therefore characterize this stopping case. The case where a probe has positive net value was unobserved.
+
+We then varied only the recovery weight in Eq.~\eqref{eq:action-cost}, keeping the observed evidence, other costs, and safety checks fixed. The recovery term contributed 0.611--0.674 to $D_{ih}$ at its original weight of one. Every difference remained positive at a weight of 0.25. At zero, rescaling became preferable under capacity pressure in all 108 decisions, while the other five hypotheses still favored hold. With the recorded posterior probabilities, even this zero-weight calculation favored hold by 0.013--0.080 in posterior expected cost. This check recomputes the ranking from the same fitted effects under a different recovery penalty. The alternative action was unobserved at these decisions.
+
+\subsubsection{Service outcomes and failure modes}
+
+Terminal service measurements were available in 604 of 612 episodes (98.7\%). All 604 produced exact, nonempty output, met the 1{,}000-ms episode p99 target, and cleared their backlogs. Median episode p99 was 462~ms (range 355--953~ms). Of those 604, 12 lacked complete allocation accounting. The joint service and accounting checks passed in 592 of 612 assignments (96.7\%). Median requested allocation across the 592 joint passes was 0.4435 CPU core-s per offered event. The traces accounted for 7{,}355{,}520 offered events and 15{,}549{,}196 output records, including replay across policies and join fan-out.
+
+Six of the eight episodes without terminal measurements timed out during sink-output collection, one timed out waiting for a stable Flink generation, and one encountered a Kubernetes API connection refusal. Testbed 1 recorded 304 joint passes in 306 assignments and one accounting gap. Testbed 2 recorded 288 passes in 306 assignments and 11 accounting gaps. Across the testbeds, join accounted for 19 of the 20 unsuccessful assignments (14 under skew and five under burst). The remaining failure occurred during stateful-window worker degradation (Table~\ref{tab:main-scenarios}).
+
+\begin{table}[!t]
+\centering
+\caption{Joint passes per assigned episode across workloads and scenarios. Counts include the ablations in the checkpoint-pressure and worker-degradation strata.}
+\label{tab:main-scenarios}
+\small
+\setlength{\tabcolsep}{4.1pt}
+\begin{tabular}{lrrr}
+\toprule
+Scenario & Join & Aggregation & Stateful\\
+\midrule
+Nominal & 30/30 & 30/30 & 30/30\\
+Traffic burst & 25/30 & 30/30 & 30/30\\
+Load skew & 16/30 & 30/30 & 30/30\\
+Sink throttling & 30/30 & 30/30 & 30/30\\
+Checkpoint pressure & 42/42 & 42/42 & 42/42\\
+Worker degradation & 42/42 & 42/42 & 41/42\\
+\midrule
+Total & 185/204 & 204/204 & 203/204\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under sink throttling, all episodes passed. Median p99 was 909~ms for join, 705.5~ms for aggregation, and 664~ms for stateful window ($n=30$ each). Join load skew had a median of 721~ms among its 25 measurable episodes. Table~\ref{tab:main-policies} reports latency coverage and allocation by policy. The allocations summarize passing episodes and use input-event counts because the queries differ in output fan-out.
+
+\begin{table}[!t]
+\centering
+\caption{Service and resource outcomes by policy. Parentheses give the number of measured episode p99 values. CPU is median requested core-s per offered event among service passes.}
+\label{tab:main-policies}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Passes/assigned & p99 (ms) & CPU\\
+\midrule
+Fixed & 103/108 & 453.0 (104) & 0.4437\\
+Flink autoscaler & 104/108 & 467.0 (108) & 0.4434\\
+Numerical & 105/108 & 462.0 (108) & 0.4429\\
+Conventional & 104/108 & 464.0 (105) & 0.4425\\
+EcoStream & 104/108 & 464.0 (107) & 0.4428\\
+Deterministic ablation & 36/36 & 462.5 (36) & 0.4458\\
+Pooled-cost ablation & 36/36 & 459.5 (36) & 0.4449\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Paired service and resource comparisons}
+
+EcoStream and conventional diagnosis each passed 104 of 108 assignments, including 103 traces on which both passed. One trace passed only under EcoStream and one only under conventional diagnosis. Three failed under both. The paired pass-rate difference was 0 percentage points (95\% bootstrap interval $[-2.78,2.78]$). Relative to fixed and numerical control, the observed pass-rate differences were $+0.93$ and $-0.93$ percentage points, respectively. Both ablations and EcoStream passed all 36 assignments in their shared strata.
+
+Table~\ref{tab:main-pairs} summarizes the six contrasts. A jointly passing pair meets the combined service and accounting checks under both policies. Among these pairs, median p99 differences ranged from 0 to 20~ms. Relative to conventional diagnosis, EcoStream's mean paired CPU allocation difference was $0.000165$ core-s per input event (95\% bootstrap interval $[-0.000921,0.001269]$). The table and Fig.~\ref{fig:paired-results}(d) express these same differences in core-ms per input event, a factor of 1,000 applied to core-s. All six intervals span zero. The Holm-adjusted paired randomization $p$-values range from 0.711 to 1.000. These estimates apply to the common service-pass subsets. EcoStream's median paired p99 difference versus conventional diagnosis was $+1$~ms both among the 103 jointly passing pairs and across all 104 pairs with p99 measured in both episodes.
+
+In all 108 native autoscaler assignments, the sampled running-job records showed constant operator parallelism within each episode. This check covers the recorded samples and could miss changes between them. The resource and service contrasts with native Flink describe the configured policies in this observed regime.
+
+\begin{table}[!t]
+\centering
+\caption{Paired outcomes for EcoStream versus each control. Differences subtract the control. For jointly passing pairs, $\Delta$p99 is the median in ms, and $\Delta$CPU is the mean with a 95\% bootstrap interval in units of $10^{-3}$ requested core-s per offered input event.}
+\label{tab:main-pairs}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lrrr}
+\toprule
+Control & Joint/total & $\Delta$p99 & $\Delta$CPU [95\% CI]\\
+\midrule
+Fixed & 103/108 & $+20$ & $-0.49$ $[-1.70,0.66]$\\
+Flink autoscaler & 103/108 & $+2$ & $-0.86$ $[-1.95,0.24]$\\
+Numerical & 104/108 & $+5$ & $-1.13$ $[-3.35,0.65]$\\
+Conventional & 103/108 & $+1$ & $+0.17$ $[-0.92,1.27]$\\
+Deterministic ablation & 36/36 & $+1$ & $-1.56$ $[-3.54,0.29]$\\
+Pooled-cost ablation & 36/36 & $0$ & $-1.11$ $[-3.01,0.76]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Interpretation and transition-cost ablations}
+
+In the 36 matched blocks used for the deterministic ablation, the full policy made one model call per block and the deterministic variant made zero. The deterministic variant reached a decision a median of 1.50~s sooner in matched traces. Both variants chose hold throughout. The full policy used a state-conditioned rescale estimate in 26 of 108 decisions, including 10 of 36 blocks in the pooled-cost comparison. Every such estimate was for checkpoint pressure, the only rescale cell with four usable development profiles (Table~\ref{tab:fit-profiles}). EcoStream and its pooled-cost variant chose hold across all 36 paired blocks.
+
+\FloatBarrier
+\input{sections/engineering-results}
+
+\section{Discussion}
+
+\textbf{Diagnostic effort (RQ1).} The conventional agent could stop, but it usually used both probes. EcoStream stopped after the first interpretation because the fitted costs already favored hold. The numerical control reached the same action across the core decisions, and deterministic interpretation was faster than full EcoStream in the ablation. A supervisor could check for a common action before calling the interpreter. That ordering remains a hypothesis for future evaluation.
+
+\textbf{State dependence (RQ2).} Observed checkpoint size and backlog supported local estimates in a single rescale cell. Switching to pooled costs left the selected actions unchanged in the ablation. The assigned calibration rescale comparisons illustrate that whole-episode p99 can respond differently by condition. Whether local estimates help choose a beneficial rescale remains open.
+
+\textbf{Operational performance (RQ3).} The language-model agents passed the same number of episodes, with two discordant pairs. The paired allocation intervals allow differences in either direction. The testbed imbalance and concentration of incomplete measurements in join runs matter because the resource analysis depends on joint passes. The Flink autoscaler showed constant operator parallelism in sampled telemetry. The service comparison therefore describes the observed configurations under these workloads.
+
+\subsection{Limitations and future evaluation}
+
+Calibration scores for the initial telemetry model were slightly worse than uniform prediction. Service passes cannot establish diagnostic accuracy. The study used synthetic workloads at a nominal 24 events/s, one interpreter build, and two clusters sharing a host. The stability gate and restricted catalogue limited the changes available. In particular, adding downstream instances cannot directly remove a sink bottleneck or redistribute a dominant key. Such diagnoses may change the explanation while leaving the fitted action unchanged. Key count affected output volume, so we used observed checkpoint size and backlog to estimate transition cost. Accounting and collection failures affected which pairs entered the CPU analysis. Requested allocation covers instrumented Kubernetes components and excludes local inference.
+
+A follow-up could independently calibrate conditions where hypotheses favor different feasible actions, then test intervention outcomes on fresh matched blocks. Higher sustained loads, production traces, and multiple hosts would test whether the stopping behavior generalizes.
+
+\section{Conclusion}
+
+Across 107 matched Kafka--Flink traces, EcoStream avoided 204 probes and reached decisions a median of 1.49~s sooner than the conventional diagnostic agent. A common action minimized fitted cost in every EcoStream decision. This identifies a case where a stream supervisor can stop while its diagnosis remains uncertain. Deterministic interpretation also selected hold and decided sooner in the ablation. Joint checks passed in 592 of 612 assignments, and the paired allocation estimates remain inconclusive. Follow-up tests of intervention benefit would require conditions where plausible hypotheses favor different feasible actions.
+
+\section*{Data and Code Availability}
+
+The supplementary submission files include the frozen study protocol, per-episode outcomes, paired decision timings and fitted cost differences, and the paired resource analysis. The supplement describes the columns, the baseline prompt, and the model and source identifiers. It also includes the per-trace conventional probe audit. The authors retain the full execution code and sealed run records in the project repository. The supplied tables support auditing the reported results from the completed runs.

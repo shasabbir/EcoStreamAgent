@@ -30,7 +30,10 @@ def build_parser() -> argparse.ArgumentParser:
     batch = subparsers.add_parser("run-plan", help="run an explicitly bounded slice of a generated plan")
     batch.add_argument("plan", type=Path)
     batch.add_argument("--start", type=int, default=0)
-    batch.add_argument("--count", type=int, required=True)
+    selection = batch.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--count", type=int)
+    selection.add_argument("--part", type=int, choices=(1, 2), help="run one complete planned study part")
+    batch.add_argument("--resume", action="store_true", help="skip sealed runs and replay interrupted runs")
     for command in (check, episode, batch):
         command.add_argument("--output", type=Path)
         command.add_argument("--context", default="k3d-ecostream")
@@ -121,12 +124,18 @@ def main(argv: list[str] | None = None) -> int:
 
         assigned = read_assignments(args.plan)
         order = list(assigned)
-        if not 0 <= args.start < len(order) or args.count < 1 or args.start + args.count > len(order):
-            raise ValueError("the requested index range falls outside the episode plan")
+        if args.part:
+            entries = json.loads((args.plan / "order.json").read_text(encoding="utf-8"))
+            selected = [row["run_id"] for row in entries if row.get("part") == args.part]
+            if not selected or args.start:
+                raise ValueError("part selection requires a planned part and no starting index")
+        else:
+            if not 0 <= args.start < len(order) or args.count < 1 or args.start + args.count > len(order):
+                raise ValueError("the requested index range falls outside the episode plan")
+            selected = order[args.start : args.start + args.count]
         kubectl = ("wsl.exe", "-d", args.wsl_distro, "--", "kubectl") if args.wsl_distro else ("kubectl",)
         kube = Kube(kubectl, args.context)
         jobs = []
-        selected = order[args.start : args.start + args.count]
         workloads = {assigned[name]["query"] for name in selected}
         stage = [
             dict(config=c) for c in assigned.values() if c["query"] in workloads and c["split"] == "pilot"
@@ -137,10 +146,16 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("pilot preflight failed: " + " / ".join(report["issues"]))
         for name in selected:
             path = (args.output or ROOT / "artifacts/runs") / name
-            if path.exists():
+            if path.exists() and not args.resume:
                 raise FileExistsError(path)
             config = EpisodeConfig.model_validate(assigned[name])
             jobs.append((config, path))
+        if args.resume:
+            from .batch import run_resumable
+
+            if args.output is None:
+                raise ValueError("--resume requires an explicit batch --output directory")
+            return run_resumable(jobs, assigned, args.output, kube, args.image, args.prometheus)
         failed = False
         for config, path in jobs:
             summary = run_episode(config, path, kube, args.image, args.prometheus)
@@ -166,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
             filename = f"{row['run_id']}.yaml"
             (args.output / filename).write_text(yaml.safe_dump(row["config"]), encoding="utf-8")
             files.append({"config": filename, "run_id": row["run_id"], "order": row["order"]})
+            if "part" in row:
+                files[-1]["part"] = row["part"]
         _write_json(args.output / "order.json", files)
         print(f"Planned {len(assignments)} episodes")
         return 0

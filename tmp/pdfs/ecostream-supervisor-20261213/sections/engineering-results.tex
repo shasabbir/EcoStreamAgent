@@ -1,0 +1,63 @@
+\section{Preliminary Testbed Results}
+\label{sec:engineering}
+
+A live development rehearsal exercised the join workload and the post-alert observation path. Kafka acknowledged 260 input events over 65~s. Flink emitted all 585 expected impression--click pairs, with no missing or duplicate pairs, and the backlog cleared. During the episode the runner injected a 50-ms sink delay for 25~s. The prescribed policy held the configuration fixed. At the decision point the agent interface reported a backlog of 67 inputs and a completed checkpoint of 8,771 bytes. Four of five profiling probes returned a value in 0.58~s of total collection time. The worker-health probe requires two workers and the job had one. Whole-episode p99 eligible-output latency reached 5,711~ms against the 1,000-ms target. This single development episode measures the observation path and service outcome under an assigned policy. It supplies no paired estimate of diagnostic benefit.
+
+We checked whether the executor could detect a service violation and restore the previous configuration while events continued to arrive. Two paced aggregation runs on the local Kafka--Flink testbed used the same seed and offered two events per second. Each run prescribed a change from a 30-s to a 60-s checkpoint interval. The independent batch oracle recalculated the expected outputs from the acknowledged inputs. Table~\ref{tab:guarded-checks} includes both runs.
+
+\begin{table}[htbp]
+\centering
+\caption{Paced checkpoint checks with a 1,000-ms p99 latency target. Output counts give observed/expected records.}
+\label{tab:guarded-checks}
+\begin{tabular}{lrr}
+\hline
+Offered traffic duration & 100 s & 165 s\\
+\hline
+Input events & 200 & 330\\
+Final outputs & 40/40 & 68/68\\
+Post-change p99 (ms) & 1,211 & 1,240\\
+Rollback-window p99 (ms) & unavailable & 816\\
+Whole-episode p99 (ms) & 14,770 & 11,921\\
+Backlog clearance verified & no & yes\\
+\hline
+\end{tabular}
+\end{table}
+
+Both changes exceeded the latency target. In the shorter run the verification window lacked fresh outputs after restoration. Extending the offered period kept traffic active during rollback. The longer run restored the 30-s interval and matched all 52 expected outputs at the rollback verification horizon. Both episodes missed the whole-run latency target. The second run used a revised verifier and a longer traffic period, so the latency difference between columns cannot be attributed to an intervention. These checks establish a functioning execution and rollback path. Measuring the value of agent-selected evidence requires the matched policy experiments described in Section~\ref{subsec:statistics}.
+
+\subsection{Local diagnostic feasibility pilot}
+
+All 24 Gemma assignments reached a recorded terminal outcome. Independent replay reproduced the output counts and latency measurements for 21 episodes. Nine assignments passed the correctness, whole-episode p99 latency, backlog clearance, and allocation-accounting checks. The three assignments with missing latency measurements remain in the denominator. Table~\ref{tab:local-pilot} reports results by policy and disturbance.
+
+\begin{table}[htbp]
+\centering
+\caption{Local Gemma feasibility pilot. Each policy was assigned three runs per disturbance. Probe counts include additional diagnostic tool calls across both disturbances.}
+\label{tab:local-pilot}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Sink & Worker & Probes\\
+ & passes & passes & \\
+\midrule
+EcoStream + Gemma & 0/3 & 3/3 & 0\\
+Conventional + Gemma & 0/3 & 2/3 & 51\\
+Deterministic EcoStream & 0/3 & 2/3 & 0\\
+Flink autoscaler & 0/3 & 2/3 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Gemma returned 81 valid interpretations across 82 model calls. Successful calls had a median elapsed time of 1.39~s. With hold steady as the only eligible supervisory action, EcoStream stopped before acquiring additional diagnostic evidence. Two worker-degradation traces passed under both language-model policies. The trace pairs support a descriptive comparison of investigation overhead under hold steady. They leave the value of evidence for choosing a changing action unestimated.
+
+\subsection{Nominal coverage and intervention feasibility}
+
+Eleven of twelve nominal episodes passed across join, aggregation, and stateful-window workloads at 24 events per second. Their whole-episode p99 latency ranged from 346 to 468~ms. The remaining stateful-window episode lacked a latency measurement after a Kubernetes query failed. The checkpoint measurements varied across traces at the same key count. For the join, the observed checkpoint sizes overlapped between the 16-key and 128-key settings, which motivates validating the measured state-size contrast before the held-out runs.
+
+Four hold-steady assignments and four changing-action assignments were run as paired development checks. All four hold-steady assignments passed. The two checkpoint-interval changes retained exact output and attained post-change p99 values of 301 and 352~ms. Their whole-episode p99 values reached 13,245 and 5,409~ms after transitions of approximately 39 and 31~s, respectively. One assigned rescale had a startup failure. The other failed rollback verification and the whole-episode correctness check. These development outcomes identify transition latency and startup stability as priorities for intervention validation.
+
+\subsection{Adaptive rescaling and output replay}
+
+Two fresh matched join traces were replayed under worker degradation with the Adaptive Scheduler. Each trace was assigned hold steady and an adaptive rescale. With the append-only audit sink, both rescale assignments reached the requested parallelism in under two seconds and failed exact output verification due to replayed results. Repeating the matched checks with an atomic first-publication sink preserved exact output in both rescale episodes. Whole-episode p99 latency was 479 and 458~ms, and both episodes passed the backlog and allocation checks. The sink logged 101 repeated publication attempts across the two rescale episodes and delivered each logical output once. The two hold-steady runs on the same sink also passed and had p99 values of 468 and 492~ms.
+
+At 80~ms of injected worker delay, the rescale reached 388~ms p99 after the intervention and 1,153~ms over the whole episode, while the matched hold-steady episode passed at 550~ms. At 90~ms, all four assignments preserved exact output and exceeded the whole-episode latency target. The two hold-steady episodes reached 27.3 and 27.5~s p99, and the two rescale episodes reached 51.2 and 19.2~s. At 85~ms, a Kafka acknowledgement mismatch and a topic-creation timeout left both assignments without a measured episode p99. Four follow-up assignments also timed out during topic creation. These infrastructure failures remain in the development ledger.
+
+In a separate six-scenario join sweep at the original 50-ms delay setting, eight of twelve matched assignments met all service criteria. All twelve nominal baseline tuning assignments passed across the three workloads. The baseline selection rule gave fixed parallelism four for join and two for aggregation and stateful window. The stronger-pressure checks leave intervention calibration open. The held-out policy comparison is pending.

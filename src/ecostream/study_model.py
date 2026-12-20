@@ -12,6 +12,8 @@ from .decision import QueryModel, posterior_after
 from .models import BottleneckHypothesis
 
 HYPOTHESES = tuple(item.value for item in BottleneckHypothesis)
+STABLE_HYPOTHESES = tuple(h for h in HYPOTHESES if h != BottleneckHypothesis.TRANSITION_RECOVERY.value)
+CHECKPOINT_FIRST_EXECUTOR = "adaptive-checkpoint-first"
 OUTCOMES = ("low", "high", "unavailable")
 EFFECTS = (
     "allocated_cpu_core_seconds",
@@ -128,6 +130,9 @@ def fit_model(
     if not development or not calibration:
         raise ValueError("both development and calibration episodes are required")
     diagnostic_only = settings.get("diagnostic_only", False)
+    executor = settings.get("executor")
+    if executor not in {None, CHECKPOINT_FIRST_EXECUTOR} or (executor is not None and diagnostic_only):
+        raise ValueError("invalid calibrated executor scope")
     hypotheses = tuple(settings.get("hypotheses", HYPOTHESES))
     if not hypotheses or len(set(hypotheses)) != len(hypotheses) or set(hypotheses) - set(HYPOTHESES):
         raise ValueError("invalid hypothesis support")
@@ -139,6 +144,13 @@ def fit_model(
             for rows in (development, calibration)
         ):
             raise ValueError("both splits need observed diagnostic examples for every scoped hypothesis")
+    elif executor == CHECKPOINT_FIRST_EXECUTOR:
+        if hypotheses != STABLE_HYPOTHESES:
+            raise ValueError("checkpoint-first fitting uses the stable operating hypotheses")
+        if any(
+            row.get("action_id") not in {"no-change", "parallelism-4"} for row in development + calibration
+        ):
+            raise ValueError("checkpoint-first calibration supports hold and parallelism four")
     elif hypotheses != HYPOTHESES:
         raise ValueError("hypothesis scoping is restricted to diagnostic feasibility")
     identifiers = [row["episode_id"] for row in development + calibration]
@@ -185,6 +197,8 @@ def fit_model(
         "calibration_episodes": identifiers[len(development) :],
         "training_seeds": sorted({row["seed"] for row in development + calibration}),
     }
+    if executor is not None:
+        bundle["executor"] = executor
     for feature, threshold in thresholds.items():
         is_tool = feature in DIAGNOSTICS
         likelihoods = {}
@@ -312,9 +326,14 @@ def fit_model(
                 else predicted["recovery_seconds"] + cell["pooled_margin"]
             )
             # An unresolved executed action cannot establish safe operation.
+            safety_rows = group + other
+            if executor == CHECKPOINT_FIRST_EXECUTOR:
+                # Keep pre-traffic development failures in the assignment totals. They
+                # supply no safety observation for an intervention that could not start.
+                safety_rows = [r for r in group if not r.get("startup_failure", False)] + other
             cell["incomplete_safety"] = any(
                 r["effects"]["correctness_risk"] != 0 or r.get("disposition") == "rollback_failed"
-                for r in group + other
+                for r in safety_rows
             )
             bundle["effects"].setdefault(action, {})[h] = cell
     return bundle

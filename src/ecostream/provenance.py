@@ -29,8 +29,12 @@ def sha256_file(path: Path) -> str:
 
 
 def write_manifest(path: Path, manifest: RunManifest) -> None:
+    write_atomic_json(path, manifest.model_dump(mode="json"))
+
+
+def write_atomic_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = canonical_json(manifest.model_dump(mode="json")) + "\n"
+    payload = canonical_json(value) + "\n"
     descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent, text=True)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:

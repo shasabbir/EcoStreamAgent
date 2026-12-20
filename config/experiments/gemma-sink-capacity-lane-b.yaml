@@ -1,0 +1,15 @@
+# Engineering check with the second testbed. Both policies share one trace and testbed.
+schema_version: 3
+required_split: development
+workloads: [nexmark-join]
+scenarios: [sink_throttling]
+key_counts: [128]
+policies: [profiling]
+profile_actions_by_scenario:
+  sink_throttling: [no-change, parallelism-4]
+repetitions_per_condition: 1
+block_seeds:
+  nexmark-join/sink_throttling/128: [638098]
+episode: {warmup_seconds: 120, incident_seconds: 300, recovery_and_clearance_timeout_seconds: 480}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

@@ -57,6 +57,14 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
     sizes = spec.get("key_counts", [settings.get("keys", 16)])
     if not sizes or len(set(sizes)) != len(sizes) or any(int(k) < 1 for k in sizes):
         raise ValueError("key counts must be distinct and positive")
+    sink_delays = spec.get("sink_delay_ms_by_keys")
+    if sink_delays is not None and (
+        not isinstance(sink_delays, dict)
+        or "sink_throttling" not in scenarios
+        or set(sink_delays) != set(sizes)
+        or any(type(delay) is not int or not 0 < delay <= 5000 for delay in sink_delays.values())
+    ):
+        raise ValueError("provide a positive sink delay for every key count")
     blocks = []
     seed_map = spec.get("block_seeds")
     if seed_map is None:
@@ -81,14 +89,33 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
                 blocks.append((workload, scenario, seed, keys))
         if expected != set(seed_map) or legacy_seeds is not None:
             raise ValueError("seed map must exactly match the protocol cells")
+    ablations = spec.get("ablations", [])
+    scoped = spec.get("ablation_scenarios", {})
+    if set(scoped) - set(ablations) or any(
+        not scope or set(scope) - set(scenarios) for scope in scoped.values()
+    ):
+        raise ValueError("scoped ablations must name declared variants and scenarios")
+    two_parts = spec.get("execution_parts", 1) == 2
+    if spec.get("execution_parts", 1) not in {1, 2} or (
+        two_parts and (not seed_map or len(sizes) != 2 or spec.get("supplemental_policies"))
+    ):
+        raise ValueError("two parts require matched seed cells, two sizes and no supplemental policies")
+    repetitions: dict[tuple, int] = defaultdict(int)
     for workload, scenario, seed, keys in blocks:
+        cell = (workload, scenario, keys)
+        if two_parts:
+            offset = sizes.index(keys) + workloads.index(workload) + scenarios.index(scenario)
+            part = 1 + (repetitions[cell] + offset) % 2
+            repetitions[cell] += 1
         query = QUERY_NAMES.get(workload, workload)
         block_policies = spec.get("policies_by_workload", {}).get(workload, policies)
         if not block_policies or len(set(block_policies)) != len(block_policies):
             raise ValueError("block policies must be nonempty and distinct")
         order = [(policy, None) for policy in block_policies]
         if phase in {"pilot", "held-out"}:
-            order += [("ecostream", ablation) for ablation in spec.get("ablations", [])]
+            order += [
+                ("ecostream", variant) for variant in ablations if scenario in scoped.get(variant, scenarios)
+            ]
         profiling = spec.get("profile_actions_by_scenario")
         if profiling:
             if block_policies != ["profiling"] or phase not in {"development", "calibration"}:
@@ -109,6 +136,8 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
                 for key, value in settings.items()
                 if key not in {"policy_settings", "fixed_parallelism_by_workload"}
             }
+            if scenario == "sink_throttling" and sink_delays is not None:
+                base["delay_ms"] = sink_delays[keys]
             if profiling:
                 base["profile_action"], ablation = ablation, None
             if policy == "fixed":
@@ -136,7 +165,12 @@ def plan_study(spec: dict[str, Any], settings: dict[str, Any]) -> list[dict[str,
             )
             saved = config.saved_config()
             identity = sha256_json(saved)[:16]
-            plan.append({"run_id": f"ec-{identity}", "order": position, "config": saved})
+            row = {"run_id": f"ec-{identity}", "order": position, "config": saved}
+            if two_parts:
+                row["part"] = part
+            plan.append(row)
+    if two_parts:
+        plan.sort(key=lambda row: row["part"])
     # Keep the initial randomized blocks intact when adding delayed comparisons.
     supplemental = spec.get("supplemental_policies", {})
     if supplemental:

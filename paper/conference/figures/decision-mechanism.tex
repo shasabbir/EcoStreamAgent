@@ -1,0 +1,34 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    node distance=3.0mm and 5mm,
+    box/.style={draw, rounded corners=1.5pt, align=center,
+        text width=28mm, minimum height=7mm, fill=blue!5},
+    model/.style={box, fill=orange!10},
+    terminal/.style={box, fill=green!10},
+    decision/.style={diamond, draw, aspect=1.65, align=center,
+        inner sep=0.5pt, text width=21mm, fill=yellow!12},
+    flow/.style={-{Latex[length=1.8mm]}, thick},
+    tag/.style={font=\tiny, fill=white, inner sep=1pt},
+]
+\node[box] (obs) {Bounded telemetry\\and feasible actions};
+\node[model, below=of obs] (hint) {Request initial interpretation\\and update probabilities};
+\node[decision, below=of hint] (common) {Same best action for all hypotheses with positive probability?};
+\node[terminal, below=21mm of common] (commit) {Select the action\\Guard and verify any change};
+\node[model, right=4mm of common] (score) {Score unused eligible probes\\Eq.~\eqref{eq:query-value}};
+\node[decision, below=of score] (positive) {Best net value positive?};
+\node[box, below=of positive] (take) {Collect the probe\\and update probabilities};
+
+\draw[flow] (obs) -- (hint);
+\draw[flow] (hint) -- (common);
+\draw[flow] (common) -- node[tag, above] {no} (score);
+\draw[flow] (common) -- node[tag, left, near start] {yes} (commit);
+\draw[flow] (score) -- (positive);
+\draw[flow] (positive.west) -- node[tag, above] {no} (positive.west -| commit.north) -- (commit.north);
+\draw[flow] (positive) -- node[tag, right] {yes} (take);
+\draw[flow] (take.east) -- ++(3mm,0) |- ([yshift=1.4mm]common.north);
+\end{tikzpicture}
+\caption{EcoStream's language-model policy. After the first interpretation, a common preferred action ends acquisition. Otherwise the policy checks for a probe with positive estimated net value within the budget. Exhausting the budget, having no eligible probe, or encountering a model or tool failure ends acquisition. A proposed configuration change still passes through the guard and verifier.}
+\label{fig:decision-mechanism}
+\end{figure}

@@ -12,63 +12,61 @@
 \usepackage[hidelinks,bookmarks=false]{hyperref}
 
 \providecommand{\IEEEPARstart}[2]{#1#2}
-\hypersetup{pdftitle={EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams},pdfauthor={}}
+\hypersetup{pdftitle={EcoStream-Agent for Selective Diagnosis in Stateful Data Streams},pdfauthor={Sabbir Hossain, Faiza Binte Zaman, Raihan Parvez, Muhammad Hasibur Rashid Chayon}}
 
 \begin{document}
-\title{EcoStream-Agent: Selective Investigation for Resource-Aware Control of Stateful Data Streams}
+\title{EcoStream-Agent for Selective Diagnosis in Stateful Data Streams}
 
-\author{Author details pending}
+\author{Sabbir~Hossain, Faiza~Binte~Zaman, Raihan~Parvez,
+and Muhammad~Hasibur~Rashid~Chayon%
+\thanks{All authors are with the Department of Computer Science, American International University-Bangladesh.}%
+\thanks{Sabbir Hossain (e-mail: \href{mailto:26-94030-1@student.aiub.edu}{26-94030-1@student.aiub.edu}).}%
+\thanks{Faiza Binte Zaman (e-mail: \href{mailto:26-93974-1@student.aiub.edu}{26-93974-1@student.aiub.edu}).}%
+\thanks{Raihan Parvez (e-mail: \href{mailto:26-94210-3@student.aiub.edu}{26-94210-3@student.aiub.edu}).}%
+\thanks{Muhammad Hasibur Rashid Chayon is an Associate Professor (e-mail: \href{mailto:chayon@aiub.edu}{chayon@aiub.edu}).}}
 
 \markboth{EcoStream-Agent}{EcoStream-Agent}
 
 \maketitle
 
 \begin{abstract}
-Stateful stream-processing systems need to adapt resource allocations while preserving result correctness, service latency and recovery requirements. Even with that information, other diagnostic information can be used to determine if a resource is the problem or if another bottle neck exists, but that information must be collected and analyzed, and there is an operational cost to do so. Reconfiguration can cause additional disruptions during the transfer and/or restoration of state, and processing of accumulated events. In this work, a supervisory controller called EcoStream-Agent is proposed which acquires the operational evidence based on its effect on the intervention decision. The agent estimates intervention costs from numerical profiles and selects tools after a common alert. Its transition model uses checkpoint size and backlog to estimate the cost of changing a running job. Two prescribed checkpoint changes exceeded the latency target. In the longer run the verifier restored the original interval and matched all 68 expected outputs across the episode, although whole-episode tail latency exceeded the target. The matched policy study will test whether agent-selected investigation improves resource efficiency after collection and delay costs. The planned evaluation pairs controlled stateful streaming workloads with a held-out Kafka--Flink replay of real Criteo advertising impressions and conversions. The evaluation uses common action spaces, numerical and diagnostic-agent baselines, and deterministic evidence-processing alternatives, and measures allocated resources, service quality, backlog clearance, and controller cost.
+An agent can gather more evidence about a slow stream even when every plausible cause favors keeping the current configuration. EcoStream-Agent uses a language model to interpret telemetry and a numerical rule to decide whether a diagnostic probe could improve the choice between holding and rescaling enough to justify its cost. We ran live Kafka--Flink jobs on synthetic inputs in 612 policy assignments across 108 matched blocks. Within each block, the policies replayed the same input and incident schedule. Across the 107 blocks with logs from both language-model agents, EcoStream made 107 calls and no extra probes. Conventional diagnosis made 213 calls and 204 probes. EcoStream reached its supervisory decision sooner in 106 pairs, with a median saving of 1.49~s. Fitted costs favored holding under all six hypotheses in every EcoStream decision. Replacing language-model interpretation with deterministic rules preserved the action in 36 matched comparisons and shortened decision time by a median of 1.50~s. Each language-model policy passed the output correctness, latency, backlog clearance, and resource-accounting checks in 104 of 108 assignments. The confidence interval for their paired difference in requested CPU allocation included zero. These results quantify investigation overhead when the fitted action stays fixed. The benefit of agent-selected rescaling remains unmeasured.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Agentic AI, diagnostic evidence acquisition, resource efficiency, stateful stream processing, systems optimization.
+Agentic AI, diagnostic evidence acquisition, stateful stream processing, value of information.
 \end{IEEEkeywords}
 
 \section{Introduction}
 \label{sec:introduction}
-\IEEEPARstart{D}{istributed} stream-processing systems continuously ingest high-rate event sequences and transform them under low-latency requirements. Many streaming operators provide stateful processing for windows, joins, aggregations, and event-time coordination that is not provided by stateless request processing. This state has consequences for adaptation: changing parallelism or placement may necessitate a state move or checkpoint restore, record reordering, or replay. Elasticity, scheduling, state consistency and fault tolerance are not independent concerns, but are interrelated when it comes to stream-processing architecture and resource management~\cite{liu2020resource,cardellini2022adaptation,fragkoulis2024evolution}. Studies of transactional and fault-tolerance also reveal that correctness is dependent on the interplay between processing semantics, state management, checkpointing and recovery protocol~\cite{wang2021faulttolerance,zhang2023transactional}.
+\IEEEPARstart{C}{ontinuous} data streams support time-sensitive analytics, from monitoring online activity to updating service metrics. Distributed stream processing systems must maintain timely, correct output as input demand changes. When processing falls behind, an operator must decide whether to investigate the cause, change resource allocation, or keep the job running. This decision has an additional cost when the job maintains state, since reconfiguration may interrupt processing and require recovery~\cite{liu2020resource,cardellini2022adaptation,fragkoulis2024evolution,wang2021faulttolerance,zhang2023transactional}.
 
-The operator is required to provide sufficient capacity to support the offered load, meet latency goals and bounce back from disturbances without infinite accumulation of input. Backlog is received input that has not been processed and a service level objective (SLO) is an operational requirement, like a latency, availability, or recovery limit. Therefore, restoring a job is not the same as restoring service: if post-recovery processing capacity only matches the input arrival rate, the recovered job may remain permanently behind. Recovery-aware controllers, as well as controllers and optimizers for multiple configurations, already take care of significant aspects of this resource-service-quality tradeoff~\cite{geldenhuys2022phoebe,geldenhuys2024demeter}. State-preserving reconfiguration, partitioning, multi-objective tuning, heterogeneous-resource selection and predictive scaling are all features of more recent controllers~\cite{pfister2024daedalus,russorusso2023hierarchical,pedratscher2025streamline,liu2026scarf}.
+In our Kafka--Flink testbed, Kafka delivers input events, Flink processes them, and a sink records the results. One workload joins impressions and clicks within ten-second windows, emitting each pair that shares a grouping key. Flink retains records until their window closes. This retained information is the job's state, and a checkpoint captures the state and input progress needed for recovery.
 
-Operating signal that leads up to an SLO violation is usually not clear. Insufficient capacity, load skew, communication overhead, slow worker, checkpoint interference, state transfer and recovering backlog can all cause the latency to increase. These causes may need different intervention, some may not be remediable with merely additional resources. Communication and skew are already handled by stream schedulers and partitioners~\cite{wu2025msstream,fan2026rastream,ren2026sapdpo}, and research on recovery and checkpointing shows that the extent of disruption of an intervention is based on state size, protocol and recovery scope~\cite{theodorakis2021scabbard,siachamis2024checkmate,takdir2025localrecovery,qing2025drrs}. A controller that doesn't recognize these differences can overprovision, perform an inappropriate reconfiguration or waste time investigating an incident where there is no supported action.
+A growing backlog of unprocessed input can indicate insufficient processing capacity, skewed work across keys, or a slow downstream sink. While increasing parallelism may relieve capacity pressure, a slow sink can restrict upstream processing through backpressure and skew can concentrate work on a few instances~\cite{wu2025msstream,fan2026rastream,ren2026sapdpo}. Rescaling changes the number of parallel operator instances. State migration, checkpoint recovery, and replay may add delays and increase the backlog~\cite{theodorakis2021scabbard,siachamis2024checkmate,takdir2025localrecovery,qing2025drrs}. A service-level objective (SLO) sets a target such as an upper bound on output latency.
 
-Modern observability systems provide metrics, logs, traces, topology, configuration history and job level diagnostics tools. Agentic root-cause-analysis systems can determine which tools to invoke, as well as integrate multiple modalities and make diagnostic conclusions~\cite{wang2024rcagent,zhang2023diagfusion,yu2023nezha,zhang2025tamo}. But the collection and analysis of additional evidence comes with a cost. Queries can use up API or compute capacity, a longer diagnostic sequence can slow down intervention and adding more context can result in higher costs for the language-model without altering the action taken. On the other hand, premature termination may lead to the choice of inappropriate repair. Diagnostic confidence in itself is therefore an incomplete control objective as the value of evidence is related to the ability to change a feasible intervention and the operational outcome.
+Existing controllers use forecasts, profiles, or learned models to select configurations~\cite{geldenhuys2022phoebe,geldenhuys2024demeter,pfister2024daedalus,russorusso2023hierarchical,pedratscher2025streamline,liu2026scarf}. Diagnostic agents use metrics, logs, and traces to identify possible causes~\cite{wang2024rcagent,zhang2023diagfusion,yu2023nezha,zhang2025tamo}. Demeter gathers profiles to inform configuration choices. RCAgent lets a language model call tools and finalize a diagnosis. Apache's Flink Operations Agent connects diagnosis to attempted remediation.\footnote{Apache Flink Agents, \href{https://apache.googlesource.com/flink-agents-demos/+/b0cda72ee378db0314beef882d8d00ee4c82d752/flink-operations-agent-demo/README.md}{Flink Operations Agent demo documentation}.} A question at the intersection of diagnosis and control is whether another observation could improve the chosen action enough to justify the extra work and delay.
 
-EcoStream-Agent is proposed for the study of this decision boundary. A diagnostic observation gathers information about the job's current operating state and an intervention alters the job or resources assigned to it. The study also distinguishes between the choice of the intervention and the implementation of the intervention. The proposed controller would employ language-model reasoning only to interpret the bounded diagnostic evidence and to formulate the supported hypotheses, estimates of action effects, SLO risk, resource use and transition cost would be done by a numerical decision-layer and a guard would restrict the execution to a predefined action catalogue. An unsupported incident would result in no change or escalation not a made up repair.
-
-The crux of the issue is whether the potential benefit of intervening based on another observation is more than an observation that will cost and the cost of delay. The planned decision rule is going to use correctness and declared SLOs as constraints, and compare feasible actions using time-integrated resource use and measured transition/recovery overhead. The evidence-collection latency, the use of tools and the agent/API cost will be charged to the same operational episode and will be reported separately; if a scalar trade-off is used by the controller, it will be declared, and sensitivity-tested. This framing is not the same as maximizing diagnostic accuracy alone: if two hypotheses predict the same safe action, there might be no need to distinguish between them; a low-probability hypothesis can matter when taking the wrong action under that hypothesis would be expensive. This distinction will be tested under matched evidence tools and action spaces, instead of assuming an agentic architecture to be beneficial.
+EcoStream-Agent uses a language model to rank possible causes and a numerical selector to evaluate the cost of each feasible action. It decides whether to take another diagnostic probe by estimating the improvement in action choice after allowing for collection and delay. Both language-model agents in our study use the same interpreter, action selector, and execution guard. The conventional agent lets the interpreter choose the next probe, while EcoStream evaluates the expected operational value of probing. We compare holding the job configuration with a permitted downstream rescale preceded by a fresh checkpoint. The evaluation measures diagnostic work when causes are uncertain and the fitted action ranking may remain fixed.
 
 \subsection{Research Questions}
-Three questions connect the agents' choices to measured streaming outcomes.
+\textbf{RQ1 (diagnostic effort).} How do model calls, probes, and decision time differ between the two language-model agents under a shared alert, tool interface, and action catalogue? How do their actions compare with a numerical controller that uses telemetry already collected by the monitor?
 
-\textbf{RQ1 (decision value).} Given the same alert, interpreter, tools and action selector, when does selective investigation change an intervention and improve its measured outcome relative to conventional diagnosis or cheap telemetry alone?
+\textbf{RQ2 (state dependence).} When can checkpoint size and backlog inform the fitted cost of rescaling, and does conditioning on them change the preferred action compared with averaging over development runs?
 
-\textbf{RQ2 (state dependence).} Do checkpoint size and backlog at decision time help the agent choose a better intervention than pooled estimates of reconfiguration cost?
-
-\textbf{RQ3 (operational performance).} Across workloads and incident types, how do the complete agent, a tuned fixed configuration and the Flink autoscaler compare in correctness, tail latency, clearance and allocated CPU per correct event?
+\textbf{RQ3 (operational performance).} How do the policies compare in correctness, tail latency, backlog clearance, and requested CPU capacity over time per offered event under the tested workloads and incidents?
 
 
-\subsection{Planned Contributions}
-Subject to implementation and empirical validation, the study aims to make the following contributions:
+\subsection{Contributions}
 \begin{itemize}
-    \item a stateful-stream-control formulation for cost-aware acquisition and stopping, where evidence is valued by its expected effect on a feasible intervention, rather than solely by confidence;
-    \item a guarded EcoStream-Agent architecture which produces a separation of bounded language interpretation, numerical action scoring, transition-cost estimation, and supported execution;
-    \item a reproducible evaluation protocol with controlled stateful workloads, a held-out replay of real advertising events, correctness and backlog oracles, matched action spaces, strong numerical and diagnostic-agent baselines, and explicit accounting for controller, evidence, and reconfiguration overhead;
-    \item an empirical characterization of conditions under which agentic investigation improves operational decisions and conditions under which cheap telemetry, deterministic logic, or direct numerical control is sufficient.
+    \item An adaptation of value-of-information analysis to stateful stream control that evaluates additional evidence against feasible interventions and their recovery and acquisition costs.
+    \item A Kafka--Flink implementation with bounded language interpretation, numerical action scoring, and checkpoint-first execution.
+    \item A matched evaluation of 612 held-out episodes with two ablations, supported by prescribed rescale calibration. The decision audit characterizes investigation overhead when the fitted action stays fixed.
 \end{itemize}
-
-The literature review and methodology are followed by preliminary measurements from the streaming testbed.
 
 \input{sections/literature-review}
 \input{sections/proposed-methodology}
-\input{sections/engineering-results}
+\input{sections/held-out-results}
 
 \FloatBarrier
 \bibliographystyle{IEEEtran}

@@ -1,0 +1,111 @@
+\section{Interim Held-Out Results}
+\label{sec:interim-results}
+
+The cutoff is 15 December 2026 at 16{:}07{:}58 Bangladesh time (UTC+6). The two testbeds had sealed 317 of 612 assignments, including 58 of the 108 matched blocks with all scheduled policy records. Part~1 contributed 159 of 306 assignments and 157 passes. Part~2 contributed 158 of 306 assignments and 141 passes. The observed execution prefix covers all join assignments and the first 113 aggregation assignments (Table~\ref{tab:interim-scenarios}). No stateful-window assignments were sealed at the cutoff. Both input key counts are represented. The interim tables summarize the observed prefix of the frozen schedule.
+
+\begin{table}[!t]
+\centering
+\caption{Service passes, sealed assignments, and scheduled assignments by workload and scenario. Each entry is pass / sealed / scheduled.}
+\label{tab:interim-scenarios}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lccc}
+\toprule
+Scenario & Join & Aggregation & Stateful\\
+\midrule
+Nominal & 30/30/30 & 30/30/30 & 0/0/30\\
+Traffic burst & 25/30/30 & 30/30/30 & 0/0/30\\
+Load skew & 16/30/30 & 30/30/30 & 0/0/30\\
+Sink throttling & 30/30/30 & 23/23/30 & 0/0/30\\
+Checkpoint pressure & 42/42/42 & 0/0/42 & 0/0/42\\
+Worker degradation & 42/42/42 & 0/0/42 & 0/0/42\\
+\midrule
+Total & 185/204/204 & 113/113/204 & 0/0/204\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Service outcomes and failure modes}
+
+The joint service checks passed in 298 of 317 assignments (94.0\%). All 310 assignments with a recorded output oracle produced exact, nonempty output, met the one-second p99 threshold, and cleared their backlog. Across these episodes, recorded traces account for 3.96 million offered input events and 15.10 million output records, including repeated inputs across policies and join fan-out. The median episode p99 was 465~ms (range 355--953~ms). For join, the median was 909~ms under sink throttling ($n=30$) and 721~ms under load skew ($n=25$). The 298 service-pass episodes with complete accounting had a median requested allocation of 0.4425 CPU core-seconds per offered input event.
+
+The 19 failures all occurred in join episodes (14 under skew and five under burst). Twelve produced exact outputs within the latency target and cleared backlog but had incomplete resource accounting. Six timed out during sink-output collection and one timed out waiting for a stable Flink generation. These seven have no terminal output or p99 measurement. Seventeen failures occurred on the second testbed. The workload mix and shared host limit interpretation of the difference between testbeds.
+
+\begin{table}[!t]
+\centering
+\caption{Interim coverage and outcomes by policy. Parentheses give the number of episodes with p99. CPU denotes median requested core-s per offered input event among the service passes.}
+\label{tab:interim-policies}
+\small
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Pass/sealed/plan & p99 (ms) & CPU\\
+\midrule
+Fixed & 55/59/108 & 444.0 (56) & 0.4426\\
+Flink autoscaler & 55/59/108 & 474.0 (59) & 0.4426\\
+Numerical & 55/58/108 & 465.5 (58) & 0.4421\\
+Conventional diagnosis & 54/58/108 & 468.0 (55) & 0.4422\\
+EcoStream & 55/59/108 & 464.0 (58) & 0.4423\\
+Deterministic ablation & 12/12/36 & 469.5 (12) & 0.4462\\
+Pooled-cost ablation & 12/12/36 & 460.0 (12) & 0.4424\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diagnostic effort and action selection}
+
+The audit recorded 316 decisions. In all 59 EcoStream decisions, the scorer reported that its hypotheses favored the same action and selected hold. The conventional agent selected hold in all 57 recorded decisions. Twelve deterministic-interpretation and twelve pooled-cost ablation decisions also selected hold. No audited supervisory decision changed its initial selection or attempted a configuration mutation. The Flink autoscaler's native control loop operates separately from this supervisory audit.
+
+In the 58 complete blocks, one conventional episode lacked a decision audit after a startup timeout. Across the remaining 57 traces, EcoStream made 57 model calls and no additional probes. The conventional agent made 113 calls and 104 probes. Two of its calls ended in provider failure. Median decision time was 1.49~s for EcoStream and 3.04~s for the conventional agent. The paired median difference was $-1.59$~s (EcoStream minus conventional). Across all sealed episodes, the EcoStream arm logged 34,230 model tokens from 59 calls and the conventional arm logged 66,432 tokens from 113 attempts (Table~\ref{tab:interim-agent}).
+
+\begin{table}[!t]
+\centering
+\caption{Supervisory audit totals over sealed runs for the agent policies and ablations. Call counts include failed attempts. Median time covers the audited decision.}
+\label{tab:interim-agent}
+\small
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Audits & Probes & Calls & Tokens & Time (s)\\
+\midrule
+Conventional diagnosis & 57 & 104 & 113 & 66,432 & 3.04\\
+EcoStream & 59 & 0 & 59 & 34,230 & 1.49\\
+Deterministic ablation & 12 & 0 & 0 & 0 & $<0.01$\\
+Pooled-cost ablation & 12 & 0 & 12 & 6,978 & 1.45\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Matched service and resource comparisons}
+
+The matched comparison uses complete blocks, including failed assignments. In the EcoStream--conventional comparison, 53 of 58 pairs passed under both policies, one passed only under EcoStream, one passed only under the conventional agent, and three failed under both. Table~\ref{tab:interim-pairs} gives the joint-pass counts and the median paired differences in latency and CPU allocation, conditional on both episodes passing. The two ablations currently cover 12 complete blocks each, all in the join workload. The full policy used a state-conditioned rescale estimate for at least one hypothesis in 24 of its 59 audited decisions. Neither estimate yielded a recorded rescale in the matched ablation blocks, leaving their relative intervention performance unmeasured at this cutoff.
+
+\begin{table}[!t]
+\centering
+\caption{EcoStream compared with each control in complete blocks. The p99 difference subtracts the control. The CPU difference is $100$ times the EcoStream/control allocation-per-input ratio minus $100$. Medians use jointly passing pairs.}
+\label{tab:interim-pairs}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lrrr}
+\toprule
+Control & Joint/total & $\Delta$p99 (ms) & $\Delta$CPU (\%)\\
+\midrule
+Fixed & 54/58 & $+60.5$ & $-0.26$\\
+Flink autoscaler & 53/58 & $+6.0$ & $-0.37$\\
+Numerical & 54/58 & $+2.0$ & $+0.19$\\
+Conventional diagnosis & 53/58 & $+1.0$ & $-0.02$\\
+Deterministic ablation & 12/12 & $-13.0$ & $-0.41$\\
+Pooled-cost ablation & 12/12 & $+7.0$ & $+0.02$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+
+The main-study prefix shows that a calibrated rescale can be present in the catalogue while the scorer consistently favors holding. Under those decisions, action-sensitive stopping eliminates extra probes and reduces decision time relative to conventional diagnosis. The jointly passing pairs show small median allocation differences, and the supervisory audit contains no changed actions with which to estimate the effect of investigation on rescaling. The engineering experiments establish that the checkpoint-first executor can retain a prescribed change under independently tested conditions.
+
+The interim execution order yields an unbalanced workload mix. The paired summaries apply to complete observed blocks, and their resource differences apply to jointly passing episodes. The experiment uses synthetic workloads, one local language model, one downstream rescale, and two clusters on a shared host. Outcomes with missing terminal measurements remain failures. Key count changes traffic composition and can change output volume, so evidence for state dependence rests on measured checkpoint bytes and backlog. The complete held-out analysis is needed to characterize coverage across the three workloads and the frequency of action changes.
+
+\section{Conclusion}
+
+EcoStream-Agent couples bounded language-model diagnosis to an evidence-acquisition rule and a guarded executor for stateful stream processing. Independent calibration established that checkpoint-first rescaling could preserve service on the tested traces. In the held-out interim sample, the policy reduced extra probing and decision time while selecting hold throughout its recorded decisions. The study records all terminal failures and keeps pass-conditioned resource comparisons paired within complete blocks. The current evidence supports a reduction in investigative overhead and leaves the resource and service effects of agent-selected rescaling open.

@@ -14,10 +14,10 @@
     note/.style={font=\tiny, align=center, text width=28mm},
 ]
 \node[phase] (development) {\textbf{Development}\\fit query/action models; choose action bounds, cost scales, and policy settings};
-\node[calibration, right=of development] (calibration) {\textbf{Calibration}\\calibrate $p(h\mid E)$, query outcomes, intervals, and decision thresholds};
+\node[calibration, right=of development] (calibration) {\textbf{Calibration}\\select posterior temperature and estimate recovery bounds};
 \node[freeze, right=of calibration] (freeze) {\textbf{Protocol freeze}\\hash prompts, models, catalogue, manifests, metrics, and stopping rules};
 \node[heldout, right=of freeze] (heldout) {\textbf{Paired held-out blocks}\\same workload, incident, trace, initial conditions and timeout};
-\node[analysis, right=of heldout] (analysis) {\textbf{Failure-aware analysis}\\validity gate, paired differences and intervals, sensitivity, advance/revise/no-go};
+\node[analysis, right=of heldout] (analysis) {\textbf{Failure-aware analysis}\\service checks, paired differences, bootstrap intervals and adjusted tests};
 
 \draw[flow] (development) -- (calibration);
 \draw[flow] (calibration) -- (freeze);

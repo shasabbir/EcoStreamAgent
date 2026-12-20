@@ -1,0 +1,14 @@
+schema_version: 3
+required_split: development
+workloads: [nexmark-join]
+scenarios: [worker_degradation]
+key_counts: [128]
+policies: [profiling]
+profile_actions_by_scenario:
+  worker_degradation: [no-change, parallelism-4]
+repetitions_per_condition: 2
+block_seeds:
+  nexmark-join/worker_degradation/128: [635005, 635006]
+episode: {warmup_seconds: 60, incident_seconds: 240, duration_seconds: 360, recovery_and_clearance_timeout_seconds: 360}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

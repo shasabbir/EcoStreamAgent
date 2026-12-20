@@ -26,10 +26,10 @@ from .interpretation import INSTRUCTIONS, CompatibleProvider
 from .kubernetes import FlinkEpisode, Kube, KubernetesConnectionError
 from .measurement import bounded_observation, capture, collect_diagnostic, integrate
 from .models import ActionProposal, CorrectnessStatus, RunManifest, RunStatus, utc_now
-from .provenance import canonical_json, sha256_file, sha256_json, write_manifest
+from .provenance import canonical_json, sha256_file, sha256_json, write_atomic_json, write_manifest
 from .replay import ReplayClock, criteo_slice
 from .scenarios import ScenarioKind
-from .study_model import DIAGNOSTICS, StudyModel
+from .study_model import CHECKPOINT_FIRST_EXECUTOR, DIAGNOSTICS, StudyModel
 from .supervisor import decide
 from .workload import (
     WINDOW_MS,
@@ -89,6 +89,8 @@ class EpisodeConfig(BaseModel):
     keys: int = Field(default=16, ge=1)
     aligned_progress_markers: bool = False
     diagnostic_only: bool = False
+    adaptive_rescale: bool = False
+    checkpoint_before_rescale: bool = False
     initial_parallelism: int = Field(default=2, ge=1, le=8)
     delay_ms: int = Field(default=50, ge=0, le=5000)
     slo_ms: int = Field(default=1000, gt=0)
@@ -148,6 +150,20 @@ class EpisodeConfig(BaseModel):
             raise ValueError("the combined incident is reserved for evaluation")
         if self.policy == "profiling" and self.split not in {"check", "development", "calibration"}:
             raise ValueError("forced profiling actions are restricted to development and calibration")
+        if self.adaptive_rescale:
+            profiling = (
+                self.split in {"development", "calibration"}
+                and self.policy == "profiling"
+                and self.profile_action in {"no-change", "parallelism-4"}
+            )
+            evaluation = (
+                self.split == "held-out" and self.checkpoint_before_rescale and self.model is not None
+                and self.profile_action == "no-change"
+            )
+            if not (profiling or evaluation):
+                raise ValueError("adaptive rescale requires an allowed profile or a calibrated held-out assignment")
+        if self.checkpoint_before_rescale and not self.adaptive_rescale:
+            raise ValueError("a pre-rescale checkpoint requires the adaptive executor")
         if self.profile_action == "escalate" or self.profile_action not in catalogue_by_id():
             raise ValueError("unknown profile action")
         return self
@@ -159,7 +175,14 @@ class EpisodeConfig(BaseModel):
     def saved_config(self) -> dict[str, Any]:
         # Keep the assignment identifier and JSON schema of existing plans when using old pacing.
         exclude = {
-            field for field in ("aligned_progress_markers", "diagnostic_only") if not getattr(self, field)
+            field
+            for field in (
+                "aligned_progress_markers",
+                "diagnostic_only",
+                "adaptive_rescale",
+                "checkpoint_before_rescale",
+            )
+            if not getattr(self, field)
         }
         return self.model_dump(mode="json", exclude=exclude)
 
@@ -324,10 +347,16 @@ def run_episode(
     kube: Kube,
     image: str,
     prometheus_url: str,
+    *,
+    resource_name: str | None = None,
 ) -> dict[str, Any]:
     model = None
     if config.model:
         model = StudyModel(json.loads(Path(config.model).read_text(encoding="utf-8")))
+        checkpoint_model = model.bundle.get("executor") == CHECKPOINT_FIRST_EXECUTOR
+        checkpoint_evaluation = config.split == "held-out" and config.adaptive_rescale
+        if checkpoint_model != checkpoint_evaluation:
+            raise ValueError("the fitted executor does not match this assignment")
         if bool(model.bundle.get("diagnostic_only")) != config.diagnostic_only:
             raise ValueError("assignment and fitted model disagree on diagnostic feasibility mode")
         if config.diagnostic_only and set(model.bundle["effects"]) != {"no-change"}:
@@ -353,12 +382,14 @@ def run_episode(
     if not re.fullmatch(r"ec-[a-z0-9-]{3,50}[a-z0-9]", directory.name):
         raise ValueError("run directory name must be a valid ec-* resource identifier")
     directory.mkdir(parents=True, exist_ok=False)
-    runtime = FlinkEpisode(kube, directory.name, image, prometheus_url)
+    runtime = FlinkEpisode(kube, resource_name or directory.name, image, prometheus_url)
     private = directory / "private"
     private.mkdir()
+    if resource_name:
+        write_atomic_json(private / "runtime.json", {"resource_name": resource_name})
     _json(private / "config.json", config.saved_config())
     manifest = RunManifest(
-        run_id=runtime.name,
+        run_id=directory.name,
         source_hash=_source_hash(),
         config_hash=sha256_json(
             {
@@ -399,6 +430,7 @@ def run_episode(
         "paired_block": [config.query, config.scenario.value, config.seed],
     }
     process = None
+    interrupted = False
     try:
         if not config.fast_check:
             runtime.acquire_run_lock()
@@ -436,6 +468,7 @@ def run_episode(
             ROOT / "infrastructure/flink/base-deployment.yaml",
             config.policy == "flink-autoscaler",
             config.initial_parallelism,
+            adaptive_rescale=config.adaptive_rescale,
         )
         opening_sample = capture(runtime) if not config.fast_check else None
         width = WINDOW_MS[config.query]
@@ -462,6 +495,10 @@ def run_episode(
         )
         pod_ids = summary.pop("image_ids")
         manifest = manifest.model_copy(update={"container_digests": pod_ids})
+    except KeyboardInterrupt:
+        interrupted = True
+        summary["result"] = "interrupted"
+        raise
     except Exception as exc:
         summary["error"] = f"{type(exc).__name__}: {exc}"
         try:
@@ -488,18 +525,25 @@ def run_episode(
             manifest.model_copy(
                 update={
                     "finished_at": utc_now(),
-                    "status": RunStatus.COMPLETE if success else RunStatus.FAILED,
+                    "status": (
+                        RunStatus.INCOMPLETE
+                        if interrupted
+                        else RunStatus.COMPLETE
+                        if success
+                        else RunStatus.FAILED
+                    ),
                 }
             ),
         )
-        _json(
-            directory / "sha256.json",
-            {
-                path.relative_to(directory).as_posix(): sha256_file(path)
-                for path in sorted(directory.rglob("*"))
-                if path.is_file()
-            },
-        )
+        if not interrupted:
+            write_atomic_json(
+                directory / "sha256.json",
+                {
+                    path.relative_to(directory).as_posix(): sha256_file(path)
+                    for path in sorted(directory.rglob("*"))
+                    if path.is_file()
+                },
+            )
     return summary
 
 
@@ -552,6 +596,11 @@ def _monitor(
     next_decision_at = 0.0
     deadline = time.monotonic() - 1
     zero_backlog_since = None
+    finished_since = None
+    finished_stable = False
+    guard_recovery = config.split == "held-out" and config.adaptive_rescale
+    previous_restarts = None
+    stable_since = None
     images = {}
     local_cpu = time.process_time()
     ack_tracker = AcknowledgedInputs(directory / "source.csv", WINDOW_MS[config.query])
@@ -590,6 +639,7 @@ def _monitor(
                 missed = utc_now().isoformat()
                 missed_samples.append(missed)
                 zero_backlog_since = None
+                finished_since = None
                 _json(directory / f"sample-timeout-{len(missed_samples):04d}.json", {"captured_at": missed})
                 continue
             ack_tracker.observe(sample)
@@ -603,7 +653,14 @@ def _monitor(
             if sample["state"] in {"FAILED", "FAILING"}:
                 raise RuntimeError("Flink reported a failed job")
             if sample["state"] == "FINISHED" and process.poll() == 0 and not action_future:
-                break
+                if config.fast_check:
+                    break
+                finished_since = finished_since or time.monotonic()
+                if time.monotonic() - finished_since >= config.stability_seconds:
+                    finished_stable = True
+                    break
+                continue
+            finished_since = None
             if (
                 process.poll() == 0
                 and sample.get("backlog_basis")
@@ -616,19 +673,27 @@ def _monitor(
                     break
             else:
                 zero_backlog_since = None
+            if guard_recovery:
+                restarts = sample["metrics"].get("restart_count")
+                if restarts is None or sample["state"] != "RUNNING" or sample["lifecycle"] != "STABLE":
+                    stable_since = None
+                elif stable_since is None or restarts != previous_restarts:
+                    stable_since = time.monotonic()
+                previous_restarts = restarts
             decision_allowed = (
                 elapsed >= config.alert_at
                 and elapsed < config.duration_seconds
                 and sample["state"] == "RUNNING"
                 and sample["lifecycle"] == "STABLE"
                 and sample["vertices"]
+                and (not guard_recovery or (stable_since is not None and time.monotonic() - stable_since >= 60))
             )
             if (
                 decision_allowed
                 and not action_future
                 and (model or config.policy == "profiling")
                 and time.monotonic() >= next_decision_at
-                and (not decision_count or config.policy != "profiling")
+                and (not decision_count or (config.policy != "profiling" and not guard_recovery))
             ):
                 decision_count += 1
                 action_future = pool.submit(
@@ -664,17 +729,17 @@ def _monitor(
     latency_records = [replace(row, eligible_ms=clock.wall(row.eligible_ms)) for row in outputs]
     p99 = _p99(latency_records)
     clear_at = max(end_offer_ms, max((row.arrived_ms for row in outputs), default=0)) / 1000
-    processing_complete = finished or (
-        process.poll() == 0
+    processing_complete = (finished and (config.fast_check or finished_stable)) or (
+        not finished
+        and process.poll() == 0
         and zero_backlog_since is not None
         and time.monotonic() - zero_backlog_since >= config.stability_seconds
         and oracle.status == CorrectnessStatus.PASS
     )
     cleared = processing_complete and end.timestamp() <= terminal and clear_at <= terminal
     if cleared and finished and not config.fast_check:
-        time.sleep(min(config.stability_seconds, max(0, terminal - time.time())))
         cleared = (
-            time.time() - clear_at >= config.stability_seconds
+            end.timestamp() - clear_at >= config.stability_seconds
             and runtime.deployment()["status"]["jobStatus"]["state"] == "FINISHED"
         )
     after = min(utc_now(), datetime.fromtimestamp(terminal, UTC))
@@ -759,7 +824,7 @@ def _intervene(
     provider: CompatibleProvider | None,
     clock: ReplayClock,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
-    from .kubernetes import SavepointRuntime
+    from .kubernetes import AdaptiveRescaleRuntime, SavepointRuntime
     from .models import PredictedEffects
 
     sample = samples[-1]
@@ -830,7 +895,12 @@ def _intervene(
         _json(directory / f"decision-{observation.observation_id}.json", detail)
         return detail, None
     verifier = LiveVerifier(runtime, config, trace, directory, sample, clock)
-    executor = GuardedExecutor(SavepointRuntime(runtime), verifier)
+    runner = (
+        AdaptiveRescaleRuntime(runtime, fresh_checkpoint=config.checkpoint_before_rescale)
+        if config.adaptive_rescale
+        else SavepointRuntime(runtime)
+    )
+    executor = GuardedExecutor(runner, verifier)
     outcome = executor.execute(proposal, catalogue_by_id()[proposal.action_id], observation, context)
     detail["proposal_id"] = proposal.proposal_id
     detail["execution"] = (

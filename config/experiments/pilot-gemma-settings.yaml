@@ -1,0 +1,15 @@
+split: pilot
+diagnostic_only: true
+model: artifacts/raw/gemma-study-20261211/pilot-model.json
+rate: 24
+partitions: 4
+aligned_progress_markers: true
+delay_ms: 50
+alert_seconds: 150
+provider: deterministic
+policy_settings:
+  conventional-diagnostic: &local
+    provider: local
+    provider_url: http://127.0.0.1:18082/v1/chat/completions
+    provider_model: gemma-4-12b-it-qat-q4_0-93567e57
+  ecostream: *local

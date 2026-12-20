@@ -1,0 +1,11 @@
+schema_version: 1
+status: planned
+purpose: Short paced, no-fault check of join service at the candidate pilot load.
+workloads: [nexmark-join]
+scenarios: [nominal]
+policies: [fixed]
+seeds: [2026120701, 2026120702]
+repetitions_per_condition: 2
+episode: {warmup_seconds: 120, incident_seconds: 0, recovery_and_clearance_timeout_seconds: 90}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 0, max_delay_seconds: 0}

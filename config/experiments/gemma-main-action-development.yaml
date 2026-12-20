@@ -1,0 +1,18 @@
+schema_version: 3
+required_split: development
+workloads: [nexmark-join]
+scenarios: [checkpoint_pressure, worker_degradation]
+key_counts: [16, 128]
+policies: [profiling]
+profile_actions_by_scenario:
+  checkpoint_pressure: [no-change, parallelism-4]
+  worker_degradation: [no-change, parallelism-4]
+repetitions_per_condition: 2
+block_seeds:
+  nexmark-join/checkpoint_pressure/16: [638001, 638002]
+  nexmark-join/checkpoint_pressure/128: [638003, 638004]
+  nexmark-join/worker_degradation/16: [638005, 638006]
+  nexmark-join/worker_degradation/128: [638007, 638008]
+episode: {warmup_seconds: 120, incident_seconds: 300, recovery_and_clearance_timeout_seconds: 480}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

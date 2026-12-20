@@ -1,0 +1,28 @@
+spec:
+  schema_version: 3
+  workloads: [nexmark-join]
+  scenarios: [nominal, sink_throttling, worker_degradation]
+  key_counts: [128]
+  policies: [profiling]
+  profile_actions_by_scenario:
+    nominal: [no-change]
+    sink_throttling: [no-change]
+    worker_degradation: [no-change]
+  episode: {warmup_seconds: 60, incident_seconds: 240, duration_seconds: 360, recovery_and_clearance_timeout_seconds: 480}
+  constraints: {p99_eligible_latency_slo_ms: 1000}
+  query_budget: {max_queries: 2, max_delay_seconds: 30}
+settings:
+  rate: 24
+  partitions: 4
+  aligned_progress_markers: true
+  delay_ms: 50
+  alert_seconds: 90
+  provider: deterministic
+development:
+  nexmark-join/nominal/128: [631001, 631002]
+  nexmark-join/sink_throttling/128: [631003, 631004]
+  nexmark-join/worker_degradation/128: [631005, 631006]
+calibration:
+  nexmark-join/nominal/128: [632001, 632002]
+  nexmark-join/sink_throttling/128: [632003, 632004]
+  nexmark-join/worker_degradation/128: [632005, 632006]

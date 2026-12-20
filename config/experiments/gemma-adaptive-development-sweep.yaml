@@ -1,0 +1,24 @@
+schema_version: 3
+required_split: development
+workloads: [nexmark-join]
+scenarios: [nominal, traffic_burst, load_skew, sink_throttling, checkpoint_pressure, worker_degradation]
+key_counts: [128]
+policies: [profiling]
+profile_actions_by_scenario:
+  nominal: [no-change, parallelism-4]
+  traffic_burst: [no-change, parallelism-4]
+  load_skew: [no-change, parallelism-4]
+  sink_throttling: [no-change, parallelism-4]
+  checkpoint_pressure: [no-change, parallelism-4]
+  worker_degradation: [no-change, parallelism-4]
+repetitions_per_condition: 1
+block_seeds:
+  nexmark-join/nominal/128: [636001]
+  nexmark-join/traffic_burst/128: [636002]
+  nexmark-join/load_skew/128: [636003]
+  nexmark-join/sink_throttling/128: [636004]
+  nexmark-join/checkpoint_pressure/128: [636005]
+  nexmark-join/worker_degradation/128: [636006]
+episode: {warmup_seconds: 60, incident_seconds: 240, duration_seconds: 360, recovery_and_clearance_timeout_seconds: 360}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

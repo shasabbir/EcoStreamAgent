@@ -1,0 +1,17 @@
+schema_version: 3
+required_split: development
+workloads: [nexmark-join, nexmark-aggregation, nexmark-stateful-window]
+scenarios: [nominal]
+key_counts: [16, 128]
+policies: [profiling]
+repetitions_per_condition: 2
+block_seeds:
+  nexmark-join/nominal/16: [634001, 634002]
+  nexmark-join/nominal/128: [634003, 634004]
+  nexmark-aggregation/nominal/16: [634005, 634006]
+  nexmark-aggregation/nominal/128: [634007, 634008]
+  nexmark-stateful-window/nominal/16: [634009, 634010]
+  nexmark-stateful-window/nominal/128: [634011, 634012]
+episode: {warmup_seconds: 60, incident_seconds: 0, duration_seconds: 360, recovery_and_clearance_timeout_seconds: 480}
+constraints: {p99_eligible_latency_slo_ms: 1000}
+query_budget: {max_queries: 2, max_delay_seconds: 30}

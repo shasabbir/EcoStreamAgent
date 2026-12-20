@@ -47,7 +47,17 @@ def test_stages_preserve_randomized_assignments_and_disjoint_seeds():
         plan_study(draft, settings | {"split": "held-out"})
     main_rows = plan_study(draft | {"status": "frozen"}, settings | {"split": "held-out"})
     counts = Counter(r["config"]["seed"] for r in main_rows)
-    assert len(counts) == 108 and set(counts.values()) == {10}
+    assert len(main_rows) == 936 and len(counts) == 108 and set(counts.values()) == {8, 9}
+    parts = [set(r["config"]["seed"] for r in main_rows if r["part"] == part) for part in (1, 2)]
+    assert len(parts[0]) == len(parts[1]) == 54 and parts[0].isdisjoint(parts[1])
+    assert Counter(r["part"] for r in main_rows) == {1: 468, 2: 468}
+    for part in (1, 2):
+        cells = {
+            (r["config"]["query"], r["config"]["scenario"], r["config"]["keys"])
+            for r in main_rows
+            if r["part"] == part
+        }
+        assert len(cells) == 36
     assert set(counts).isdisjoint(r["config"]["seed"] for r in full + dev)
     broken = spec("pilot-24.yaml")
     first, second = broken["block_seeds"].values()

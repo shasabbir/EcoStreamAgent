@@ -7,6 +7,7 @@ import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 
@@ -33,7 +34,20 @@ class Interpretation:
 GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 
 
+def local_endpoint(url: str) -> bool:
+    parsed = urlsplit(url)
+    return (
+        parsed.scheme == "http"
+        and parsed.netloc == f"127.0.0.1:{parsed.port}"
+        and parsed.port is not None
+        and parsed.path == "/v1/chat/completions"
+        and not (parsed.query or parsed.fragment)
+    )
+
+
 def api_key(url: str, env_file: Path | None = None) -> str:
+    if local_endpoint(url):
+        return ""
     key = os.environ.get("ECOSTREAM_LLM_API_KEY")
     if key:
         return key
@@ -63,8 +77,9 @@ class InvalidInterpretation(ValueError):
 
 class CompatibleProvider:
     def __init__(self, url: str, model: str) -> None:
-        if not url.startswith("https://") or not model:
-            raise ValueError("a hosted provider requires an HTTPS chat-completions URL and a model")
+        self.local = local_endpoint(url)
+        if not (self.local or url.startswith("https://")) or not model:
+            raise ValueError("an interpreter requires HTTPS or a loopback chat-completions URL and a model")
         self.url, self.model = url, model
 
     def interpret(
@@ -84,21 +99,28 @@ class CompatibleProvider:
             "available_queries": sorted(queries),
         }
         started = time.monotonic()
-        response = requests.post(
-            self.url,
-            headers={"Authorization": f"Bearer {key}"},
-            json={
-                "model": self.model,
-                **({"reasoning_effort": "low"} if self.model == "gemini-4-hydrogen" else {"temperature": 0}),
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": INSTRUCTIONS},
-                    {"role": "user", "content": json.dumps(evidence)},
-                ],
-            },
-            timeout=timeout,
-            allow_redirects=False,
-        )
+        payload = {
+            "model": self.model,
+            **({"reasoning_effort": "low"} if self.model == "gemini-4-hydrogen" else {"temperature": 0}),
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": INSTRUCTIONS},
+                {"role": "user", "content": json.dumps(evidence)},
+            ],
+        }
+        if self.local:
+            payload.update(max_tokens=256, chat_template_kwargs={"enable_thinking": False})
+            with requests.Session() as session:
+                session.trust_env = False
+                response = session.post(self.url, json=payload, timeout=timeout, allow_redirects=False)
+        else:
+            response = requests.post(
+                self.url,
+                headers={"Authorization": f"Bearer {key}"},
+                json=payload,
+                timeout=timeout,
+                allow_redirects=False,
+            )
         if response.status_code != 200:
             raise RuntimeError(f"provider returned HTTP {response.status_code}")
         data = response.json()

@@ -1,0 +1,23 @@
+\section{Diagnostic interfaces and execution safeguards}
+
+\subsection{Observation and Diagnostic-Tool Model}
+
+An \texttt{Observation} contains its timestamp, metric-window bounds, topology, active configuration, scalar metrics, and references to raw evidence. Cheap telemetry includes offered and completed rates, busy/backpressured/idle time, CPU and memory allocation and consumption, checkpoint state, restart count, watermarks, output eligibility, and backlog. The adapter rejects a window whose timestamps are inconsistent or whose topology/configuration snapshot is incomplete.
+
+Every diagnostic tool has a stable identifier, supported hypotheses, result schema, timeout, maximum input age, and declared collection scope. A \texttt{ToolResult} records the requested observation, measured facts, start and finish times, duration, local CPU/memory accounting when available, API/token accounting where applicable, status, error, and immutable evidence references. Failure, timeout, staleness, and schema violation become explicit outcomes; they are not interpreted as evidence that the system is healthy.
+
+The five supported probes summarize operator skew, sink responsiveness, worker health, checkpoint history, and recent runtime logs. Each query needs an adapter, a result schema, an outcome model, and a cost estimate. A tool or interpreter failure ends acquisition and returns the available evidence to the numerical selector.
+
+\subsection{Action Catalogue and Feasibility Constraints}
+
+The main study compares holding the configuration with raising downstream parallelism from two to four while keeping the Kafka source at four. Each supervisory controller selects from the same versioned catalogue of supported actions. Earlier engineering checks also exercised checkpoint-interval changes.
+
+Immediately before scoring and again before execution, the guard checks catalogue membership, host CPU/memory capacity, tested bounds, job health, evidence freshness, cooldown, active transition state, Flink/operator support, recovery limit, savepoint or other rollback availability, and action-specific preconditions. A setting equal to the active setting is not counted as a resource change. Allocation savings begin only when the runtime reports that the corresponding capacity was released. Each injected incident must have at least one supported shared action or an explicit no-change/escalation outcome; detecting a cause is not credited as remediation when the catalogue cannot address it.
+
+\subsection{Guarded Execution, Verification, and Rollback}
+
+The executor revalidates the proposal schema, observation identifier, catalogue version, requested settings, feasibility, preconditions, cooldown, and rollback point immediately before mutation. A stale proposal is rejected and triggers re-observation. Requested and applied settings, action timestamps, runtime responses, and failures are stored even when the action is ineffective.
+
+Verification uses a fixed post-action window and the same measurement code for every policy. It checks job running state, output correctness, input/output accounting, eligible-output latency, backlog direction and clearance, checkpoint health, observed allocation, and the common scenario timeout. An action is \emph{ineffective} if it completes but misses its declared operational criterion; it is \emph{unsafe} if correctness or another hard requirement fails.
+
+Unsafe actions trigger rollback if the rollback point remains valid. Rollback is checked with the same correctness and health oracles. A failed rollback is retained as a failed outcome and escalated. If an executor call fails after a mutation may have occurred, the verifier first determines actual state and then attempts rollback; it does not assume that an exception implies no change. A provider failure or unavailable diagnostic ends investigation. The numerical selector uses the evidence accumulated so far, including any earlier valid interpretation. The audit retains the failure reason.
