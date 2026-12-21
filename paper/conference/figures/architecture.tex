@@ -45,7 +45,7 @@
 \node[boundary, fit=(runner)(observe)(interpret)(decision)(executor)(tools)(posterior)(effects)(verify),
     label={[font=\scriptsize,anchor=south west]north west:controller and experiment harness}] {};
 \node[boundary, fit=(runtime)(evidence)(injector),
-    label={[font=\scriptsize,anchor=south east]north east:data plane and controlled disturbance}] {};
+    label={[font=\scriptsize,anchor=south east,yshift=3mm]north east:data plane and controlled disturbance}] {};
 \end{tikzpicture}
 \caption{EcoStream-Agent experimental architecture. Kafka, Flink, and the sink process the stream. EcoStream supervises that processing through observations, commands, and measured feedback. Incident schedules and labels remain private to the runner. The language-model supervisors share the guarded execution path. Native autoscaling uses the Flink operator on the same runtime.}
 \label{fig:architecture}

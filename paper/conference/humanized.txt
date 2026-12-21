@@ -6,9 +6,9 @@ Agentic AI, Stream processing, Telemetry, Value of Information, Diagnostic evide
 
 I. INTRODUCTION
 
-Streaming systems are event processing systems that process events as they happen. Stateful operators keep previous data, like impressions that haven't been matched with clicks. An unprocessed events backlog may indicate that either there is not enough capacity or the keys are unevenly distributed or the output sink is slow. Rescaling involves changing the number of parallel processing instances, which may involve state migration, checkpoint restoration and replay. It is up to the supervisor's discretion to either investigate, keep the configuration or rescale.
+Large-scale data stream processing supports time-sensitive tasks such as monitoring and analytics. Stateful operators keep previous data, like impressions that haven't been matched with clicks. A backlog of unprocessed events may indicate insufficient capacity, skewed key distributions or a slow sink. Rescaling involves changing the number of parallel processing instances, which may involve state migration, checkpoint restoration and replay. An automated supervisor decides whether to investigate, hold or rescale.
 
-Agentic AI can analyze system data and employ diagnostics. Probes can be helpful for control when their expected improvement in action choice justifies their cost. EcoStream-Agent uses telemetry, feasible actions, and recovery costs to decide when to stop probing. A numerical selector chooses the action, and a safety guard controls execution.
+Agentic AI can analyze telemetry and request diagnostic probes, which take time and resources. Probing is useful when the expected improvement in action choice justifies its cost. EcoStream-Agent uses telemetry, feasible actions, and recovery costs to decide when to stop probing. A numerical selector chooses the action, and a safety guard controls execution.
 
 A. Contributions
 
@@ -24,15 +24,15 @@ Stream resource management. Phoebe and Demeter inform configuration decisions us
 
 Acquisition of evidence for agentic diagnosis. RCAgent is a tool with language-model based tool selection and diagnosis finalization. ORACL links language-based diagnosis to resource allocation. In active feature acquisition, the observation cost is taken into account.
 
-The recovery-aware action estimates provided by EcoStream help decide whether an extra observation would aid in the decision of intervention. Both LLM agents share the same interpreter, tools, numerical selector and guard, leaving the acquisition rule isolated.
+EcoStream connects these areas by using recovery-aware action costs to estimate whether another probe could improve intervention choice. Both LLM agents share the same interpreter, tools, numerical selector and guard, leaving the acquisition rule isolated.
 
 III. METHODOLOGY
 
 A. Architecture and decision sequence
 
-The control process is illustrated in figure 1. In our testbed, Kafka delivers events, Flink performs stateful computation, and an audit sink stores the outputs. For 60 s the observer samples the metrics at 5 s intervals. First probabilities of possible causes are given by backlog, backpressure and restarts. Bounded telemetry is sent to the LLM, which returns ranked hypotheses, evidence IDs and an optional tool ID in JSON. Its top hypothesis updates the probabilities through a fitted likelihood. It is the action that is selected by the numerical selector.
+The control process is illustrated in figure 1. In our testbed, Kafka delivers events, Flink performs stateful computation, and an audit sink stores the outputs. For 60 s the observer samples the metrics at 5 s intervals. Initial hypothesis probabilities are estimated from backlog, backpressure and restarts. Bounded telemetry is sent to the LLM, which returns ranked hypotheses, evidence IDs and an optional tool ID in JSON. Its top hypothesis updates the probabilities through a fitted likelihood. The numerical selector uses these probabilities and fitted costs to choose an action.
 
-The 6 hypotheses are capacity pressure, load skew, sink throttling, checkpoint pressure, worker degradation and some unsupported or unknown cause. 5 probes check for operator skew, sink responsiveness, worker health, checkpoints and runtime logs. Each result is used to update the posterior. EcoStream scores probes numerically, and conventional diagnosis may consult the interpreter again when choosing the tools. Both allow up to two extra probes within 30 s. Outcomes that are not available are recorded and failures terminate acquisition based on available evidence.
+The six hypotheses are capacity pressure, load skew, sink throttling, checkpoint pressure, worker degradation and some unsupported or unknown cause. Five probes check for operator skew, sink responsiveness, worker health, checkpoints and runtime logs. Each result is used to update the posterior. EcoStream scores probes numerically, and conventional diagnosis may consult the interpreter again when choosing the tools. Both allow up to two extra probes within 30 s. Unavailable outcomes are recorded. Failures end acquisition, and the decision uses available evidence.
 
 B. Cost model and value of information
 
@@ -44,23 +44,23 @@ The controller is an adaptation of Bayesian action selection to minimize cost av
 
 For an eligible query q with a possible outcome z, EcoStream calculates:
 
-The first term is the best expected cost based on the evidence at present time. The second is the average best cost following a probe. Collection and delay are given by C(q). Action costs and the possible action list do not change within one lookahead. When every possible cause is in favor of the same action, the first two terms cancel because of total expectation and V(q | E)=-C(q). The fitted action choice can't be bettered with further investigation.
+The first term is the best expected cost based on the evidence at present time. The second is the average best cost following a probe. Collection and delay are given by C(q). Action costs and the possible action list do not change within one lookahead. When every possible cause is in favor of the same action, the first two terms cancel because of total expectation and V(q | E)=-C(q). Further probing cannot improve the fitted action choice.
 
 C. Evidence acquisition and stopping
 
 Prior cause probabilities and observation likelihoods are estimated using development data with add one smoothing. The priors and the metric likelihoods are multiplied to get initial probabilities that are temperature scaled. Frozen thresholds are used to categorise observations as high, low or unavailable. To select a telemetry temperature, the following values were considered: 0.5, 0.75, 1, 1.5, 2 and 3. The one with the lowest calibration log loss was selected as 3. With the first telemetry probabilities, the Brier score was 0.836 and the log loss was 1.801 on the 48 calibration profiles, and 5/6 and ln 6 with uniform probabilities. These scores assess agreement with the injected-scenario proxies. The predictive probability for each possible outcome of the probe is p(z | E,q)=Σ_h p(h | E)p(z | h,q). Bayes' rule updates the posterior to
 
-when the denominator is positive. The model is based on the assumption of conditional independence of probe outcomes, given the hypothesis. For a tool, with elapsed time (t) and local CPU time (u) in seconds, C(q) is the development mean of t/30+u/5. Eligibility for budget is limited by its longest observed duration.
+when the denominator is positive. The model is based on the assumption of conditional independence of probe outcomes, given the hypothesis. For a tool, with elapsed time (t) and local CPU time (u) in seconds, C(q) is the development mean of t/30+u/5. Probe eligibility depends on its longest observed duration and the remaining time budget.
 
-After LLM interpretation, EcoStream halts when a common action minimizes cost across all hypotheses that have positive probability. Otherwise it calculates the net value of the eligible unused probes and asks for the one with the most positive value, which, in case of ties is the one with the lowest collection cost and then query identifier. The loop finishes when there is no longer positive net value, when one of the budgets has been used up, or when there is a safety or evidence failure. This is shown in Fig. 2.
+After LLM interpretation, EcoStream halts when a common action minimizes cost across all hypotheses that have positive probability. Otherwise it selects the eligible unused probe with the highest positive net value, breaking ties by the lowest collection cost and then query identifier. The loop finishes when there is no longer positive net value, when one of the budgets has been used up, or when there is a safety or evidence failure. This is shown in Fig. 2.
 
 D. State-conditioned estimates and guarded actions
 
-The held-out supervisor can either keep it the same, or increase the downstream parallelism from 2 to 4, but Kafka source parallelism remains 4. The size of the checkpoint and the amount of backlog indicate the amount of work to do after rescaling. Transition and recovery estimates are the average of the three most similar development profiles (including ties) after log transformation and range scaling. If less than four usable profiles are available or both state features are constant, or the observation is outside of the range of observations, or the checkpoint is unavailable or older than 120 s, the estimator falls back to the cell mean.
+The held-out supervisor can hold the configuration or increase downstream parallelism from 2 to 4. Kafka source parallelism remains 4. The size of the checkpoint and the amount of backlog indicate the amount of work to do after rescaling. Transition and recovery estimates are the average of the three most similar development profiles (including ties) after log transformation and range scaling. If less than four usable profiles are available or both state features are constant, or the observation is outside of the range of observations, or the checkpoint is unavailable or older than 120 s, the estimator falls back to the cell mean.
 
 The frozen model comprises 30 development assignments for fitting and 48 separate assignments for calibration. There are four calibration runs in each of 12 action–hypothesis cells. The pooled and local estimators each create a recovery bound based on the observed minus estimated recovery residuals. The estimated recovery time is increased by the nonnegative residual at the rank ⌈0.8(n+1)⌉. This is the maximum residual at n=4. As a result, if there are recovery observations that are missing, the bound may become unbounded. Changes need to be feasible, with full safety evidence and a bounded recovery time estimate within 180 s. Recovery time is the remaining executor time after the measured transition and rollback time, including savepoint overhead and verification overhead.
 
-Before scoring, the guard checks correctness, capacity, recovery and rollback feasibility, and revalidates the selected change. Rescaling creates a rollback savepoint, waits for a new regular checkpoint and asks for adaptive downstream parallelism. A 20-s window of verification is performed for correctness, latency, backlog clearance, allocation and health. In the case of a valid point, unsafe changes trigger a rollback. If the rollback fails, it will be considered a failure.
+Before scoring, the guard checks correctness, capacity, recovery and rollback feasibility, and revalidates the selected change. Rescaling creates a rollback savepoint, waits for a new regular checkpoint and asks for adaptive downstream parallelism. A 20-s window of verification is performed for correctness, latency, backlog clearance, allocation and health. Unsafe changes trigger a rollback when a valid recovery point exists. If the rollback fails, it will be considered a failure.
 
 IV. EXPERIMENTAL DESIGN
 
@@ -86,7 +86,7 @@ The numerical and conventional controls use the interfaces of this study to adap
 
 C. Measurements and analysis
 
-An atomic first-publication audit sink records each logical output once. An independent oracle compares the output with the seeded source trace. p99 latency is the 99th percentile of the delay in the output arrival after the output was scheduled to be eligible (window end plus one second). In order to have a joint pass, you must have exact non empty output, p99 at most 1,000ms, verified backlog clearance, complete resource accounting and no failed intervention. The completed source must be observed and there must be a stable 15-s interval with a zero backlog or finished job within the clearance timeout of 480-s.
+An atomic first-publication audit sink records each logical output once. An independent oracle compares the output with the seeded source trace. p99 latency is the 99th percentile of the delay in the output arrival after the output was scheduled to be eligible (window end plus one second). A joint pass requires exact, nonempty output, p99 at most 1,000 ms, verified backlog clearance, complete resource accounting and no failed intervention. The completed source must be observed and there must be a stable 15-s interval with a zero backlog or finished job within the clearance timeout of 480-s.
 
 The requested CPU is integrated over the measured episode,
 
@@ -98,9 +98,9 @@ V. RESULTS
 
 A. Diagnostic effort and the stopping condition
 
-It took 43.16 hours elapsed wall time for the two testbeds to finish all 612 assignments. The median duration for the episode was 8.38 minutes. 107 of the 108 blocks have both agent decision logs. The remaining conventional agent assignment had failed at start-up. The conventional diagnosis made 213 model attempts and 204 additional probes in the matched traces whereas EcoStream made 107 model attempts and no additional probes. There was a 49.8% decrease in model attempts. Diag counts for all assigned traces are given in Table II. Decision-time saving is plotted in pairs in Fig. 3(a).
+It took 43.16 hours elapsed wall time for the two testbeds to finish all 612 assignments. The median duration for the episode was 8.38 minutes. 107 of the 108 blocks have both agent decision logs. The remaining conventional agent assignment had failed at start-up. The conventional diagnosis made 213 model attempts and 204 additional probes in the matched traces whereas EcoStream made 107 model attempts and no additional probes. There was a 49.8% decrease in model attempts. Diagnostic counts for all assigned traces are given in Table II. Decision-time saving is plotted in pairs in Fig. 3(a).
 
-EcoStream made its decision faster in 106 of 107 pairs. Its median paired time saving was 1.49 s (IQR 1.28–1.70 s, post hoc 95% bootstrap interval 1.41–1.59 s). The conventional agent used both probes in 98 traces, one in 8 traces and none in one trace. The median first call difference was just 0.008 s and EcoStream was slower. The conventional agent was found to have a median of 1.29 s for later model calls and 0.21 s for probes (counting 0 s when the component was not present). Two conventional model calls failed. The median value of paired savings was 1.46 and 1.52 s on the two testbeds and 1.53 s for jointly passing pairs. Median savings for all scenarios varied from 1.44 s (skew) to 1.59 s (checkpoint pressure).
+EcoStream made its decision faster in 106 of 107 pairs. Its median paired time saving was 1.49 s (IQR 1.28–1.70 s, post hoc 95% bootstrap interval 1.41–1.59 s). The conventional agent used both probes in 98 traces, one in 8 traces and none in one trace. EcoStream's first call took a median of 0.008 s longer. The conventional agent was found to have a median of 1.29 s for later model calls and 0.21 s for probes (counting 0 s when the component was not present). Two conventional model calls failed. The median value of paired savings was 1.46 and 1.52 s on the two testbeds and 1.53 s for jointly passing pairs. Median savings for all scenarios varied from 1.44 s (skew) to 1.59 s (checkpoint pressure).
 
 EcoStream and the numerical control chose hold in all of the 108 decisions, as did conventional diagnosis in all of the 107 audited decisions. To better understand this common behavior, we have rebuilt the fitted cost gap for each decision and hypothesis
 
@@ -124,16 +124,16 @@ Each LLM agent passed 104 of 108 assignments, 103 were jointly passing pairs and
 
 D. Ablations and calibration
 
-With hold selected in all 36 matched pairs the deterministic variant took a median of 1.50 s less to decide than EcoStream. All local estimates were used for checkpoint pressure (the only rescale cell with four usable profiles), including 10 of the 36 pooled-cost ablation blocks, for a total of 26/108 EcoStream decisions. Both the estimators selected hold in all the 36 matched blocks.
+With hold selected in all 36 matched pairs the deterministic variant took a median of 1.50 s less to decide than EcoStream. Local estimates were used only for checkpoint pressure (the only rescale cell with four usable profiles), including 10 of the 36 pooled-cost ablation blocks, for a total of 26/108 EcoStream decisions. Both estimators selected hold in all 36 matched blocks.
 
 Four worker-degradation and four load-skew hold–rescale pairs were used for calibration. All 16 assignments passed and all eight prescribed rescales were retained. In the case of rescale minus hold, the median paired whole-episode p99 change was -40ms under worker degradation and +35.5ms under load skew. These pairs establish the feasibility of execution. Held-out supervisors selected hold throughout.
 
 VI. DISCUSSION AND CONCLUSION
 
-By using a common fitted action, EcoStream was able to skip 204 probes and save a median of 1.49 s. The numerical and deterministic controls suggest checking for a common action prior to calling the LLM. State based estimates were available for 26/108 decisions and both types of estimation selected hold in the ablation. 104/108 assignments were passed by each LLM agent and paired CPU differences were inconclusive.
+When the fitted costs favored the same action across hypotheses, EcoStream avoided 204 probes and saved a median of 1.49 s. The numerical and deterministic controls suggest checking for a common action prior to calling the LLM. State based estimates were available for 26/108 decisions and both types of estimation selected hold in the ablation. 104/108 assignments were passed by each LLM agent and paired CPU differences were inconclusive.
 
-EcoStream illustrates how an intervention cost can be used to determine when to terminate a stream investigation by a stream supervisor. The original source and frozen protocol and episode evidence remain in the repository.
+EcoStream shows how fitted intervention costs can help a stream supervisor decide when enough evidence has been collected. The source code, frozen protocol and episode evidence remain in the project repository.
 
-Evaluation used one streaming stack, synthetic traffic at 24 events/s nominally, one LLM, shared hardware, and restricted actions. Bottlenecks are only approximately captured by the scenario labels, and accounting gaps affect the comparisons. Supervisors made a selection for hold throughout.
+Evaluation used one streaming stack, synthetic traffic at 24 events/s nominally, one LLM, shared hardware, and restricted actions. Bottlenecks are only approximately captured by the scenario labels, and accounting gaps affect the comparisons. All held-out decisions selected hold. The benefits of positive-value probing and agent-selected rescaling remain unmeasured.
 
 Future work should test whether probes improve action choice when different causes favour different interventions. It should also measure the effect of agent-selected rescaling and test the approach on another streaming stack.

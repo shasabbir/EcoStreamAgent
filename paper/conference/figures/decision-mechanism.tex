@@ -9,7 +9,7 @@
     terminal/.style={box, fill=green!10},
     decision/.style={diamond, draw, aspect=1.65, align=center,
         inner sep=0.5pt, text width=21mm, fill=yellow!12},
-    flow/.style={-{Latex[length=1.8mm]}, thick},
+    flow/.style={-{Latex[length=1.4mm,width=1.0mm]}, thick, shorten >=0.5pt, shorten <=0.5pt},
     tag/.style={font=\tiny, fill=white, inner sep=1pt},
 ]
 \node[box] (obs) {Bounded telemetry\\and feasible actions};
@@ -25,9 +25,9 @@
 \draw[flow] (common) -- node[tag, above] {no} (score);
 \draw[flow] (common) -- node[tag, left, near start] {yes} (commit);
 \draw[flow] (score) -- (positive);
-\draw[flow] (positive.west) -- node[tag, above] {no} (positive.west -| commit.north) -- (commit.north);
-\draw[flow] (positive) -- node[tag, right] {yes} (take);
-\draw[flow] (take.east) -- ++(3mm,0) |- ([yshift=1.4mm]common.north);
+\draw[flow] (positive.west) -- node[tag, above] {no} ([xshift=2.5mm]commit.east |- positive.west) |- (commit.east);
+\draw[flow] (positive) -- node[tag, right=0.8mm] {yes} (take);
+\draw[flow] (take.east) -- ++(3mm,0) |- ([yshift=2.5mm]common.north east) -- (common.north east);
 \end{tikzpicture}
 \caption{EcoStream's language-model policy. After the first interpretation, a common preferred action ends acquisition. Otherwise the policy checks for a probe with positive estimated net value within the budget. Exhausting the budget, having no eligible probe, or encountering a model or tool failure ends acquisition. A proposed configuration change still passes through the guard and verifier.}
 \label{fig:decision-mechanism}

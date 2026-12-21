@@ -32,49 +32,49 @@ We wanted to see whether the system could do less diagnostic work while still ma
 ## 5. From system signals to a guarded action
 **Faiza, 2:02–2:50**
 
-EcoStream starts with signals like the backlog and recent restarts. A language model suggests likely causes. The controller then estimates the cost of keeping the setup or rescaling it. The amount of saved state and the backlog help estimate the work of recovering after a change. If a change is selected, the guard checks it before execution and verifies the result afterward. Raihan will explain how the controller decides whether to run another check.
+Follow the diagram from left to right. The observer collects signals such as backlog and restarts, and the language model suggests possible causes. The decision engine estimates the cost of holding or rescaling. Saved state and backlog help estimate recovery work. The guard checks and verifies any change. Runtime measurements feed back into the observer. Raihan will explain when EcoStream asks for another probe.
 
 ## 6. When is another probe worth running?
 **Raihan, 2:50–3:45**
 
-Thanks, Faiza. A probe is an extra check, such as testing whether the output is slow. Follow the branches in the diagram. If the same action is best for every likely cause, EcoStream stops probing. Otherwise, it asks whether a probe could improve the choice enough to cover its cost, including the delay. If the answer is yes, it runs the best eligible probe and updates what it knows.
+Thanks, Faiza. A probe is an extra check, such as testing whether the output is slow. If the same action is best for every likely cause, EcoStream selects it. Otherwise, it scores the available probes. If the expected improvement outweighs the cost, including delay, it runs the best probe, updates the probabilities and checks again. If no probe is worth running, it selects the current best action.
 
 ## 7. The policies faced the same traces
 **Raihan, 3:45–4:20**
 
-We used Kafka and Flink as the testbed. Each policy saw the same input and incident in a matched run. There were 612 assignments in total. The two language-model agents used the same tools and action selector. The main difference was when they ran an extra check. Sabbir will show what that changed.
+Three workloads, six scenarios, and repeated traces gave us 108 matched blocks. Five main policies replayed each block. Two smaller ablations brought our total to 612 assignments. Both LLM agents used the same model, tools and action selector. Their main difference was when to probe. Sabbir will explain what changed.
 
 ## 8. EcoStream cut diagnostic effort
 **Sabbir, 4:20–4:45**
 
-Thanks, Raihan. This chart uses the 107 runs with logs from both agents. EcoStream took zero extra probes, versus 204 for conventional diagnosis. It decided faster in 106 pairs and saved a median of 1.49 seconds per decision. Table II shows the work each policy did.
+Thanks, Raihan. Across 107 matched traces, EcoStream made 107 model attempts and took no extra probes. Conventional diagnosis made 213 attempts and 204 probes. EcoStream decided faster in 106 pairs, saving a median of 1.49 seconds. Table II gives the full comparison.
 
 ## 9. Table II shows where diagnostic effort fell
 **Sabbir, 4:45–5:15**
 
-Focus on the highlighted row. EcoStream made one initial model call per logged decision and took no extra probes. It used about half as many tokens overall. This table includes all available logs: 108 for EcoStream and 107 for conventional diagnosis. The chart before it shows only the matched pairs. So the call counts differ by one for EcoStream.
+Table II includes all available decision logs. EcoStream has 108 audits, one more than the 107 matched pairs. It used about half as many model calls and tokens. The deterministic version used no model calls and was faster in its 36 ablation runs.
 
 ## 10. Probes changed diagnoses while hold still won
 **Sabbir, 5:15–5:45**
 
-The conventional probes gave some useful information. The top diagnosis matched the incident label in 22 traces before probing and 25 afterward. Those labels give us an approximate answer. In the fitted cost model, keeping the setup was cheaper for every possible cause. That is why EcoStream could stop early.
+Conventional probes improved agreement with the incident labels from 22 to 25 of 106 traces. The lower Brier score also means the probabilities agreed more closely with these approximate labels. Yet all 648 fitted cost comparisons favored hold. That explains why extra evidence did not change the chosen action.
 
 ## 11. The two LLM agents each passed 104 of 108
 **Sabbir, 5:45–6:15**
 
-Did fewer probes come with worse service? Out of 612 assignments, 604 met the checks for correct output, tail latency, and backlog clearance. Of those, 592 also had complete resource measurements. Each language-model agent passed 104 of 108. To compare their latency and CPU fairly, Table V uses the runs that passed under both policies.
+Did less diagnosis affect service? Of the 612 assignments, 604 met the checks for correct output, latency and backlog clearance. Of these, 592 also had complete resource measurements. Each LLM agent passed 104 of 108 assignments. Table V compares the matched runs passing under both policies.
 
 ## 12. Table V puts service and CPU in context
 **Sabbir, 6:15–6:55**
 
-Look at the highlighted conventional diagnosis row. Both agents passed 103 of the same runs. On those runs, the median difference in p99 latency was one millisecond higher for EcoStream. P99 measures the delay just below the slowest one percent of outputs. Every requested CPU interval includes zero, so we can’t conclude that EcoStream saved requested CPU. Read this with Table II: the clear gain was less diagnostic work, with a small observed latency difference against conventional diagnosis.
+Look at the conventional diagnosis row. Both agents passed 103 of the same traces. EcoStream's median paired p99 was one millisecond higher. P99 is the delay that 99 percent of outputs stay within. Every CPU confidence interval includes zero, so CPU savings remain inconclusive. Tables II and V show less diagnostic work with a small observed latency difference.
 
 ## 13. The next test needs a real action choice
 **Sabbir, 6:55–7:35**
 
-We tested with one streaming stack, one language model, synthetic traffic, and a small set of actions. The supervisors kept the setup throughout the main evaluation. All eight planned rescales completed in a separate test, showing that the mechanism could carry out those changes. Next, we’ll test incidents where different causes favor different actions. Then we can see whether a probe leads to a better change.
+We used one streaming stack, one model, synthetic traffic and limited actions. Every held-out decision selected hold. Separate calibration completed all eight prescribed rescales, demonstrating that the execution mechanism worked in those tests. Next we need incidents where different causes favor different actions, to see whether probing improves the selected intervention.
 
 ## 14. Diagnose only as far as the decision requires
 **Sabbir, 7:35–8:00**
 
-In our study, EcoStream avoided 204 probes and saved a median of 1.49 seconds per decision. That matters when the same action is already best for every likely cause. The next test is when a probe could change that action. Thank you.
+EcoStream shows how a stream supervisor can stop investigating when the fitted action choice is the same across likely causes. It avoided 204 probes and saved a median of 1.49 seconds per decision. Thank you.
