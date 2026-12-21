@@ -2,14 +2,14 @@
 \centering
 \begin{tikzpicture}[
     font=\scriptsize,
-    node distance=4mm and 5mm,
+    node distance=2.5mm and 5mm,
     component/.style={draw, rounded corners=1.5pt, align=center,
         minimum height=8mm, text width=20mm, fill=blue!5},
     model/.style={component, fill=orange!8},
     guard/.style={component, fill=green!8},
     store/.style={component, fill=gray!10},
     runtime/.style={component, fill=purple!7},
-    boundary/.style={draw, dashed, rounded corners=2pt, inner sep=3mm},
+    boundary/.style={draw, dashed, rounded corners=2pt, inner sep=2.5mm},
     flow/.style={-{Latex[length=2mm]}, thick},
 ]
 \node[component] (runner) {Episode runner\\common alert, seed and policy order};

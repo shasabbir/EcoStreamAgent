@@ -1,8 +1,8 @@
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
     font=\scriptsize,
-    node distance=3.0mm and 5mm,
+    node distance=2.0mm and 5mm,
     box/.style={draw, rounded corners=1.5pt, align=center,
         text width=28mm, minimum height=7mm, fill=blue!5},
     model/.style={box, fill=orange!10},
@@ -15,7 +15,7 @@
 \node[box] (obs) {Bounded telemetry\\and feasible actions};
 \node[model, below=of obs] (hint) {Request initial interpretation\\and update probabilities};
 \node[decision, below=of hint] (common) {Same best action for all hypotheses with positive probability?};
-\node[terminal, below=21mm of common] (commit) {Select the action\\Guard and verify any change};
+\node[terminal, below=17mm of common] (commit) {Select the action\\Guard and verify any change};
 \node[model, right=4mm of common] (score) {Score unused eligible probes\\Eq.~\eqref{eq:query-value}};
 \node[decision, below=of score] (positive) {Best net value positive?};
 \node[box, below=of positive] (take) {Collect the probe\\and update probabilities};
